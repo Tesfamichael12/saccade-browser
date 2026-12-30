@@ -133,11 +133,7 @@ fn run(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
             let counter = ApproxTokenCounter::default();
             let mut checksum: u64 = 0;
             for _ in 0..iterations {
-                let result = budget(
-                    std::hint::black_box(&observation),
-                    std::hint::black_box(&options),
-                    &counter,
-                )?;
+                let result = budget(&observation, &options, &counter)?;
                 checksum = checksum.wrapping_add(
                     result.budget.estimated_tokens as u64 + result.stats.nodes_included as u64,
                 );

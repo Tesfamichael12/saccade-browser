@@ -15,6 +15,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Experimental Blood comparison implementation (`blood/`), covering budget and delta parity
   with VM tests and a comparison benchmark script.
 - `saccade bench` command for in-process budget benchmarking.
+- First Blood-vs-Rust comparison result (`blood/RESULTS.md`): identical checksums, Blood
+  0.68–0.73× the Rust wall time on this machine (10k–20k iterations; not a general language claim).
 
 ## [0.1.0] - 2026-12-30
 

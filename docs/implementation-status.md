@@ -30,7 +30,7 @@ Status meanings:
 | Browser/CDP runtime | Not started | next major milestone |
 | MCP server | Not started | planned after session/CDP foundation |
 | Python/TypeScript SDK | Not started | thin IPC/JSON wrappers |
-| Blood comparison implementation | Implemented (VM); native benchmark pending Clang 16+ | budget + delta parity in `blood/`, 8 VM tests; see §4 |
+| Blood comparison implementation | Implemented; first benchmark recorded | budget + delta parity, 8 VM tests; Blood ≈0.68–0.73× Rust wall time on 10k–20k iterations (one machine); see §4 |
 
 ## 2. Feature-by-feature matrix
 
@@ -152,11 +152,12 @@ the `saccade` package.
 - Status: **Implemented under the Blood VM** — `blood check` passes and
   `blood test --engine vm` passes 8 tests (ranking, budget, cursor, redaction, delta, restored,
   JSON decode).
-- Native build: blocked on this machine because Clang 14 is installed and Blood requires Clang
-  16+; the source and benchmark script are ready.
-- Comparison command: `python3 blood/compare.py --iterations 1000 --max-tokens 120`.
-- See `blood/README.md` for the pinned Blood version, commands, status and benchmark
-  instructions.
+- Native build: verified after installing Clang 18.1.8 locally (Clang 14 is not sufficient).
+- Benchmark: first recorded run in `blood/RESULTS.md` — Blood ran in ~0.68–0.73× Rust wall time
+  with identical checksums (10k and 20k iterations, one laptop; not a general language claim).
+- Comparison command: `python3 blood/compare.py --iterations 20000 --max-tokens 120 --goal checkout`.
+- See `blood/README.md` and `blood/RESULTS.md` for the pinned Blood version, commands, status and
+  benchmark outputs.
 
 ## 5. Known gaps and risks
 

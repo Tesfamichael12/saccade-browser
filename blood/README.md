@@ -11,9 +11,10 @@ implementation is pinned and isolated here deliberately.
 
 - Implemented and tested against **Blood 0.0.27** (`blood --version`).
 - Native builds need **Clang 16+**. `blood test --engine vm` runs without Clang.
-- This workspace had Clang 14 at the time of writing, so the native build and benchmark were
-  **not** run locally; see `compare.py`. Install Clang 16+ (or point `BLOOD_CC` at one) before
-  measuring.
+- The first local run used Clang 14 and could not build natively. Clang 18.1.8 was then installed
+  locally (user-space LLVM packages) and both implementations were built and measured.
+- Measured result and full environment are in [`RESULTS.md`](RESULTS.md). Install Clang 16+ (or
+  point `BLOOD_CC` at one) before re-running.
 
 ## What is implemented
 
