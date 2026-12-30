@@ -1,0 +1,30 @@
+name: Feature request
+description: Suggest a problem to solve or a capability to add.
+labels: ["enhancement", "triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is difficult or missing today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What should Saccade do? Include a CLI or API sketch if useful.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Issues, benchmark data, screenshots or links that support the need.
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope check
+      options:
+        - label: This helps budgeted observation, checked actions or evidence for browser agents.
+        - label: I checked that a similar issue does not already exist.

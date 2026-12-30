@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Tesfamichael12/saccade-browser/schemas/delta.schema.json",
+  "title": "Saccade delta",
+  "description": "Changes between two observations of the same document.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "baseline_document",
+    "current_document",
+    "added",
+    "changed",
+    "removed",
+    "restored",
+    "unchanged"
+  ],
+  "properties": {
+    "baseline_document": {"type": "string", "minLength": 1},
+    "current_document": {"type": "string", "minLength": 1},
+    "added": {"type": "array", "items": {"$ref": "#/$defs/node"}},
+    "changed": {"type": "array", "items": {"$ref": "#/$defs/changed_node"}},
+    "removed": {"type": "array", "items": {"$ref": "#/$defs/node"}},
+    "restored": {"type": "array", "items": {"$ref": "#/$defs/node"}},
+    "unchanged": {"type": "integer", "minimum": 0}
+  },
+  "$defs": {
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "role"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "role": {"type": "string", "minLength": 1},
+        "name": {"type": "string"},
+        "value": {"type": ["string", "null"]},
+        "interactive": {"type": "boolean"},
+        "priority": {
+          "type": "string",
+          "enum": ["dialog", "control", "heading", "text"]
+        },
+        "sensitive": {"type": "boolean"}
+      }
+    },
+    "changed_node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "before", "after"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "before": {"$ref": "#/$defs/node"},
+        "after": {"$ref": "#/$defs/node"}
+      }
+    }
+  }
+}

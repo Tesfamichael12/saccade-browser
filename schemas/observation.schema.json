@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Tesfamichael12/saccade-browser/schemas/observation.schema.json",
+  "title": "Saccade observation",
+  "description": "A document-scoped page observation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["document", "nodes"],
+  "properties": {
+    "document": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9:/_.-]+$"
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["ax-interactive", "ax-full", "text", "screenshot", "html", "diff"],
+      "default": "ax-interactive"
+    },
+    "url": {"type": "string"},
+    "title": {"type": "string"},
+    "nodes": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/node"}
+    }
+  },
+  "$defs": {
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "role"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9:/_.-]+$"
+        },
+        "role": {"type": "string", "minLength": 1},
+        "name": {"type": "string", "default": ""},
+        "value": {"type": ["string", "null"]},
+        "interactive": {"type": "boolean", "default": false},
+        "priority": {
+          "type": "string",
+          "enum": ["dialog", "control", "heading", "text"]
+        },
+        "sensitive": {"type": "boolean", "default": false}
+      }
+    }
+  }
+}

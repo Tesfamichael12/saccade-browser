@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Tesfamichael12/saccade-browser/schemas/budgeted-observation.schema.json",
+  "title": "Saccade budgeted observation",
+  "description": "The explicit, resumable result of fitting an observation to a token budget.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol",
+    "document",
+    "mode",
+    "complete",
+    "budget",
+    "stats",
+    "content"
+  ],
+  "properties": {
+    "protocol": {"type": "string", "const": "0.1"},
+    "document": {"type": "string", "minLength": 1},
+    "url": {"type": "string"},
+    "title": {"type": "string"},
+    "mode": {
+      "type": "string",
+      "enum": ["ax-interactive", "ax-full", "text", "screenshot", "html", "diff"]
+    },
+    "goal": {"type": "string"},
+    "complete": {"type": "boolean"},
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_tokens", "estimated_tokens", "token_estimator"],
+      "properties": {
+        "max_tokens": {"type": "integer", "minimum": 1},
+        "estimated_tokens": {"type": "integer", "minimum": 0},
+        "token_estimator": {"type": "string", "minLength": 1}
+      }
+    },
+    "stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nodes_total",
+        "nodes_included",
+        "nodes_omitted",
+        "interactive_total",
+        "interactive_included",
+        "interactive_omitted"
+      ],
+      "properties": {
+        "nodes_total": {"type": "integer", "minimum": 0},
+        "nodes_included": {"type": "integer", "minimum": 0},
+        "nodes_omitted": {"type": "integer", "minimum": 0},
+        "interactive_total": {"type": "integer", "minimum": 0},
+        "interactive_included": {"type": "integer", "minimum": 0},
+        "interactive_omitted": {"type": "integer", "minimum": 0}
+      }
+    },
+    "content": {"type": "string"},
+    "next_cursor": {"type": "integer", "minimum": 0}
+  }
+}
