@@ -7,6 +7,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Complete architecture document (`docs/architecture.md`).
+- Implementation status matrix for team members (`docs/implementation-status.md`).
+- Core features and positioning document (`docs/core-features.md`, renamed from positioning).
+- Experimental Blood comparison implementation (`blood/`), covering budget and delta parity
+  with VM tests and a comparison benchmark script.
+- `saccade bench` command for in-process budget benchmarking.
+
 ## [0.1.0] - 2026-12-30
 
 ### Added

@@ -71,6 +71,13 @@ cargo run --quiet -- diff \
   --before examples/observation-before.json \
   --after examples/observation-after.json
 
+# Run the in-process budget benchmark
+cargo run --release -- bench \
+  --input examples/observation.json \
+  --iterations 1000 \
+  --max-tokens 120 \
+  --goal "checkout"
+
 # Check the local installation
 cargo run --quiet -- doctor
 ```
@@ -96,8 +103,11 @@ saccade-browser/
 ├── tests/               Protocol and behaviour tests
 ├── examples/            Small JSON observations and workflow examples
 ├── schemas/             Versioned JSON Schemas
+├── blood/               Experimental Blood parity/benchmark implementation
 ├── docs/
-│   ├── positioning.md   Product positioning and selling points
+│   ├── core-features.md Core features, positioning and selling points
+│   ├── architecture.md  System architecture and component model
+│   ├── implementation-status.md  What exists and who can build next
 │   ├── protocol.md      Observation, delta and run-receipt contract
 │   └── decisions/       Architecture decision records
 ├── .github/             CI, issue forms and pull-request template
@@ -116,7 +126,18 @@ saccade-browser/
 - `0.3.x` — checked batches, structured extraction, downloads/uploads, pagination.
 - `0.4.x` — MCP server, async jobs, evidence packs and budget gates.
 
-See [docs/positioning.md](docs/positioning.md) for the full product position.
+See [docs/core-features.md](docs/core-features.md) for the product position,
+[docs/architecture.md](docs/architecture.md) for the complete system design,
+[docs/protocol.md](docs/protocol.md) for the wire contract, and
+[docs/implementation-status.md](docs/implementation-status.md) for what exists and what team
+members can pick up next.
+
+## Experimental Blood comparison
+
+[`blood/`](blood/) contains a parallel implementation of the budget and delta core in Blood, a
+pre-alpha systems language, for comparison only. It is pinned to Blood `0.0.27`, passes
+`blood check` and `blood test --engine vm` (8 tests), and is not part of the Rust release path.
+Native builds and timing need Clang 16+; run `python3 blood/compare.py` after installing it.
 
 ## Contributing
 

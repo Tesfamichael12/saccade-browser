@@ -1,6 +1,6 @@
-# Saccade — Positioning and Selling Points
+# Saccade — Core Features and Positioning
 
-Status: proposed positioning for project planning
+Status: product positioning and core feature list
 Updated: 30 December 2026
 
 ## Tagline
