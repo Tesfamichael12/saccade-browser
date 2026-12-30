@@ -1,0 +1,29 @@
+# Build output
+/target/
+**/*.rs.bk
+
+# Logs
+*.log
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local browser state and session data
+.saccade/
+runs/
+artifacts/
+traces/
+*.session
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local task scratch files
+.tmp/
