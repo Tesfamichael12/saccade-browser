@@ -16,6 +16,10 @@ categories = ["command-line-utilities", "web-programming"]
 name = "saccade_browser"
 path = "src/lib.rs"
 
+[[bin]]
+name = "saccade"
+path = "src/main.rs"
+
 
 [dependencies]
 clap = { version = "4", features = ["derive"] }

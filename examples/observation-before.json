@@ -1,0 +1,12 @@
+{
+  "document": "d1",
+  "mode": "ax-interactive",
+  "url": "https://shop.example.test/cart",
+  "title": "Test shop",
+  "nodes": [
+    {"id": "e1", "role": "heading", "name": "Test shop"},
+    {"id": "e2", "role": "button", "name": "Cart (0)", "interactive": true},
+    {"id": "e3", "role": "text", "name": "Old notice"},
+    {"id": "e4", "role": "dialog", "name": "Cookie consent"}
+  ]
+}
