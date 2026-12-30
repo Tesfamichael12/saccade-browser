@@ -42,6 +42,21 @@ enum Command {
         #[arg(long, value_enum, default_value_t = OutputFormat::Json)]
         format: OutputFormat,
     },
+    /// Run the budget engine repeatedly for local performance comparison.
+    Bench {
+        /// Input observation JSON file.
+        #[arg(long, value_name = "FILE")]
+        input: String,
+        /// Number of budget iterations.
+        #[arg(long, default_value_t = 1000)]
+        iterations: u64,
+        /// Maximum estimated tokens for the rendered content.
+        #[arg(long)]
+        max_tokens: usize,
+        /// Optional goal used to rank matching elements first.
+        #[arg(long)]
+        goal: Option<String>,
+    },
     /// Compare two observation JSON documents.
     Diff {
         /// Earlier observation JSON document.
@@ -103,6 +118,31 @@ fn run(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
                 OutputFormat::Json => print_json(&result)?,
                 OutputFormat::Text => println!("{}", result.content),
             }
+        }
+        Command::Bench {
+            input,
+            iterations,
+            max_tokens,
+            goal,
+        } => {
+            let observation = read_observation(&input)?;
+            let mut options = BudgetOptions::new(max_tokens);
+            if let Some(goal) = goal {
+                options = options.with_goal(goal);
+            }
+            let counter = ApproxTokenCounter::default();
+            let mut checksum: u64 = 0;
+            for _ in 0..iterations {
+                let result = budget(
+                    std::hint::black_box(&observation),
+                    std::hint::black_box(&options),
+                    &counter,
+                )?;
+                checksum = checksum.wrapping_add(
+                    result.budget.estimated_tokens as u64 + result.stats.nodes_included as u64,
+                );
+            }
+            println!("ok tokens={checksum}");
         }
         Command::Diff {
             before,
