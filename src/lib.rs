@@ -7,13 +7,17 @@
 #![forbid(unsafe_code)]
 
 pub mod budget;
+pub mod delta;
 pub mod error;
 pub mod observation;
+pub mod receipt;
 pub mod tokens;
 
 pub use budget::{BudgetOptions, BudgetStats, BudgetedObservation, ObservationStats, budget};
+pub use delta::{ChangedNode, Delta, diff, diff_with_history};
 pub use error::{Error, Result};
 pub use observation::{Node, NodePriority, Observation, ObservationMode};
+pub use receipt::RunReceipt;
 pub use tokens::{ApproxTokenCounter, TokenCounter};
 
 /// Version of the Saccade protocol implemented by this crate.
