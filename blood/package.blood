@@ -1,0 +1,5 @@
+Package {
+    name: "saccade_blood"
+    version: "0.1.0"
+    entry: "saccade_blood.main"
+}

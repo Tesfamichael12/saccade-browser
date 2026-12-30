@@ -1,0 +1,432 @@
+namespace saccade_blood
+
+/// One element or text item in an observation.
+@derive(std.Json, Eq, Show)
+pub struct Node {
+    id: str
+    role: str
+    name: str = ""
+    value: Option<str> = .None
+    interactive: bool = false
+    priority: Option<str> = .None
+    sensitive: bool = false
+}
+
+/// A page observation.
+@derive(std.Json, Eq, Show)
+pub struct Observation {
+    document: str
+    mode: str = "ax-interactive"
+    url: Option<str> = .None
+    title: Option<str> = .None
+    nodes: Vec<Node> = []
+}
+
+@derive(Copy, Eq, Show)
+struct Ranked {
+    index: u64
+    priority: u64
+    goal_match: bool
+}
+
+/// Result of fitting an observation into a token budget.
+@derive(Eq, Show)
+pub struct BudgetResult {
+    pub content: str
+    pub estimated_tokens: u64
+    pub nodes_included: u64
+    pub nodes_omitted: u64
+    pub complete: bool
+    pub next_cursor: u64
+}
+
+/// Escape a text value for one compact observation line.
+pub fn escape_text(input: str) -> str {
+    let out = input.replace("\\", "\\\\")
+    out = out.replace("\"", "\\\"")
+    out = out.replace("\n", " ")
+    out = out.replace("\r", " ")
+    out = out.replace("\t", " ")
+    out
+}
+
+/// Infer the numeric priority of a node: 0 dialog, 1 control, 2 heading, 3 text.
+pub fn priority_of(node: Node) -> u64 {
+    if node.priority is .Some(explicit) {
+        return match explicit {
+            "dialog" => 0,
+            "control" => 1,
+            "heading" => 2,
+            "text" => 3,
+            _ => 3,
+        }
+    }
+
+    let role = std.text.lower(node.role)
+    match role {
+        "alert" | "dialog" | "alertdialog" | "status" => 0,
+        "heading" => 2,
+        _ => if node.interactive { 1 } else { 3 },
+    }
+}
+
+/// True when a node matches the optional goal string or any goal word longer than two characters.
+pub fn goal_matches(node: Node, goal: Option<str>) -> bool {
+    let .Some(raw) = goal else { return false }
+    let lowered = std.text.lower(raw.trim())
+    if lowered.len() == 0 {
+        return false
+    }
+
+    let name = std.text.lower(node.name)
+    if name.contains(lowered) {
+        return true
+    }
+    for term in lowered.split(" ") {
+        if term.len() > 2 && name.contains(term) {
+            return true
+        }
+    }
+    false
+}
+
+/// Render one node as a compact line.
+pub fn render_line(node: Node) -> str {
+    let safe_name = escape_text(node.name)
+    if node.value is .Some(value) {
+        if node.sensitive {
+            return "${node.id} ${node.role} \"$safe_name\" value=\"[redacted]\""
+        }
+        let safe_value = escape_text(value)
+        return "${node.id} ${node.role} \"$safe_name\" value=\"$safe_value\""
+    }
+    "${node.id} ${node.role} \"$safe_name\""
+}
+
+/// Rank node indices by priority, then goal match, then original document order.
+pub fn rank_nodes(observation: Observation, goal: Option<str>) -> Vec<Ranked> {
+    let ranked: Vec<Ranked> = Vec.with_capacity(observation.nodes.len())
+    for i in 0..observation.nodes.len() {
+        let node = observation.nodes[i]
+        ranked.push(Ranked {
+            index: i,
+            priority: priority_of(node),
+            goal_match: goal_matches(node, goal),
+        })
+    }
+
+    ranked.sort_by { a, b =>
+        if a.priority < b.priority {
+            .Less
+        } else if a.priority > b.priority {
+            .Greater
+        } else if a.goal_match != b.goal_match {
+            if a.goal_match { .Less } else { .Greater }
+        } else if a.index < b.index {
+            .Less
+        } else if a.index > b.index {
+            .Greater
+        } else {
+            .Equal
+        }
+    }
+    ranked
+}
+
+
+@derive(Eq, Show)
+pub struct ChangedNode {
+    id: str
+    before: Node
+    after: Node
+}
+
+@derive(Eq, Show)
+pub struct DeltaResult {
+    pub baseline_document: str
+    pub current_document: str
+    pub added: Vec<Node>
+    pub changed: Vec<ChangedNode>
+    pub removed: Vec<Node>
+    pub restored: Vec<Node>
+    pub unchanged: u64
+}
+
+fn index_nodes(observation: Observation) -> Map<str, u64> {
+    let index = Map.new<str, u64>()
+    for i in 0..observation.nodes.len() {
+        index.insert(observation.nodes[i].id.clone(), i)
+    }
+    index
+}
+
+/// Compare two observations by document-scoped id. Optional history detects restored nodes.
+pub fn delta(
+    baseline: Observation,
+    current: Observation,
+    earlier: Option<Observation>,
+) -> DeltaResult {
+    if baseline.document != current.document {
+        return DeltaResult {
+            baseline_document: baseline.document.clone(),
+            current_document: current.document.clone(),
+            added: current.nodes.clone(),
+            changed: Vec.new<ChangedNode>(),
+            removed: baseline.nodes.clone(),
+            restored: Vec.new<Node>(),
+            unchanged: 0,
+        }
+    }
+
+    let baseline_index = index_nodes(baseline)
+    let current_index = index_nodes(current)
+    let history_index = if earlier is .Some(previous) {
+        index_nodes(previous)
+    } else {
+        Map.new<str, u64>()
+    }
+
+    let added: Vec<Node> = Vec.new<Node>()
+    let changed: Vec<ChangedNode> = Vec.new<ChangedNode>()
+    let restored: Vec<Node> = Vec.new<Node>()
+    let unchanged: u64 = 0
+
+    for i in 0..current.nodes.len() {
+        let node = current.nodes[i]
+        if baseline_index.lookup(node.id) is .Some(index) {
+            let before = baseline.nodes[index]
+            if before == node {
+                unchanged += 1
+            } else {
+                changed.push(ChangedNode {
+                    id: node.id.clone(),
+                    before: before.clone(),
+                    after: node.clone(),
+                })
+            }
+        } else if history_index.lookup(node.id) is .Some(_) {
+            restored.push(node.clone())
+        } else {
+            added.push(node.clone())
+        }
+    }
+
+    let removed: Vec<Node> = Vec.new<Node>()
+    for i in 0..baseline.nodes.len() {
+        let node = baseline.nodes[i]
+        if current_index.lookup(node.id) is .None {
+            removed.push(node.clone())
+        }
+    }
+
+    DeltaResult {
+        baseline_document: baseline.document.clone(),
+        current_document: current.document.clone(),
+        added,
+        changed,
+        removed,
+        restored,
+        unchanged,
+    }
+}
+
+/// Deterministic approximate token count: ceil(Unicode scalar values / 4).
+pub fn approx_tokens(text: str) -> u64 {
+    let characters: u64 = 0
+    for _ in text.chars() {
+        characters += 1
+    }
+    if characters == 0 {
+        0
+    } else {
+        (characters + 3) / 4
+    }
+}
+
+/// Render selected node indices in document order with an explicit omission marker.
+pub fn render_content(observation: Observation, selected: [u64], omitted: u64) -> str {
+    let ordered = selected.to_vec()
+    ordered.sort()
+    let lines: Vec<str> = Vec.with_capacity(ordered.len())
+    for i in 0..ordered.len() {
+        lines.push(render_line(observation.nodes[ordered[i]]))
+    }
+
+    let content = std.text.join(lines, "\n")
+    if omitted > 0 {
+        if content.len() > 0 {
+            content.push("\n")
+        }
+        let suffix = if omitted == 1 { "" } else { "s" }
+        content.push("... $omitted more item$suffix hidden by the token budget")
+    }
+    content
+}
+
+/// Apply a hard token budget to an observation.
+pub fn budget(observation: Observation, max_tokens: u64, goal: Option<str>, cursor: u64) -> BudgetResult {
+    let ranked = rank_nodes(observation, goal)
+    let total = ranked.len()
+    if max_tokens == 0 || cursor > total {
+        return BudgetResult {
+            content: "",
+            estimated_tokens: 0,
+            nodes_included: 0,
+            nodes_omitted: total,
+            complete: total == 0,
+            next_cursor: cursor,
+        }
+    }
+
+    let selected: Vec<u64> = Vec.new<u64>()
+    for position in cursor..total {
+        selected.push(ranked[position].index)
+        let omitted = total - (cursor + selected.len())
+        let content = render_content(observation, selected, omitted)
+        if approx_tokens(content) > max_tokens {
+            let _ = selected.pop() ?? 0
+            break
+        }
+    }
+
+    let omitted = total - (cursor + selected.len())
+    let content = render_content(observation, selected, omitted)
+    if approx_tokens(content) > max_tokens {
+        return BudgetResult {
+            content: "",
+            estimated_tokens: 0,
+            nodes_included: selected.len(),
+            nodes_omitted: omitted,
+            complete: omitted == 0,
+            next_cursor: cursor + selected.len(),
+        }
+    }
+
+    BudgetResult {
+        content,
+        estimated_tokens: approx_tokens(content),
+        nodes_included: selected.len(),
+        nodes_omitted: omitted,
+        complete: omitted == 0,
+        next_cursor: if omitted == 0 { total } else { cursor + selected.len() },
+    }
+}
+
+/// Decode an observation JSON document and apply a token budget.
+pub fn budget_from_json(
+    text: str,
+    max_tokens: u64,
+    goal: Option<str>,
+    cursor: u64,
+) -> BudgetResult fails { std.json.Bad } {
+    let observation = std.json.decode<Observation>(text)?
+    budget(observation, max_tokens, goal, cursor)
+}
+
+fn usage() -> str {
+    "usage:\n  saccade-blood budget <observation.json> <max-tokens> [goal] [cursor]\n  saccade-blood bench <observation.json> <iterations> <max-tokens> [goal]\n"
+}
+
+/// Command-line entry point.
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Stdio, std.sys.Fs } {
+    let args = std.os.args()
+    if args.len() < 2 {
+        run_stderr(usage())
+        return 2
+    }
+    let command = args[1]
+    if command == "budget" {
+        if args.len() < 4 {
+            run_stderr(usage())
+            return 2
+        }
+        let path = args[2]
+        let max_tokens = std.num.parse_u64(args[3]) ?? 0
+        let goal: Option<str> = if args.len() > 4 { Option.Some(args[4].clone()) } else { Option.None }
+        let cursor = if args.len() > 5 { std.num.parse_u64(args[5]) ?? 0 } else { 0 }
+        let text = read_text_or_report(path)
+        if text.len() == 0 {
+            return 1
+        }
+        let result = try {
+            budget_from_json(text, max_tokens, goal, cursor)?
+        } catch {
+            std.json.Bad { .. } => {
+                run_stderr("error: invalid observation JSON\n")
+                return 3
+            },
+        }
+        let wrote = try {
+            std.sys.Stdio.write_out(result.content)?
+            std.sys.Stdio.write_out("\n")?
+            true
+        } catch {
+            std.sys.IoError { .. } => false,
+        }
+        if wrote { 0 } else { 1 }
+    } else if command == "bench" {
+        if args.len() < 5 {
+            run_stderr(usage())
+            return 2
+        }
+        let path = args[2]
+        let iterations = std.num.parse_u64(args[3]) ?? 0
+        let max_tokens = std.num.parse_u64(args[4]) ?? 0
+        let goal: Option<str> = if args.len() > 5 { Option.Some(args[5].clone()) } else { Option.None }
+        let text = read_text_or_report(path)
+        if text.len() == 0 {
+            return 1
+        }
+        let observation = try {
+            std.json.decode<Observation>(text)?
+        } catch {
+            std.json.Bad { .. } => {
+                run_stderr("error: invalid observation JSON\n")
+                return 3
+            },
+        }
+        let checksum = 0
+        for _ in 0..iterations {
+            let result = budget(observation, max_tokens, goal, 0)
+            checksum += result.estimated_tokens + result.nodes_included
+        }
+        let line = "ok tokens=$checksum\n"
+        let wrote = try {
+            std.sys.Stdio.write_out(line)?
+            true
+        } catch {
+            std.sys.IoError { .. } => false,
+        }
+        if wrote { 0 } else { 1 }
+    } else if command == "version" {
+        let wrote = try {
+            std.sys.Stdio.write_out("saccade-blood 0.1.0 protocol 0.1\n")?
+            true
+        } catch {
+            std.sys.IoError { .. } => false,
+        }
+        if wrote { 0 } else { 1 }
+    } else {
+        run_stderr(usage())
+        2
+    }
+}
+
+fn read_text_or_report(path: str) -> str needs { std.sys.Fs, std.sys.Stdio } {
+    try {
+        std.sys.Fs.read_text(path)?
+    } catch {
+        std.sys.IoError { .. } => {
+            run_stderr("error: could not read input file\n")
+            ""
+        },
+        std.Malformed { .. } => {
+            run_stderr("error: input file is not valid UTF-8\n")
+            ""
+        },
+    }
+}
+
+fn run_stderr(message: str) needs { std.sys.Stdio } {
+    std.sys.Stdio.eprintln(message)
+}

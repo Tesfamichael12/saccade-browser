@@ -1,0 +1,142 @@
+namespace saccade_blood
+
+test "ranks dialogs before controls before headings before text" {
+    let observation = Observation {
+        document: "d1",
+        nodes: [
+            Node { id: "e1", role: "heading", name: "Shop" },
+            Node { id: "e2", role: "button", name: "Checkout", interactive: true },
+            Node { id: "e3", role: "text", name: "Long text" },
+            Node { id: "e4", role: "dialog", name: "Cookie consent" },
+        ],
+    }
+    let ranked = rank_nodes(observation, .None)
+    assert ranked.len() == 4
+    assert observation.nodes[ranked[0].index].id == "e4"
+    assert observation.nodes[ranked[1].index].id == "e2"
+    assert observation.nodes[ranked[2].index].id == "e1"
+    assert observation.nodes[ranked[3].index].id == "e3"
+}
+
+test "goal breaks ties between same-priority controls" {
+    let observation = Observation {
+        document: "d1",
+        nodes: [
+            Node { id: "save", role: "button", name: "Save", interactive: true },
+            Node { id: "pay", role: "button", name: "Submit payment", interactive: true },
+        ],
+    }
+    let ranked = rank_nodes(observation, .Some("payment"))
+    assert observation.nodes[ranked[0].index].id == "pay"
+}
+
+test "budget is a hard limit and reports omissions" {
+    let observation = Observation {
+        document: "d1",
+        nodes: [
+            Node { id: "e1", role: "heading", name: "Shop" },
+            Node { id: "e2", role: "button", name: "Cart (0)", interactive: true },
+            Node { id: "e3", role: "text", name: "A long text that should be omitted from a small budget because it repeats a lot of unnecessary content about the page and its history and everything else." },
+            Node { id: "e4", role: "dialog", name: "Cookie consent" },
+        ],
+    }
+    let result = budget(observation, 30, .None, 0)
+    assert result.estimated_tokens <= 30
+    assert result.complete == false
+    assert result.nodes_omitted > 0
+    assert result.content.contains("e4")
+    assert result.content.contains("e2")
+    assert result.content.contains("hidden by the token budget")
+}
+
+test "cursor continuation reaches the omitted items" {
+    let observation = Observation {
+        document: "d1",
+        nodes: [
+            Node { id: "e1", role: "heading", name: "Shop" },
+            Node { id: "e2", role: "button", name: "Cart (0)", interactive: true },
+            Node { id: "e3", role: "text", name: "More content that does not fit in the first page because it is very long and repeated and long and repeated." },
+        ],
+    }
+    let first = budget(observation, 20, .None, 0)
+    assert first.complete == false
+    let second = budget(observation, 1000, .None, first.next_cursor)
+    assert second.complete == true
+    assert first.nodes_included + second.nodes_included == observation.nodes.len()
+}
+
+test "sensitive value is redacted" {
+    let node = Node {
+        id: "e5",
+        role: "textbox",
+        name: "Password",
+        value: .Some("hunter2"),
+        interactive: true,
+        sensitive: true,
+    }
+    let line = render_line(node)
+    assert line.contains("[redacted]")
+    assert !line.contains("hunter2")
+}
+
+test "decodes observation json" {
+    let text = r#"{"document":"d1","nodes":[{"id":"e1","role":"text","name":"hi"}]}"#
+    let observation = try {
+        std.json.decode<Observation>(text)?
+    } catch {
+        std.json.Bad { .. } => Observation { document: "error" },
+    }
+    assert observation.document == "d1"
+    assert observation.nodes.len() == 1
+    assert observation.nodes[0].name == "hi"
+    assert observation.nodes[0].interactive == false
+}
+
+test "delta reports added changed and removed" {
+    let baseline = Observation {
+        document: "d1",
+        nodes: [
+            Node { id: "e1", role: "heading", name: "Shop" },
+            Node { id: "e2", role: "button", name: "Cart (0)", interactive: true },
+            Node { id: "e3", role: "text", name: "Old" },
+        ],
+    }
+    let current = Observation {
+        document: "d1",
+        nodes: [
+            Node { id: "e1", role: "heading", name: "Shop" },
+            Node { id: "e2", role: "button", name: "Cart (1)", interactive: true },
+            Node { id: "e4", role: "text", name: "New" },
+        ],
+    }
+    let result = delta(baseline, current, .None)
+    assert result.unchanged == 1
+    assert result.changed.len() == 1
+    assert result.changed[0].id == "e2"
+    assert result.added.len() == 1
+    assert result.added[0].id == "e4"
+    assert result.removed.len() == 1
+    assert result.removed[0].id == "e3"
+}
+
+test "delta detects restored nodes with history" {
+    let earlier = Observation {
+        document: "d1",
+        nodes: [Node { id: "e1", role: "text", name: "Temporary notice" }],
+    }
+    let baseline = Observation {
+        document: "d1",
+        nodes: [Node { id: "e2", role: "text", name: "Body" }],
+    }
+    let current = Observation {
+        document: "d1",
+        nodes: [
+            Node { id: "e1", role: "text", name: "Temporary notice" },
+            Node { id: "e2", role: "text", name: "Body" },
+        ],
+    }
+    let result = delta(baseline, current, .Some(earlier))
+    assert result.restored.len() == 1
+    assert result.restored[0].id == "e1"
+    assert result.added.len() == 0
+}
