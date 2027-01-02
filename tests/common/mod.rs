@@ -10,7 +10,7 @@ use std::path::Path;
 use std::process::Command;
 use std::sync::{Arc, Mutex};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use saccade_browser::browser::find_browser;
 use serde_json::Value;
@@ -219,6 +219,14 @@ fn answer(mut stream: TcpStream) {
 pub fn assert_clean(temp: &Path) {
     let left: Vec<_> = std::fs::read_dir(temp).unwrap().flatten().collect();
     assert!(left.is_empty(), "left behind: {left:?}");
-    let running = processes(&[temp.to_str().unwrap()]);
-    assert!(running.is_empty(), "still running: {running:?}");
+    // A helper notices a moment later that its browser has gone. On a busy computer we can see that.
+    let deadline = Instant::now() + Duration::from_secs(5);
+    loop {
+        let running = processes(&[temp.to_str().unwrap()]);
+        if running.is_empty() {
+            return;
+        }
+        assert!(Instant::now() < deadline, "still running: {running:?}");
+        thread::sleep(Duration::from_millis(100));
+    }
 }

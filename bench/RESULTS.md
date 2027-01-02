@@ -27,7 +27,8 @@ Ten tasks, each done twice. All tools completed every run. Numbers are sums over
 - **known**: the page is already known, so all steps go in one call.
 
 On 2 January the tokens were counted again after a change to the limit. Saccade's sums changed by at most 15
-tokens (default 12,562, tuned 5,069, known 1,943).
+tokens (default 12,562, tuned 5,069, known 1,943). A shorter hint for the next part then
+saved about 10 more (12,553, 5,055 and 1,931).
 
 **A second computer gave the same picture** ([raw data](results/comparison-github.json)). It was a virtual
 machine from GitHub with 4 threads, on 2 January. All tools completed every run again. With default settings
