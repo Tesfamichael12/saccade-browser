@@ -29,6 +29,11 @@ Ten tasks, each done twice. All tools completed every run. Numbers are sums over
 On 2 January the tokens were counted again after a change to the limit. Saccade's sums changed by at most 15
 tokens (default 12,562, tuned 5,069, known 1,943).
 
+**A second computer gave the same picture** ([raw data](results/comparison-github.json)). It was a virtual
+machine from GitHub with 4 threads, on 2 January. All tools completed every run again. With default settings
+Saccade returned 12,562 tokens, Playwright MCP 82,566 and agent-browser 59,147. agent-browser was even further
+ahead in time: 9.9 seconds, against 27.8 for Saccade and 33.0 for Playwright MCP.
+
 Tool descriptions are counted once. A model usually reads them again in every turn, unless they are
 cached.
 
@@ -61,7 +66,7 @@ to look more often, so the default stays at 800 until that is measured.
 - We wrote the pages and the tasks. Nobody else has tuned the other tools.
 - Ten small local pages are not the web.
 - Tokens are counted with `o200k_base`, which is an estimate for other models.
-- Times come from two runs on one laptop. After them, we made the start of Saccade about 0.07 s faster. The
+- Times in the table come from two runs on one laptop. After them, we made the start of Saccade about 0.07 s faster. The
   table does not include this.
 - A fluent speaker has not checked the Amharic pages yet.
 
@@ -73,6 +78,17 @@ cargo build --release
 python3 bench/compare.py
 python3 bench/compare.py --tools saccade --styles default --budgets 250,500,800,1000,2000,0
 python3 bench/compare.py --tools saccade --styles default --no-changes
+```
+
+## Test with a real AI model
+
+This test is ready but **has not been run**, because it costs money. Claude does the ten tasks with each tool,
+three times. We estimate $10 to $36 for everything.
+
+```bash
+pip install anthropic
+python3 bench/model.py   # only prints the estimate; free
+python3 bench/model.py --run --limit 1 --tasks shop-en --repeat 1   # costs money, at most $1
 ```
 
 Every run is in [results/](results/). The full replies are saved next to them on your computer and are

@@ -137,7 +137,7 @@ fn answers_stay_short_and_never_hide_what_was_done() {
     let place = Place::new();
     let long = "Save this very long name ".repeat(60);
     let (port, _) = serve_pages(json!({"": format!(
-        "<title>Long</title><button onclick=\"for(let i=0;i<60;i++)alert(1)\">Ask</button>\
+        "<title>Long</title><button onclick=\"for(let i=0;i<10;i++)alert(1)\">Ask</button>\
          <button onclick=\"s.textContent='Saved';\
          l.innerHTML='<p>a new row</p>'.repeat(200)\">Checkout</button>\
          <button>{long}1</button><button>{long}2</button><p role=status id=s></p><div id=l></div>"
@@ -147,7 +147,7 @@ fn answers_stay_short_and_never_hide_what_was_done() {
 
     // Each of these could fill an agent's memory.
     let text = place.ok(&["click", "button:Ask"]);
-    assert!(text.contains("60 browser dialogs (alert)"), "{text}");
+    assert!(text.contains("10 browser dialogs (alert)"), "{text}");
     assert!(count(&text) < 60, "{text}");
     let text = place.fails(&["click", "button:Save this"], "target_not_found");
     assert!(

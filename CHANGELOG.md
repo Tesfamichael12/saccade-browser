@@ -26,6 +26,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `saccade trace record`, `replay` and `inspect`: one file per run, without passwords and cookies,
   that can be repeated without a network.
 - Comparison with other browser tools on ten tasks (`bench/`).
+- Test with a real AI model (`bench/model.py`). It shows the price first and needs a spending limit.
+- The automatic tests also run on macOS.
 - Schemas for steps and trace manifests. The receipt schema has a new, nested form.
 - `saccade look <url>` opens a page in Chrome or Chromium and prints a short view within a token
   limit, with item states, embedded frames, shadow DOM and notes about unreadable parts.
@@ -53,6 +55,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- A page that never stops working while it loads now gives `navigation_timeout`, not `browser_timeout`.
 - Saccade starts about 0.07 s faster, because it prepares token counting while the browser starts.
 - Cursors are now text such as `v1.3.d903e585`. A cursor is refused with `stale_cursor` after the page or
   the goal has changed. Repeat the goal when you continue.

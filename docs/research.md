@@ -106,7 +106,7 @@ Measured on 1 January 2027. None of these experiments used an AI model.
 | Q2 | Change reports and goals save the most | Partly right | [Comparison](../bench/RESULTS.md) |
 | Q3 | Yes. Without expected results, 5 of 20 failures were not noticed and 1 was noticed too late | Right | [Table](../bench/results/unchecked-steps.md) |
 | Q4 | The same page costs 1.9 to 4.3 times as many tokens in Amharic | Wrong for long texts | [languages.json](../bench/results/languages.json) |
-| Q5 | Hardly. Reading one page takes the same time in both. What a version *cannot do* mattered more | Right, on one computer | [Case study](report/rust-and-blood.md) |
+| Q5 | Hardly. Reading one page takes the same time in both. What a version *cannot do* mattered more | Right, on two computers | [Case study](report/rust-and-blood.md) |
 | Q6 | Nothing did: 100 of 100 replays were exact. Our pages are too simple to show the causes | Not answered | [replay.json](../bench/results/replay.json) |
 
 ### Q1: How small can a view be?

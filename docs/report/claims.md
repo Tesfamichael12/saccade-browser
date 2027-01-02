@@ -7,9 +7,9 @@ the evidence changes, change the claim everywhere.
 
 | Claim | Evidence | Conditions | Checked by |
 |---|---|---|---|
-| Returned the fewest tokens of three tools, in each of three styles | [comparison.json](../../bench/results/comparison.json) | Sum of ten local tasks, done by a script; not for every single task | |
+| Returned the fewest tokens of three tools, in each of three styles | [comparison.json](../../bench/results/comparison.json), repeated on a [second computer](../../bench/results/comparison-github.json) | Sum of ten local tasks, done by a script; not for every single task | |
 | All tools finished every task | The same file | The test server judges success | |
-| agent-browser is faster in all three styles | The same file | One laptop, two runs | |
+| agent-browser is faster in all three styles | The same file, and [comparison-github.json](../../bench/results/comparison-github.json) | Two computers, two runs each | |
 | A view never exceeds its token limit | Unit tests in `src/budget.rs` and `src/look.rs`, `tests/session.rs`, [conformance/](../../conformance/README.md) | Counted with `o200k_base`; other models count differently | |
 | Paging shows every item once and always ends | The same tests, with random pages | The page must not change in between; then the cursor is refused | |
 | Stops at the right step in 20 of 20 planted failures | `tests/steps.rs`, [bench/steps.json](../../bench/steps.json) | We planted them | |

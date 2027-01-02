@@ -27,6 +27,19 @@ jobs:
       - name: Python library
         run: PATH="$PWD/target/release:$PATH" python3 -m unittest discover -s python/tests
 
+  macos:
+    name: Test on macOS
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --all-targets --locked --no-fail-fast
+      - run: cargo build --release --locked
+      - run: target/release/saccade doctor
+      - name: Shared test cases
+        run: python3 conformance/run.py target/release/saccade
+
   audit:
     name: Dependency audit
     runs-on: ubuntu-latest

@@ -265,7 +265,7 @@ in real use.
 - [x] Missing or unreadable content is stated in the view.
 - [x] Password values never appear, including in error messages.
 - [x] ID tests pass for rebuilt and duplicate elements.
-- [ ] Browser tests run in CI. *(Ready, but never run on GitHub.)*
+- [x] Browser tests run in CI.
 - [x] Blood passes the saved-page cases, and also loads a live local page on the Full route.
 
 ## Risks

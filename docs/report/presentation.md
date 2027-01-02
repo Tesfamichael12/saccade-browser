@@ -32,7 +32,7 @@ It uses only pages on your computer, so **switch Wi-Fi off before you start** an
 ## Before the day
 
 - [ ] Run the demo twice from start to end, once with Wi-Fi off.
-- [ ] Record the screen during a good run, and keep the video on two computers.
+- [ ] Copy the [recording of the demo](../../brand/demo.mp4) to two computers.
 - [ ] Make the text in the terminal large enough for the last row.
 - [ ] Plug the computer in and close other programs.
 - [ ] Each member explains the whole project in one minute, and their own part in two.

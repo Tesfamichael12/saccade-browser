@@ -59,7 +59,7 @@ comparison does **not** show that Blood could not do them.
 
 ## Limits
 
-- One computer, and one person's way of writing each program. AI tools wrote much of both.
+- Two computers, both with Intel processors and Linux, and one person's way of writing each program. AI tools wrote much of both.
 - Two programs were compared, not two languages.
 - The team's experience with both languages is not measured. **[TEAM]** Add how long it took you to understand and
   repair each version.

@@ -118,11 +118,11 @@ Every member should be able to explain the whole project and their own part.
 ### 7.6 Submit
 
 - [ ] The repository opens in a private browser window.
-- [ ] README, LICENSE, CONTRIBUTING and CODE_OF_CONDUCT are complete.
+- [x] README, LICENSE, CONTRIBUTING and CODE_OF_CONDUCT are complete.
 - [ ] The public version installs by following the README.
 - [ ] All automated checks pass.
 - [ ] The report contains real results and screenshots.
-- [ ] Logo and graphics are in `brand/`.
+- [x] Logo and graphics are in `brand/`.
 - [ ] Names, ID numbers and roles have been checked by each member. Keep ID numbers out of the
       public repository.
 - [ ] A second person has checked the email address, attachments and links.

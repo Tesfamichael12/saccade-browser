@@ -1,0 +1,3076 @@
+{
+ "machine": {
+  "saccade": "saccade 0.1.0",
+  "playwright": "0.0.88",
+  "agent-browser": "0.45.1",
+  "browser": "Google Chrome 158.0.8127.88",
+  "system": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+  "processors": 4,
+  "plugged_in": null,
+  "load": 3.1025390625,
+  "jobs": 1,
+  "tokenizer": "o200k_base"
+ },
+ "runs": [
+  {
+   "tool": "saccade",
+   "style": "default",
+   "task": "shop-en",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 5,
+   "approvals": 0,
+   "seconds": 3.36,
+   "page_bytes": 3225,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 88,
+    "replies": 959
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "default",
+   "task": "shop-am",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 5,
+   "approvals": 0,
+   "seconds": 3.33,
+   "page_bytes": 3489,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 88,
+    "replies": 1128
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "default",
+   "task": "form-en",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 9,
+   "approvals": 0,
+   "seconds": 4.73,
+   "page_bytes": 3783,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 170,
+    "replies": 551
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "default",
+   "task": "form-am",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 9,
+   "approvals": 0,
+   "seconds": 4.53,
+   "page_bytes": 4035,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 179,
+    "replies": 958
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "default",
+   "task": "article-en",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 3,
+   "approvals": 0,
+   "seconds": 1.69,
+   "page_bytes": 3710,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 59,
+    "replies": 721
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "default",
+   "task": "article-am",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 4,
+   "approvals": 0,
+   "seconds": 1.72,
+   "page_bytes": 5524,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 83,
+    "replies": 1622
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "default",
+   "task": "table",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 3,
+   "approvals": 0,
+   "seconds": 1.65,
+   "page_bytes": 1699,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 53,
+    "replies": 1617
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "default",
+   "task": "dialogs",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 4,
+   "approvals": 0,
+   "seconds": 2.58,
+   "page_bytes": 1988,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 71,
+    "replies": 173
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "default",
+   "task": "long-list",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 9,
+   "approvals": 0,
+   "seconds": 2.92,
+   "page_bytes": 1688,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 153,
+    "replies": 4572
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "default",
+   "task": "frames",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 1,
+   "seconds": 1.48,
+   "page_bytes": 4050,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 39,
+    "replies": 261
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "default",
+   "task": "shop-en",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 5,
+   "approvals": 0,
+   "seconds": 3.28,
+   "page_bytes": 3225,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 88,
+    "replies": 959
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "default",
+   "task": "shop-am",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 5,
+   "approvals": 0,
+   "seconds": 3.32,
+   "page_bytes": 3489,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 88,
+    "replies": 1128
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "default",
+   "task": "form-en",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 9,
+   "approvals": 0,
+   "seconds": 4.51,
+   "page_bytes": 3783,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 170,
+    "replies": 551
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "default",
+   "task": "form-am",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 9,
+   "approvals": 0,
+   "seconds": 4.52,
+   "page_bytes": 4035,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 179,
+    "replies": 958
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "default",
+   "task": "article-en",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 3,
+   "approvals": 0,
+   "seconds": 1.69,
+   "page_bytes": 3710,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 59,
+    "replies": 721
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "default",
+   "task": "article-am",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 4,
+   "approvals": 0,
+   "seconds": 1.69,
+   "page_bytes": 5524,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 83,
+    "replies": 1622
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "default",
+   "task": "table",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 3,
+   "approvals": 0,
+   "seconds": 1.65,
+   "page_bytes": 1699,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 53,
+    "replies": 1617
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "default",
+   "task": "dialogs",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 4,
+   "approvals": 0,
+   "seconds": 2.59,
+   "page_bytes": 1988,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 71,
+    "replies": 173
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "default",
+   "task": "long-list",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 9,
+   "approvals": 0,
+   "seconds": 2.95,
+   "page_bytes": 1688,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 153,
+    "replies": 4572
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "default",
+   "task": "frames",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 1,
+   "seconds": 1.49,
+   "page_bytes": 4050,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 39,
+    "replies": 261
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "tuned",
+   "task": "shop-en",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 5,
+   "approvals": 0,
+   "seconds": 3.29,
+   "page_bytes": 3225,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 120,
+    "replies": 349
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "tuned",
+   "task": "shop-am",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 5,
+   "approvals": 0,
+   "seconds": 3.31,
+   "page_bytes": 3489,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 150,
+    "replies": 510
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "tuned",
+   "task": "form-en",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 9,
+   "approvals": 0,
+   "seconds": 4.53,
+   "page_bytes": 3783,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 212,
+    "replies": 551
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "tuned",
+   "task": "form-am",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 9,
+   "approvals": 0,
+   "seconds": 4.56,
+   "page_bytes": 4035,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 234,
+    "replies": 958
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "tuned",
+   "task": "article-en",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 3,
+   "approvals": 0,
+   "seconds": 1.68,
+   "page_bytes": 3710,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 76,
+    "replies": 232
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "tuned",
+   "task": "article-am",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 4,
+   "approvals": 0,
+   "seconds": 1.72,
+   "page_bytes": 5524,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 112,
+    "replies": 463
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "tuned",
+   "task": "table",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 1.59,
+   "page_bytes": 1699,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 51,
+    "replies": 203
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "tuned",
+   "task": "dialogs",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 4,
+   "approvals": 0,
+   "seconds": 2.59,
+   "page_bytes": 1988,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 96,
+    "replies": 173
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "tuned",
+   "task": "long-list",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 10,
+   "approvals": 0,
+   "seconds": 2.94,
+   "page_bytes": 1688,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 216,
+    "replies": 1417
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "tuned",
+   "task": "frames",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 1,
+   "seconds": 1.48,
+   "page_bytes": 4050,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 55,
+    "replies": 215
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "tuned",
+   "task": "shop-en",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 5,
+   "approvals": 0,
+   "seconds": 3.32,
+   "page_bytes": 3225,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 120,
+    "replies": 349
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "tuned",
+   "task": "shop-am",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 5,
+   "approvals": 0,
+   "seconds": 3.32,
+   "page_bytes": 3489,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 150,
+    "replies": 510
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "tuned",
+   "task": "form-en",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 9,
+   "approvals": 0,
+   "seconds": 4.51,
+   "page_bytes": 3783,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 212,
+    "replies": 551
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "tuned",
+   "task": "form-am",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 9,
+   "approvals": 0,
+   "seconds": 4.58,
+   "page_bytes": 4035,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 234,
+    "replies": 958
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "tuned",
+   "task": "article-en",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 3,
+   "approvals": 0,
+   "seconds": 1.73,
+   "page_bytes": 3710,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 76,
+    "replies": 232
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "tuned",
+   "task": "article-am",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 4,
+   "approvals": 0,
+   "seconds": 1.69,
+   "page_bytes": 5524,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 112,
+    "replies": 463
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "tuned",
+   "task": "table",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 1.59,
+   "page_bytes": 1699,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 51,
+    "replies": 203
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "tuned",
+   "task": "dialogs",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 4,
+   "approvals": 0,
+   "seconds": 2.59,
+   "page_bytes": 1988,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 96,
+    "replies": 173
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "tuned",
+   "task": "long-list",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 10,
+   "approvals": 0,
+   "seconds": 2.93,
+   "page_bytes": 1688,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 216,
+    "replies": 1417
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "tuned",
+   "task": "frames",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 1,
+   "seconds": 1.48,
+   "page_bytes": 4050,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 55,
+    "replies": 212
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "known",
+   "task": "shop-en",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 3.22,
+   "page_bytes": 3225,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 132,
+    "replies": 163
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "known",
+   "task": "shop-am",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 3.28,
+   "page_bytes": 3489,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 283,
+    "replies": 257
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "known",
+   "task": "form-en",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 4.52,
+   "page_bytes": 3783,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 161,
+    "replies": 167
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "known",
+   "task": "form-am",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 4.52,
+   "page_bytes": 4035,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 276,
+    "replies": 223
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "known",
+   "task": "article-en",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 1.68,
+   "page_bytes": 3710,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 74,
+    "replies": 130
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "known",
+   "task": "article-am",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 3,
+   "approvals": 0,
+   "seconds": 1.73,
+   "page_bytes": 5524,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 160,
+    "replies": 363
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "known",
+   "task": "table",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 1.61,
+   "page_bytes": 1699,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 70,
+    "replies": 119
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "known",
+   "task": "dialogs",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 2.59,
+   "page_bytes": 1988,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 88,
+    "replies": 107
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "known",
+   "task": "long-list",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 3.34,
+   "page_bytes": 1688,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 94,
+    "replies": 299
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "known",
+   "task": "frames",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 1,
+   "seconds": 1.47,
+   "page_bytes": 4050,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 56,
+    "replies": 114
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "known",
+   "task": "shop-en",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 3.23,
+   "page_bytes": 3225,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 132,
+    "replies": 163
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "known",
+   "task": "shop-am",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 3.25,
+   "page_bytes": 3489,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 283,
+    "replies": 257
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "known",
+   "task": "form-en",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 4.52,
+   "page_bytes": 3783,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 161,
+    "replies": 167
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "known",
+   "task": "form-am",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 4.52,
+   "page_bytes": 4035,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 276,
+    "replies": 223
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "known",
+   "task": "article-en",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 1.67,
+   "page_bytes": 3710,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 74,
+    "replies": 130
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "known",
+   "task": "article-am",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 3,
+   "approvals": 0,
+   "seconds": 1.73,
+   "page_bytes": 5524,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 160,
+    "replies": 363
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "known",
+   "task": "table",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 1.63,
+   "page_bytes": 1699,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 70,
+    "replies": 119
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "known",
+   "task": "dialogs",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 2.59,
+   "page_bytes": 1988,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 88,
+    "replies": 107
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "known",
+   "task": "long-list",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 3.32,
+   "page_bytes": 1688,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 94,
+    "replies": 299
+   }
+  },
+  {
+   "tool": "saccade",
+   "style": "known",
+   "task": "frames",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 1,
+   "seconds": 1.49,
+   "page_bytes": 4050,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 56,
+    "replies": 114
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "default",
+   "task": "shop-en",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 10,
+   "approvals": 0,
+   "seconds": 4.7,
+   "page_bytes": 3225,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 145,
+    "replies": 13661
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "default",
+   "task": "shop-am",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 10,
+   "approvals": 0,
+   "seconds": 4.66,
+   "page_bytes": 3489,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 182,
+    "replies": 18242
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "default",
+   "task": "form-en",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 18,
+   "approvals": 0,
+   "seconds": 6.14,
+   "page_bytes": 3783,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 276,
+    "replies": 3000
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "default",
+   "task": "form-am",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 18,
+   "approvals": 0,
+   "seconds": 6.17,
+   "page_bytes": 4035,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 345,
+    "replies": 4330
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "default",
+   "task": "article-en",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 6,
+   "approvals": 0,
+   "seconds": 1.47,
+   "page_bytes": 3710,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 97,
+    "replies": 3702
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "default",
+   "task": "article-am",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 6,
+   "approvals": 0,
+   "seconds": 1.48,
+   "page_bytes": 5524,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 129,
+    "replies": 10841
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "default",
+   "task": "table",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 4,
+   "approvals": 0,
+   "seconds": 1.59,
+   "page_bytes": 1699,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 60,
+    "replies": 19593
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "default",
+   "task": "dialogs",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 8,
+   "approvals": 0,
+   "seconds": 3.51,
+   "page_bytes": 1988,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 117,
+    "replies": 1214
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "default",
+   "task": "long-list",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 6,
+   "approvals": 0,
+   "seconds": 1.74,
+   "page_bytes": 1688,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 87,
+    "replies": 6899
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "default",
+   "task": "frames",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 4,
+   "approvals": 0,
+   "seconds": 1.52,
+   "page_bytes": 4050,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 63,
+    "replies": 1083
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "default",
+   "task": "shop-en",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 10,
+   "approvals": 0,
+   "seconds": 4.61,
+   "page_bytes": 3225,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 145,
+    "replies": 13661
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "default",
+   "task": "shop-am",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 10,
+   "approvals": 0,
+   "seconds": 4.7,
+   "page_bytes": 3489,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 182,
+    "replies": 18242
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "default",
+   "task": "form-en",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 18,
+   "approvals": 0,
+   "seconds": 6.15,
+   "page_bytes": 3783,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 276,
+    "replies": 3000
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "default",
+   "task": "form-am",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 18,
+   "approvals": 0,
+   "seconds": 6.18,
+   "page_bytes": 4035,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 345,
+    "replies": 4330
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "default",
+   "task": "article-en",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 6,
+   "approvals": 0,
+   "seconds": 1.44,
+   "page_bytes": 3710,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 97,
+    "replies": 3702
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "default",
+   "task": "article-am",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 6,
+   "approvals": 0,
+   "seconds": 1.46,
+   "page_bytes": 5524,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 129,
+    "replies": 10841
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "default",
+   "task": "table",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 4,
+   "approvals": 0,
+   "seconds": 1.6,
+   "page_bytes": 1699,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 60,
+    "replies": 19594
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "default",
+   "task": "dialogs",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 8,
+   "approvals": 0,
+   "seconds": 3.51,
+   "page_bytes": 1988,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 117,
+    "replies": 1214
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "default",
+   "task": "long-list",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 6,
+   "approvals": 0,
+   "seconds": 1.74,
+   "page_bytes": 1688,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 87,
+    "replies": 6899
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "default",
+   "task": "frames",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 4,
+   "approvals": 0,
+   "seconds": 1.53,
+   "page_bytes": 4050,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 63,
+    "replies": 1083
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "tuned",
+   "task": "shop-en",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 10,
+   "approvals": 0,
+   "seconds": 4.59,
+   "page_bytes": 3225,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 166,
+    "replies": 1014
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "tuned",
+   "task": "shop-am",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 10,
+   "approvals": 0,
+   "seconds": 4.58,
+   "page_bytes": 3489,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 263,
+    "replies": 1347
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "tuned",
+   "task": "form-en",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 14,
+   "approvals": 0,
+   "seconds": 6.11,
+   "page_bytes": 3783,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 255,
+    "replies": 546
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "tuned",
+   "task": "form-am",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 14,
+   "approvals": 0,
+   "seconds": 6.11,
+   "page_bytes": 4035,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 375,
+    "replies": 823
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "tuned",
+   "task": "article-en",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 6,
+   "approvals": 0,
+   "seconds": 1.43,
+   "page_bytes": 3710,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 111,
+    "replies": 430
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "tuned",
+   "task": "article-am",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 6,
+   "approvals": 0,
+   "seconds": 1.49,
+   "page_bytes": 5524,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 186,
+    "replies": 767
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "tuned",
+   "task": "table",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 5,
+   "approvals": 0,
+   "seconds": 1.5,
+   "page_bytes": 1699,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 89,
+    "replies": 330
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "tuned",
+   "task": "dialogs",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 8,
+   "approvals": 0,
+   "seconds": 3.44,
+   "page_bytes": 1988,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 133,
+    "replies": 301
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "tuned",
+   "task": "long-list",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 5,
+   "approvals": 0,
+   "seconds": 1.71,
+   "page_bytes": 1688,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 89,
+    "replies": 211
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "tuned",
+   "task": "frames",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 3,
+   "approvals": 0,
+   "seconds": 1.46,
+   "page_bytes": 4050,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 56,
+    "replies": 310
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "tuned",
+   "task": "shop-en",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 10,
+   "approvals": 0,
+   "seconds": 4.52,
+   "page_bytes": 3225,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 166,
+    "replies": 1038
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "tuned",
+   "task": "shop-am",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 10,
+   "approvals": 0,
+   "seconds": 4.56,
+   "page_bytes": 3489,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 263,
+    "replies": 1347
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "tuned",
+   "task": "form-en",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 14,
+   "approvals": 0,
+   "seconds": 6.08,
+   "page_bytes": 3783,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 255,
+    "replies": 546
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "tuned",
+   "task": "form-am",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 14,
+   "approvals": 0,
+   "seconds": 6.1,
+   "page_bytes": 4035,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 375,
+    "replies": 823
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "tuned",
+   "task": "article-en",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 6,
+   "approvals": 0,
+   "seconds": 1.49,
+   "page_bytes": 3710,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 111,
+    "replies": 430
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "tuned",
+   "task": "article-am",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 6,
+   "approvals": 0,
+   "seconds": 1.47,
+   "page_bytes": 5524,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 186,
+    "replies": 767
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "tuned",
+   "task": "table",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 5,
+   "approvals": 0,
+   "seconds": 1.46,
+   "page_bytes": 1699,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 89,
+    "replies": 353
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "tuned",
+   "task": "dialogs",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 8,
+   "approvals": 0,
+   "seconds": 3.45,
+   "page_bytes": 1988,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 133,
+    "replies": 301
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "tuned",
+   "task": "long-list",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 5,
+   "approvals": 0,
+   "seconds": 1.73,
+   "page_bytes": 1688,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 89,
+    "replies": 187
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "tuned",
+   "task": "frames",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 3,
+   "approvals": 0,
+   "seconds": 1.5,
+   "page_bytes": 4050,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 56,
+    "replies": 310
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "known",
+   "task": "shop-en",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 1.53,
+   "page_bytes": 3225,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 279,
+    "replies": 373
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "known",
+   "task": "shop-am",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 1.6,
+   "page_bytes": 3489,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 448,
+    "replies": 554
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "known",
+   "task": "form-en",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 1.61,
+   "page_bytes": 3783,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 363,
+    "replies": 449
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "known",
+   "task": "form-am",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 1.61,
+   "page_bytes": 4035,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 477,
+    "replies": 576
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "known",
+   "task": "article-en",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 1.39,
+   "page_bytes": 3710,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 139,
+    "replies": 251
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "known",
+   "task": "article-am",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 1.44,
+   "page_bytes": 5524,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 191,
+    "replies": 368
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "known",
+   "task": "table",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 1.41,
+   "page_bytes": 1699,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 120,
+    "replies": 224
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "known",
+   "task": "dialogs",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 1.43,
+   "page_bytes": 1988,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 178,
+    "replies": 278
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "known",
+   "task": "long-list",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 2.59,
+   "page_bytes": 1688,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 148,
+    "replies": 254
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "known",
+   "task": "frames",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 1.49,
+   "page_bytes": 4050,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 83,
+    "replies": 192
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "known",
+   "task": "shop-en",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 1.53,
+   "page_bytes": 3225,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 279,
+    "replies": 373
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "known",
+   "task": "shop-am",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 1.56,
+   "page_bytes": 3489,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 448,
+    "replies": 554
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "known",
+   "task": "form-en",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 1.59,
+   "page_bytes": 3783,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 363,
+    "replies": 449
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "known",
+   "task": "form-am",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 1.62,
+   "page_bytes": 4035,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 477,
+    "replies": 576
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "known",
+   "task": "article-en",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 1.39,
+   "page_bytes": 3710,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 139,
+    "replies": 251
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "known",
+   "task": "article-am",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 1.41,
+   "page_bytes": 5524,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 191,
+    "replies": 368
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "known",
+   "task": "table",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 1.42,
+   "page_bytes": 1699,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 120,
+    "replies": 224
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "known",
+   "task": "dialogs",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 1.46,
+   "page_bytes": 1988,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 178,
+    "replies": 278
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "known",
+   "task": "long-list",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 2.59,
+   "page_bytes": 1688,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 148,
+    "replies": 254
+   }
+  },
+  {
+   "tool": "playwright",
+   "style": "known",
+   "task": "frames",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 1.5,
+   "page_bytes": 4050,
+   "tokens": {
+    "descriptions": 4722,
+    "arguments": 83,
+    "replies": 192
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "default",
+   "task": "shop-en",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 10,
+   "approvals": 0,
+   "seconds": 1.02,
+   "page_bytes": 3225,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 141,
+    "replies": 9768
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "default",
+   "task": "shop-am",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 10,
+   "approvals": 0,
+   "seconds": 1.06,
+   "page_bytes": 3489,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 141,
+    "replies": 15102
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "default",
+   "task": "form-en",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 18,
+   "approvals": 0,
+   "seconds": 1.26,
+   "page_bytes": 3783,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 263,
+    "replies": 901
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "default",
+   "task": "form-am",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 18,
+   "approvals": 0,
+   "seconds": 1.35,
+   "page_bytes": 4035,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 272,
+    "replies": 1491
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "default",
+   "task": "article-en",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 7,
+   "approvals": 0,
+   "seconds": 0.77,
+   "page_bytes": 3710,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 103,
+    "replies": 1098
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "default",
+   "task": "article-am",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 7,
+   "approvals": 0,
+   "seconds": 0.76,
+   "page_bytes": 5524,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 103,
+    "replies": 3825
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "default",
+   "task": "table",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 4,
+   "approvals": 0,
+   "seconds": 0.78,
+   "page_bytes": 1699,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 59,
+    "replies": 20873
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "default",
+   "task": "dialogs",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 8,
+   "approvals": 0,
+   "seconds": 0.78,
+   "page_bytes": 1988,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 114,
+    "replies": 274
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "default",
+   "task": "long-list",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 8,
+   "approvals": 0,
+   "seconds": 1.55,
+   "page_bytes": 1688,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 111,
+    "replies": 5568
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "default",
+   "task": "frames",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 4,
+   "approvals": 0,
+   "seconds": 0.74,
+   "page_bytes": 4050,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 60,
+    "replies": 288
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "default",
+   "task": "shop-en",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 10,
+   "approvals": 0,
+   "seconds": 0.99,
+   "page_bytes": 3225,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 141,
+    "replies": 9769
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "default",
+   "task": "shop-am",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 10,
+   "approvals": 0,
+   "seconds": 1.04,
+   "page_bytes": 3489,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 141,
+    "replies": 15102
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "default",
+   "task": "form-en",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 18,
+   "approvals": 0,
+   "seconds": 1.2,
+   "page_bytes": 3783,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 263,
+    "replies": 900
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "default",
+   "task": "form-am",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 18,
+   "approvals": 0,
+   "seconds": 1.25,
+   "page_bytes": 4035,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 272,
+    "replies": 1491
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "default",
+   "task": "article-en",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 7,
+   "approvals": 0,
+   "seconds": 0.78,
+   "page_bytes": 3710,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 103,
+    "replies": 1098
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "default",
+   "task": "article-am",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 7,
+   "approvals": 0,
+   "seconds": 0.72,
+   "page_bytes": 5524,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 103,
+    "replies": 3825
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "default",
+   "task": "table",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 4,
+   "approvals": 0,
+   "seconds": 0.81,
+   "page_bytes": 1699,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 59,
+    "replies": 20873
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "default",
+   "task": "dialogs",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 8,
+   "approvals": 0,
+   "seconds": 0.82,
+   "page_bytes": 1988,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 114,
+    "replies": 192
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "default",
+   "task": "long-list",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 8,
+   "approvals": 0,
+   "seconds": 1.43,
+   "page_bytes": 1688,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 111,
+    "replies": 5568
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "default",
+   "task": "frames",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 4,
+   "approvals": 0,
+   "seconds": 0.71,
+   "page_bytes": 4050,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 60,
+    "replies": 288
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "tuned",
+   "task": "shop-en",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 6,
+   "approvals": 0,
+   "seconds": 1.11,
+   "page_bytes": 3225,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 124,
+    "replies": 7455
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "tuned",
+   "task": "shop-am",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 6,
+   "approvals": 0,
+   "seconds": 1.05,
+   "page_bytes": 3489,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 139,
+    "replies": 11505
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "tuned",
+   "task": "form-en",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 10,
+   "approvals": 0,
+   "seconds": 1.24,
+   "page_bytes": 3783,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 215,
+    "replies": 835
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "tuned",
+   "task": "form-am",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 10,
+   "approvals": 0,
+   "seconds": 1.25,
+   "page_bytes": 4035,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 241,
+    "replies": 1325
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "tuned",
+   "task": "article-en",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 5,
+   "approvals": 0,
+   "seconds": 0.74,
+   "page_bytes": 3710,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 105,
+    "replies": 404
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "tuned",
+   "task": "article-am",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 5,
+   "approvals": 0,
+   "seconds": 0.88,
+   "page_bytes": 5524,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 125,
+    "replies": 840
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "tuned",
+   "task": "table",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 3,
+   "approvals": 0,
+   "seconds": 0.84,
+   "page_bytes": 1699,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 71,
+    "replies": 10471
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "tuned",
+   "task": "dialogs",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 5,
+   "approvals": 0,
+   "seconds": 0.86,
+   "page_bytes": 1988,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 106,
+    "replies": 235
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "tuned",
+   "task": "long-list",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 7,
+   "approvals": 0,
+   "seconds": 1.56,
+   "page_bytes": 1688,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 121,
+    "replies": 5599
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "tuned",
+   "task": "frames",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 2.14,
+   "page_bytes": 4050,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 44,
+    "replies": 194
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "tuned",
+   "task": "shop-en",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 6,
+   "approvals": 0,
+   "seconds": 1.05,
+   "page_bytes": 3225,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 124,
+    "replies": 7455
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "tuned",
+   "task": "shop-am",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 6,
+   "approvals": 0,
+   "seconds": 1.05,
+   "page_bytes": 3489,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 139,
+    "replies": 11505
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "tuned",
+   "task": "form-en",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 10,
+   "approvals": 0,
+   "seconds": 1.17,
+   "page_bytes": 3783,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 215,
+    "replies": 835
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "tuned",
+   "task": "form-am",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 10,
+   "approvals": 0,
+   "seconds": 1.25,
+   "page_bytes": 4035,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 241,
+    "replies": 1325
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "tuned",
+   "task": "article-en",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 5,
+   "approvals": 0,
+   "seconds": 0.82,
+   "page_bytes": 3710,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 105,
+    "replies": 404
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "tuned",
+   "task": "article-am",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 5,
+   "approvals": 0,
+   "seconds": 0.81,
+   "page_bytes": 5524,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 125,
+    "replies": 840
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "tuned",
+   "task": "table",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 3,
+   "approvals": 0,
+   "seconds": 0.88,
+   "page_bytes": 1699,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 71,
+    "replies": 10471
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "tuned",
+   "task": "dialogs",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 5,
+   "approvals": 0,
+   "seconds": 0.84,
+   "page_bytes": 1988,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 106,
+    "replies": 235
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "tuned",
+   "task": "long-list",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 7,
+   "approvals": 0,
+   "seconds": 1.55,
+   "page_bytes": 1688,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 121,
+    "replies": 5599
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "tuned",
+   "task": "frames",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 2.12,
+   "page_bytes": 4050,
+   "tokens": {
+    "descriptions": 8340,
+    "arguments": 44,
+    "replies": 194
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "known",
+   "task": "shop-en",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 0.8,
+   "page_bytes": 3225,
+   "tokens": {
+    "descriptions": 13678,
+    "arguments": 166,
+    "replies": 233
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "known",
+   "task": "shop-am",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 0.82,
+   "page_bytes": 3489,
+   "tokens": {
+    "descriptions": 13678,
+    "arguments": 307,
+    "replies": 499
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "known",
+   "task": "form-en",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 0.78,
+   "page_bytes": 3783,
+   "tokens": {
+    "descriptions": 13678,
+    "arguments": 234,
+    "replies": 322
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "known",
+   "task": "form-am",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 0.77,
+   "page_bytes": 4035,
+   "tokens": {
+    "descriptions": 13678,
+    "arguments": 343,
+    "replies": 497
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "known",
+   "task": "article-en",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 0.55,
+   "page_bytes": 3710,
+   "tokens": {
+    "descriptions": 13678,
+    "arguments": 89,
+    "replies": 186
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "known",
+   "task": "article-am",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 0.65,
+   "page_bytes": 5524,
+   "tokens": {
+    "descriptions": 13678,
+    "arguments": 141,
+    "replies": 475
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "known",
+   "task": "table",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 0.63,
+   "page_bytes": 1699,
+   "tokens": {
+    "descriptions": 13678,
+    "arguments": 74,
+    "replies": 72
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "known",
+   "task": "dialogs",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 0.61,
+   "page_bytes": 1988,
+   "tokens": {
+    "descriptions": 13678,
+    "arguments": 114,
+    "replies": 130
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "known",
+   "task": "long-list",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 2.12,
+   "page_bytes": 1688,
+   "tokens": {
+    "descriptions": 13678,
+    "arguments": 149,
+    "replies": 710
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "known",
+   "task": "frames",
+   "repeat": 0,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 0.59,
+   "page_bytes": 4050,
+   "tokens": {
+    "descriptions": 13678,
+    "arguments": 68,
+    "replies": 149
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "known",
+   "task": "shop-en",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 0.73,
+   "page_bytes": 3225,
+   "tokens": {
+    "descriptions": 13678,
+    "arguments": 166,
+    "replies": 233
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "known",
+   "task": "shop-am",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 0.72,
+   "page_bytes": 3489,
+   "tokens": {
+    "descriptions": 13678,
+    "arguments": 307,
+    "replies": 499
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "known",
+   "task": "form-en",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 0.71,
+   "page_bytes": 3783,
+   "tokens": {
+    "descriptions": 13678,
+    "arguments": 234,
+    "replies": 322
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "known",
+   "task": "form-am",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 0.69,
+   "page_bytes": 4035,
+   "tokens": {
+    "descriptions": 13678,
+    "arguments": 343,
+    "replies": 497
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "known",
+   "task": "article-en",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 0.61,
+   "page_bytes": 3710,
+   "tokens": {
+    "descriptions": 13678,
+    "arguments": 89,
+    "replies": 186
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "known",
+   "task": "article-am",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 0.61,
+   "page_bytes": 5524,
+   "tokens": {
+    "descriptions": 13678,
+    "arguments": 141,
+    "replies": 475
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "known",
+   "task": "table",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 0.61,
+   "page_bytes": 1699,
+   "tokens": {
+    "descriptions": 13678,
+    "arguments": 74,
+    "replies": 72
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "known",
+   "task": "dialogs",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 0.69,
+   "page_bytes": 1988,
+   "tokens": {
+    "descriptions": 13678,
+    "arguments": 114,
+    "replies": 130
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "known",
+   "task": "long-list",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 2.08,
+   "page_bytes": 1688,
+   "tokens": {
+    "descriptions": 13678,
+    "arguments": 149,
+    "replies": 710
+   }
+  },
+  {
+   "tool": "agent-browser",
+   "style": "known",
+   "task": "frames",
+   "repeat": 1,
+   "success": true,
+   "error": null,
+   "calls": 2,
+   "approvals": 0,
+   "seconds": 0.59,
+   "page_bytes": 4050,
+   "tokens": {
+    "descriptions": 13678,
+    "arguments": 68,
+    "replies": 149
+   }
+  }
+ ]
+}

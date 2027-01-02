@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" role="img" aria-label="Saccade: see less, do more, prove it">
+  <rect width="1080" height="1080" fill="#14213d"/>
+  <g transform="translate(284 130) scale(4)">
+    <g fill="#8ea4c8"><circle cx="33" cy="74" r="2.6"/><circle cx="42" cy="66" r="2.6"/><circle cx="65" cy="50" r="2.6"/><circle cx="71" cy="43" r="2.6"/></g>
+    <circle cx="28" cy="88" r="8" fill="#8ea4c8"/>
+    <circle cx="61" cy="64" r="10" fill="#c9d5ea"/>
+    <circle cx="96" cy="38" r="17" fill="none" stroke="#fca311" stroke-width="7"/>
+    <circle cx="96" cy="38" r="6" fill="#fca311"/>
+  </g>
+  <g font-family="Inter, 'Noto Sans', 'DejaVu Sans', sans-serif" fill="#ffffff" text-anchor="middle">
+    <text x="540" y="730" font-size="150" font-weight="700">Saccade</text>
+    <text x="540" y="820" font-size="52" fill="#c9d5ea">See less. Do more. Prove it.</text>
+    <text x="540" y="930" font-size="34" fill="#8ea4c8">A browser layer for AI agents</text>
+  </g>
+</svg>

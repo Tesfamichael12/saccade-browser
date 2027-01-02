@@ -252,7 +252,7 @@ page size and number of images, so "image-heavy" has a clear meaning.
 
 ## Done when
 
-- [ ] All three modes work, including in frames and new tabs. *(They work; frames and new tabs have no test of their own.)*
+- [x] All three modes work, including in frames and new tabs.
 - [x] Counted bytes match the local server within 5%.
 - [x] `lite` uses at least 50% less data on the image-heavy pages, or the real result is reported. *(33–40% on four real websites.)*
 - [x] Every run, including a failed one, can print a receipt.

@@ -253,7 +253,7 @@ faithfully. Publish that share, even if it is not 100%.
 - [x] No planted secret is found in any trace.
 - [x] Exit codes and flags are documented and tested.
 - [ ] Rust and Blood can read each other's traces, for the parts Blood supports. *(Not built in Blood.)*
-- [ ] The offline demo has been practised and has a recorded backup.
+- [ ] The offline demo has been practised and has a recorded backup. *(Recorded, not practised.)*
 
 ## Risks
 

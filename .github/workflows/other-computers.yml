@@ -1,5 +1,5 @@
-# Answers questions that one laptop cannot: does a clean computer work, does macOS work, and are the
-# measurements similar elsewhere? Starts by hand, or when this file changes.
+# Answers questions that one laptop cannot: does a clean computer work, and are the measurements similar
+# elsewhere? Starts by hand, or when this file changes.
 name: Other computers
 
 on:
@@ -21,22 +21,6 @@ jobs:
       - run: saccade doctor
       - name: The demo
         run: DEMO_PAUSE=0 SACCADE="$(command -v saccade)" examples/demo.sh
-
-  macos:
-    name: macOS
-    runs-on: macos-15
-    steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-      - run: cargo build --release --locked
-      - run: target/release/saccade doctor
-      - name: Shared test cases
-        if: ${{ !cancelled() }}
-        run: python3 conformance/run.py target/release/saccade
-      - name: Tests
-        if: ${{ !cancelled() }}
-        run: cargo test --all-targets --locked --no-fail-fast
 
   measure:
     name: Measurements on a second computer

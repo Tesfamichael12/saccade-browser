@@ -46,7 +46,7 @@ Details: [phase-0-core.md](phase-0-core.md)
 | F0.9 | Fair goal matching | Must | Done | Done |
 | F0.10 | Typed errors | Must | Done | Done |
 | F0.11 | Blood browser experiment | Must | Not needed | Done: it can control Chrome |
-| F0.12 | Fair speed test | Must | Partial: one computer only | Partial: one computer only |
+| F0.12 | Fair speed test | Must | Done: two computers | Done: two computers |
 | F0.13 | Randomized tests | Should | Done: compared with Blood | Done: compared with Rust |
 
 ## Phase 1: Read a page
@@ -129,7 +129,7 @@ Details: [phase-4-agents.md](phase-4-agents.md)
 | F4.6 | English/Amharic pairs | Must | Done; a fluent speaker must check the Amharic | Not started |
 | F4.7 | Automatic success checks | Must | Done | Not started |
 | F4.8 | Model-free benchmark | Must | Done | Not started |
-| F4.9 | Model benchmark | Must | Not started: it costs money | Not started |
+| F4.9 | Model benchmark | Must | Partial: ready, but not run because it costs money | Not started |
 | F4.10 | Feature comparison | Must | Done | Not started |
 | F4.11 | Budget curve | Must | Done | Not started |
 | F4.12 | One-command report | Must | Done | Not started |
@@ -163,14 +163,14 @@ Details: [phase-6-release.md](phase-6-release.md)
 | ID | Output | Level | Status |
 |---|---|---|---|
 | F6.1 | Agreed comparison rules | Must | Done: written before the measurement |
-| F6.2 | Final Rust and Blood results | Must | Partial: one computer, and only the parts that exist in both |
+| F6.2 | Final Rust and Blood results | Must | Done on two computers, for the parts that exist in both |
 | F6.3 | Decision note | Must | Done: [ADR 0005](../decisions/0005-rust.md); the team must confirm it |
 | F6.4 | Security review | Must | Done by us; someone else should repeat it |
 | F6.5 | Ready-made programs | Must | Automation ready; the first real run is on GitHub |
 | F6.6 | Package release | Must | Package builds; not published |
 | F6.7 | Automated release | Must | Ready; not run yet |
 | F6.8 | Complete user guide | Must | Done: [guide](../guide.md) |
-| F6.9 | Outside installation test | Must | Clean install tested by us; needs five people from outside |
+| F6.9 | Outside installation test | Must | Clean install tested by us and on a new virtual machine; needs five people from outside |
 | F6.10 | Public limits | Must | Done: [known limits](../guide.md#known-limits) |
 | F6.11 | Compatibility promise | Must | Done: [releasing](../releasing.md) |
 | F6.12 | Amharic quick start | Should | Written; a fluent speaker must check it |
@@ -187,8 +187,8 @@ Details: [phase-7-submit.md](phase-7-submit.md)
 | F7.3 | Final report | Must | Draft: [report](../report/final-report.md); parts marked [TEAM] are open |
 | F7.4 | Research answers | Must | Done: [results](../research.md#results); the first question needs an AI model |
 | F7.5 | Rust and Blood case study | Must | Done: [case study](../report/rust-and-blood.md) |
-| F7.6 | Presentation and live demo | Must | Draft: [slides](../report/slides.pptx), [guide](../report/presentation.md) and an offline demo; not practised or recorded |
-| F7.7 | Brand pack | Must | Partial: logo, banner and charts; no square image, recording or template |
+| F7.6 | Presentation and live demo | Must | Draft: [slides](../report/slides.pptx), [guide](../report/presentation.md) and an offline demo; [recorded](../../brand/demo.mp4), but not practised |
+| F7.7 | Brand pack | Must | Done: [brand](../../brand/README.md) |
 | F7.8 | Community record | Must | Team: nothing recorded yet |
 | F7.9 | Starter tasks | Must | Done: [starter tasks](../starter-tasks.md) |
 | F7.10 | Complete submission | Must | Team |

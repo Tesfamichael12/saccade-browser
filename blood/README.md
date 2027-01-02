@@ -118,4 +118,4 @@ What makes it fair:
 - Start-up and page reading are measured separately and removed.
 - The middle half of the runs is shown, so noise is visible.
 
-It compares these two programs on one computer, not the languages in general.
+It compares these two programs on two computers, not the languages in general.

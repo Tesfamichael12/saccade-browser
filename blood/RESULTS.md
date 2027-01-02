@@ -1,5 +1,21 @@
 # Blood comparison — measured results
 
+## The same tests on a second computer
+
+Date: 2027-01-02. A virtual machine from GitHub with 4 threads of an Intel Xeon 6973P-C. Rust 1.101.0, Blood
+0.0.27, Clang 18. Other people's programs may run on the same hardware.
+
+| | Rust | Blood |
+|---|---:|---:|
+| `look`, shop | 923 ms (920–937) | 906 ms (894–915) |
+| `look`, Amharic article | 934 ms (915–952) | 910 ms (903–930) |
+| `view`, shop, without Chrome | 89 ms | 6 ms |
+| Highest memory of `view` | 56 MB | 22 MB |
+| The core alone, 6 to 3,000 items | 8.0 µs to 1.8 ms | 10.7 µs to 3.1 ms (1.23 to 1.72 times as long) |
+
+**This confirms the result below:** in a complete job the difference is 2 to 3%. Raw data:
+[complete job](task-results-github.json) and [core](core-results-github.txt).
+
 ## Final test: one complete job
 
 Date: 2027-01-01. Intel Core i7-1360P, plugged in, load about 2 on 16 threads. Rust 1.100.1, Blood 0.0.27, Clang

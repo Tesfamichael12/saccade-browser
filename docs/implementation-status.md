@@ -1,6 +1,6 @@
 # Saccade Implementation Status
 
-Last updated: 1 January 2027.
+Last updated: 2 January 2027.
 
 The [feature list](phases/features.md) shows every feature, its level and its status in Rust and Blood. This
 page adds where the code is and what is still open. **Update both in the pull request that changes a
@@ -29,10 +29,8 @@ feature.** A feature is Done only when it works, has a test and is documented.
 
 | What | Why it is open |
 |---|---|
-| A test with a real AI model | It costs money. Until then we do not know how small a view an agent can work with |
-| macOS | Never tried |
-| The GitHub workflows for tests and releases | They run only after the work is pushed |
-| A second computer | Every time was measured on one laptop |
+| A test with a real AI model | [The program](../bench/model.py) is ready. It has not run, because it costs money. Until then we do not know how small a view an agent can work with |
+| The GitHub workflow for releases | It runs when the first version tag is pushed. The workflow for tests has run |
 | Installation by someone outside the team | Needs people |
 | The Amharic pages and introduction | A fluent speaker must check them |
 | Downloads and file uploads | Not built |

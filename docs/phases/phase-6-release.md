@@ -173,7 +173,7 @@ Fix the most common problem and test again with someone new.
 One person who did not write the feature checks each item:
 
 - [x] Search every output for planted secrets: text, JSON, errors, logs, receipts and traces.
-- [ ] Try to open the session socket as another user. *(Permissions checked; no second user was available.)*
+- [x] Try to open the session socket as another user.
 - [x] Try to leave the allowed sites using redirects, frames, new tabs and links.
 - [x] Try to reuse an approval after the page has changed.
 - [x] Open damaged and harmful step files, settings and traces.

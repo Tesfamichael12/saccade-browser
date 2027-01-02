@@ -18,7 +18,7 @@ does actions, checks each result and reports what it cost.
 
 ## Install
 
-You need Linux, Rust 1.96 or later, and Chrome or Chromium.
+You need Linux or macOS, Rust 1.96 or later, and Chrome or Chromium.
 
 ```bash
 git clone https://github.com/Tesfamichael12/saccade-browser.git
@@ -28,7 +28,7 @@ saccade doctor
 ```
 
 `doctor` should end with `status: ok`. If Chrome is in an unusual place, set `SACCADE_BROWSER` to its
-path. macOS should work but nobody has tested it. Windows is not supported.
+path. Our automatic tests also run on macOS. Windows is not supported.
 
 ## Your first task
 

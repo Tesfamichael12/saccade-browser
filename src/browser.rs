@@ -527,8 +527,15 @@ impl Browser {
         // A page can move on to another address by itself. Follow it a few times.
         for _ in 0..5 {
             if !self.wait_loaded(&session, &before, "load", deadline)? {
-                // Slow pictures or a hanging request should not hide a page that is there.
-                if self.main_frame(&session)?.1 == before.1
+                // Slow pictures or a hanging request should not hide a page that is there. A page whose
+                // script never ends does not even answer.
+                let now = match self.main_frame(&session) {
+                    Err(error) if error.code() == "browser_timeout" => {
+                        return Err(load_timeout(self.load_limit));
+                    }
+                    now => now?,
+                };
+                if now.1 == before.1
                     || !self.wait_loaded(&session, &before, "DOMContentLoaded", Instant::now())?
                 {
                     return Err(load_timeout(self.load_limit));

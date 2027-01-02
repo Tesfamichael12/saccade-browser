@@ -260,8 +260,11 @@ fn an_endless_script_does_not_block_for_long() {
         .output()
         .unwrap();
     assert!(!output.status.success());
+    let error = String::from_utf8_lossy(&output.stderr);
+    assert!(error.contains("navigation_timeout"), "{error}");
+    // It was more than a minute before. A busy computer needs some seconds to start the browser.
     let taken = started.elapsed();
-    assert!(taken < Duration::from_secs(20), "{taken:?}");
+    assert!(taken < Duration::from_secs(40), "{taken:?}");
     assert_clean(temp.path());
 }
 

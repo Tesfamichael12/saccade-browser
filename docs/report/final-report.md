@@ -21,7 +21,7 @@ What we can show today:
 - **100 of 100** recorded runs gave the same result without a network.
 
 What we cannot show: **no real AI model has used it yet.** A fixed script did the tasks. Saccade was also not
-the fastest tool: agent-browser needed about half the time.
+the fastest tool: agent-browser needed about half the time on our laptop and about a third on a second computer.
 
 ## 1. Goals and results
 
@@ -33,7 +33,7 @@ the fastest tool: agent-browser needed about half the time.
 | Offline replay that explains differences | **Reached on our pages.** 100 of 100 exact | [Raw results](../../bench/results/replay.json) |
 | Stop at the first wrong step | **Reached.** 20 of 20, with no false alarm in 11 correct runs | `tests/steps.rs` |
 | Fewer tokens at a similar success rate | **Partly reached.** Fewer in total, but shown only with a script, not a model | [Comparison](../../bench/RESULTS.md) |
-| Fair comparison of Rust and Blood | **Partly reached.** One computer, and only the part that exists in both | [Case study](rust-and-blood.md) |
+| Fair comparison of Rust and Blood | **Partly reached.** Two computers, but only the part that exists in both | [Case study](rust-and-blood.md) |
 | A public release | **Not reached yet.** The package builds and a clean installation works, but nothing is published | [Releasing](../releasing.md) |
 | Ten outside testers, three issues, one contribution | **[TEAM]** | |
 
@@ -135,7 +135,7 @@ The full answers, with what was expected and what could be wrong, are in
 ## 6. Limits
 
 - No test with a real AI model. This is the largest gap.
-- All times come from one Linux laptop. macOS was never tried.
+- Times come from one Linux laptop and one rented virtual machine. On macOS only the automatic tests have run.
 - We wrote the test pages and the planted failures ourselves.
 - A fluent speaker has not checked the Amharic pages.
 - Hidden text on a page can still influence an AI agent.
@@ -152,7 +152,7 @@ before you use someone's name. If a goal was missed, say what you tried.
 
 ## 8. What comes next
 
-1. Test with a real AI model, at several token limits.
+1. Test with a real AI model, at several token limits. The [program](../../bench/model.py) for it is ready.
 2. Find out how much of the waiting time is needed, because waiting is why Saccade is not the fastest.
 3. Publish version 0.1.0 and let five people install it.
 4. A higher default limit for scripts such as Amharic.
