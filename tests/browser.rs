@@ -228,8 +228,11 @@ fn a_frozen_or_killed_browser_leaves_nothing_behind() {
         }
         let browser = processes(temp.path(), "--remote-debugging-pipe");
         let main = browser.iter().find(|pid| {
-            let args = std::fs::read_to_string(format!("/proc/{pid}/cmdline")).unwrap_or_default();
-            !args.contains("--type=")
+            let args = Command::new("ps")
+                .args(["-o", "args=", "-p", pid])
+                .output()
+                .unwrap();
+            !String::from_utf8_lossy(&args.stdout).contains("--type=")
         });
         let sent = Command::new("kill")
             .args([signal, main.unwrap()])

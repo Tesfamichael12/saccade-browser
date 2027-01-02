@@ -132,8 +132,9 @@ class Mcp:
             part = self.ask("tools/list", more)
             tools += part["tools"]
             more = {"cursor": part["nextCursor"]} if part.get("nextCursor") else None
+        self.listed, self.instructions = tools, start.get("instructions", "")
         self.tools = json.dumps(tools, ensure_ascii=False, separators=(",", ":"))
-        self.tools += start.get("instructions", "")
+        self.tools += self.instructions
 
     def write(self, message):
         self.process.stdin.write(json.dumps({"jsonrpc": "2.0", **message}) + "\n")
@@ -158,7 +159,7 @@ class Mcp:
             watchdog.cancel()
         raise Failed("the tool stopped or took too long")
 
-    def call(self, tool, **arguments):
+    def call(self, tool, /, **arguments):
         if len(self.replies) >= MAX_CALLS:
             raise Failed(f"more than {MAX_CALLS} calls")
         self.arguments.append(json.dumps({"name": tool, "arguments": arguments}, ensure_ascii=False, separators=(",", ":")))

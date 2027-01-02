@@ -1,0 +1,84 @@
+# Answers questions that one laptop cannot: does a clean computer work, does macOS work, and are the
+# measurements similar elsewhere? Starts by hand, or when this file changes.
+name: Other computers
+
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/other-computers.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: Clean install from the guide
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo install --path . --locked
+      - run: saccade doctor
+      - name: The demo
+        run: DEMO_PAUSE=0 SACCADE="$(command -v saccade)" examples/demo.sh
+
+  macos:
+    name: macOS
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release --locked
+      - run: target/release/saccade doctor
+      - name: Shared test cases
+        if: ${{ !cancelled() }}
+        run: python3 conformance/run.py target/release/saccade
+      - name: Tests
+        if: ${{ !cancelled() }}
+        run: cargo test --all-targets --locked --no-fail-fast
+
+  measure:
+    name: Measurements on a second computer
+    runs-on: ubuntu-24.04
+    env:
+      BLOOD: https://github.com/anomalyco/blood/releases/download/v0.0.27
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install Blood 0.0.27
+        run: |
+          mkdir -p "$HOME/.blood/bin" && cd "$HOME/.blood"
+          curl -fsSLO "$BLOOD/blood-0.0.27-linux-x86_64.tar.gz"
+          echo "cf8ed8424b7a6bf28425c3464ba9f4d4c005bd0a3c424a14df612ece0e28878a  blood-0.0.27-linux-x86_64.tar.gz" | sha256sum --check
+          mkdir toolchain && tar -xzf blood-0.0.27-linux-x86_64.tar.gz -C toolchain
+          ln -s ../toolchain/blood bin/blood && ln -s ../toolchain/blood-dev bin/blood-dev
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+      - run: cargo build --release --bins --examples --locked
+      - name: Build Blood and run its tests
+        run: |
+          python3 blood/make_vocabulary.py
+          cd blood
+          blood test --release
+          blood build --release saccade_blood.main -o /tmp/saccade-blood
+      - name: Both versions give the same answers
+        run: |
+          python3 conformance/run.py target/release/saccade /tmp/saccade-blood
+          python3 conformance/random_compare.py target/release/saccade /tmp/saccade-blood
+      - name: Rust against Blood
+        run: |
+          mkdir results
+          lscpu | grep -E 'Model name|^CPU\(s\)' | tee results/machine.txt
+          python3 blood/compare.py | tee results/core.txt
+          python3 blood/compare_task.py target/release/saccade /tmp/saccade-blood --output results/task.json | tee results/task.txt
+      - name: Saccade against other tools
+        run: |
+          (cd bench/tools && npm ci --ignore-scripts)
+          python3 bench/compare.py --repeat 2 --output results/comparison.json | tee results/comparison.txt
+          rm results/replies-*.json
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() }}
+        with:
+          name: results
+          path: results
