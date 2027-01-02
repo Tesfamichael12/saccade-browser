@@ -14,6 +14,7 @@ use std::time::Duration;
 
 use saccade_browser::browser::find_browser;
 use serde_json::Value;
+use tempfile::TempDir;
 
 /// True when the test should be skipped.
 pub fn no_browser() -> bool {
@@ -26,6 +27,56 @@ pub fn no_browser() -> bool {
         eprintln!("skipped: no browser found");
     }
     missing
+}
+
+/// A folder that only the current user can open, for sessions.
+pub fn private_folder() -> TempDir {
+    #[cfg(unix)]
+    return tempfile::Builder::new()
+        .permissions(std::os::unix::fs::PermissionsExt::from_mode(0o700))
+        .tempdir()
+        .unwrap();
+    #[cfg(not(unix))]
+    tempfile::tempdir().unwrap()
+}
+
+/// Use another folder for temporary files.
+pub fn temp_for<'a>(command: &'a mut Command, temp: &Path) -> &'a mut Command {
+    command
+        .env("TMPDIR", temp)
+        .env("TEMP", temp)
+        .env("TMP", temp)
+}
+
+/// Number and command line of every process that contains all these texts.
+pub fn processes(parts: &[&str]) -> Vec<(String, String)> {
+    let all = if cfg!(windows) {
+        let script = "[Console]::OutputEncoding = [Text.Encoding]::UTF8; \
+                      Get-CimInstance Win32_Process | % { \"$($_.ProcessId) $($_.CommandLine)\" }";
+        Command::new("powershell")
+            .args(["-NoProfile", "-Command", script])
+            .output()
+    } else {
+        Command::new("ps").args(["-A", "-o", "pid=,args="]).output()
+    };
+    let all = String::from_utf8_lossy(&all.unwrap().stdout).into_owned();
+    all.lines()
+        .filter(|line| parts.iter().all(|part| line.contains(part)))
+        .filter_map(|line| line.trim().split_once(' '))
+        .map(|(number, line)| (number.to_owned(), line.to_owned()))
+        .collect()
+}
+
+/// End a process at once, as a crash would.
+pub fn kill(process: &str) -> bool {
+    let done = if cfg!(windows) {
+        Command::new("taskkill")
+            .args(["/F", "/PID", process])
+            .output()
+    } else {
+        Command::new("kill").args(["-KILL", process]).output()
+    };
+    done.unwrap().status.success()
 }
 
 /// Serve the test pages and a few difficult answers. Returns the port.
@@ -168,14 +219,6 @@ fn answer(mut stream: TcpStream) {
 pub fn assert_clean(temp: &Path) {
     let left: Vec<_> = std::fs::read_dir(temp).unwrap().flatten().collect();
     assert!(left.is_empty(), "left behind: {left:?}");
-    let marker = temp.to_str().unwrap();
-    let processes = Command::new("ps")
-        .args(["-A", "-o", "args="])
-        .output()
-        .unwrap();
-    let processes = String::from_utf8_lossy(&processes.stdout).into_owned();
-    assert!(
-        !processes.contains(marker),
-        "a browser process is still running"
-    );
+    let running = processes(&[temp.to_str().unwrap()]);
+    assert!(running.is_empty(), "still running: {running:?}");
 }

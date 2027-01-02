@@ -952,15 +952,14 @@ fn stop_on_signal() -> Result<Arc<AtomicBool>, Box<dyn std::error::Error>> {
 
 /// Write a file that only the current user can read.
 fn save_private(path: &Path, data: &[u8]) -> io::Result<()> {
-    use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
-    let mut file = fs::OpenOptions::new()
-        .write(true)
-        .create(true)
-        .truncate(true)
-        .mode(0o600)
-        .open(path)?;
+    let mut options = fs::OpenOptions::new();
+    options.write(true).create(true).truncate(true);
+    #[cfg(unix)]
+    std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+    let mut file = options.open(path)?;
     // The mode above has no effect on a file that already exists.
-    file.set_permissions(fs::Permissions::from_mode(0o600))?;
+    #[cfg(unix)]
+    file.set_permissions(std::os::unix::fs::PermissionsExt::from_mode(0o600))?;
     file.write_all(data)
 }
 

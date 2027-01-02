@@ -3,7 +3,9 @@
 //! Only `browser` needs Chrome. It captures a page; `observe` cleans it, `identity` names its items
 //! and `look` ranks them and fits them to the budget. Those steps also work on saved pages.
 
-#![forbid(unsafe_code)]
+// Only the Windows part of `os` needs unsafe code.
+#![cfg_attr(not(windows), forbid(unsafe_code))]
+#![cfg_attr(windows, deny(unsafe_code))]
 
 mod act;
 pub mod browser;
@@ -21,6 +23,7 @@ pub mod mcp;
 pub mod net;
 pub mod observation;
 pub mod observe;
+mod os;
 pub mod policy;
 pub mod receipt;
 mod secrets;

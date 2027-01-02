@@ -16,7 +16,7 @@ use common::{assert_clean, no_browser, serve};
 
 fn saccade(temp: &Path) -> Command {
     let mut command = Command::new(env!("CARGO_BIN_EXE_saccade"));
-    command.env("TMPDIR", temp);
+    common::temp_for(&mut command, temp);
     command
 }
 
@@ -159,6 +159,7 @@ fn a_rebuilt_list_keeps_its_identifiers() {
     assert_eq!(views[0], views[1]);
 }
 
+#[cfg(unix)] // Windows cannot send Ctrl+C to only one program.
 #[test]
 fn stopping_early_closes_the_browser() {
     if no_browser() {
@@ -193,16 +194,8 @@ fn stopping_early_closes_the_browser() {
 
 /// Process numbers of this test's browser. `part` chooses one kind, such as its page processes.
 fn processes(temp: &std::path::Path, part: &str) -> Vec<String> {
-    let all = Command::new("ps")
-        .args(["-A", "-o", "pid=,args="])
-        .output()
-        .unwrap();
-    let all = String::from_utf8_lossy(&all.stdout).into_owned();
-    let ours = all
-        .lines()
-        .filter(|line| line.contains(temp.to_str().unwrap()) && line.contains(part));
-    ours.filter_map(|line| line.split_whitespace().next().map(str::to_owned))
-        .collect()
+    let ours = common::processes(&[temp.to_str().unwrap(), part]);
+    ours.into_iter().map(|(number, _)| number).collect()
 }
 
 #[test]
@@ -212,6 +205,9 @@ fn a_frozen_or_killed_browser_leaves_nothing_behind() {
     }
     let port = serve();
     for signal in ["-STOP", "-KILL"] {
+        if cfg!(windows) && signal == "-STOP" {
+            continue; // Windows has no command to freeze a program.
+        }
         let temp = tempfile::tempdir().unwrap();
         let child = saccade(temp.path())
             .arg("look")
@@ -226,19 +222,16 @@ fn a_frozen_or_killed_browser_leaves_nothing_behind() {
             assert!(Instant::now() < deadline, "the browser did not start");
             thread::sleep(Duration::from_millis(50));
         }
-        let browser = processes(temp.path(), "--remote-debugging-pipe");
-        let main = browser.iter().find(|pid| {
-            let args = Command::new("ps")
-                .args(["-o", "args=", "-p", pid])
-                .output()
-                .unwrap();
-            !String::from_utf8_lossy(&args.stdout).contains("--type=")
-        });
-        let sent = Command::new("kill")
-            .args([signal, main.unwrap()])
-            .status()
-            .unwrap();
-        assert!(sent.success());
+        let browser =
+            common::processes(&[temp.path().to_str().unwrap(), "--remote-debugging-pipe"]);
+        let main = browser.iter().find(|(_, line)| !line.contains("--type="));
+        let (main, _) = main.unwrap();
+        if signal == "-KILL" {
+            assert!(common::kill(main));
+        } else {
+            let sent = Command::new("kill").args([signal, main]).status();
+            assert!(sent.unwrap().success());
+        }
         let output = child.wait_with_output().unwrap();
         assert!(!output.status.success(), "{signal}");
         assert_clean(temp.path());
@@ -275,10 +268,7 @@ fn a_crashed_page_has_its_own_error() {
     }
     let port = serve();
     let temp = tempfile::tempdir().unwrap();
-    let run = tempfile::Builder::new()
-        .permissions(std::os::unix::fs::PermissionsExt::from_mode(0o700))
-        .tempdir()
-        .unwrap();
+    let run = common::private_folder();
     let call = |args: &[&str]| {
         let output = saccade(temp.path())
             .env("SACCADE_RUNTIME_DIR", run.path())
@@ -290,7 +280,7 @@ fn a_crashed_page_has_its_own_error() {
     let address = format!("localhost:{port}/form-en.html");
     assert!(call(&["open", &address]).contains("e1 "));
     for page in processes(temp.path(), "--type=renderer") {
-        let _ = Command::new("kill").args(["-KILL", &page]).status();
+        common::kill(&page);
     }
     thread::sleep(Duration::from_millis(300));
     let text = call(&["look"]);

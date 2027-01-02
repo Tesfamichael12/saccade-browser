@@ -390,7 +390,10 @@ fn arguments_of<T: DeserializeOwned>(arguments: &Value) -> Result<T> {
 
 /// A reply as a tool result. Errors say what went wrong, so the agent can react.
 fn result(reply: &Reply) -> Value {
-    let mut text = reply.output.clone();
+    // An agent gives arguments, not command-line options. Website text never starts a line.
+    let mut text = reply
+        .output
+        .replace("\nnext part: --cursor ", "\nnext part: cursor ");
     if text.is_empty() {
         let name = reply.error.as_deref().unwrap_or("error");
         text = format!("error: {name}: {}", reply.message);

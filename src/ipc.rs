@@ -5,9 +5,6 @@
 
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, BufRead, BufReader, Read, Write};
-use std::os::unix::fs::{DirBuilderExt, MetadataExt, PermissionsExt};
-use std::os::unix::net::{UnixListener, UnixStream};
-use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command as Program, Stdio};
 use std::sync::Arc;
@@ -21,6 +18,7 @@ use serde::{Deserialize, Serialize};
 use crate::browser::{BrowserOptions, delete_profile};
 use crate::config::Settings;
 use crate::error::{Error, Result};
+use crate::os::{self, Listener, Stream};
 use crate::session::{Command, Reply, Session};
 
 /// A session closes by itself after this time without a command.
@@ -65,31 +63,19 @@ fn folder() -> Result<PathBuf> {
     let problem = |text: String| Error::browser("session_failed", text);
     let folder = if let Some(chosen) = std::env::var_os("SACCADE_RUNTIME_DIR") {
         PathBuf::from(chosen)
-    } else if let Some(runtime) = std::env::var_os("XDG_RUNTIME_DIR") {
-        Path::new(&runtime).join("saccade")
-    } else if let Some(home) = std::env::var_os("HOME") {
-        Path::new(&home).join(".saccade/run")
     } else {
-        return Err(problem(
-            "neither XDG_RUNTIME_DIR nor HOME is set".to_owned(),
-        ));
+        os::private_folder().ok_or_else(|| {
+            problem("there is no folder for sessions; set SACCADE_RUNTIME_DIR".to_owned())
+        })?
     };
-    fs::DirBuilder::new()
-        .recursive(true)
-        .mode(0o700)
-        .create(&folder)
-        .and_then(|()| fs::metadata(&folder))
-        .map_err(|error| problem(format!("{}: {error}", folder.display())))
-        .and_then(|data| {
-            if data.mode() & 0o077 == 0 {
-                Ok(folder.clone())
-            } else {
-                Err(problem(format!(
-                    "other users can open {}; remove their access with chmod 700",
-                    folder.display()
-                )))
-            }
-        })
+    match os::make_private(&folder) {
+        Ok(true) => Ok(folder),
+        Ok(false) => Err(problem(format!(
+            "other users can open {}; remove their access with chmod 700",
+            folder.display()
+        ))),
+        Err(error) => Err(problem(format!("{}: {error}", folder.display()))),
+    }
 }
 
 fn files(name: &str) -> Result<Files> {
@@ -119,7 +105,7 @@ pub fn open_sessions() -> Result<Vec<String>> {
         .flatten()
         .filter_map(|entry| {
             let path = entry.path();
-            (path.extension()? == "sock" && UnixStream::connect(&path).is_ok())
+            (path.extension()? == "sock" && Stream::connect(&path).is_ok())
                 .then(|| path.file_stem()?.to_str().map(str::to_owned))?
         })
         .collect();
@@ -134,7 +120,7 @@ pub fn open_sessions() -> Result<Vec<String>> {
 /// Returns `no_session` when the session is not open and may not be started.
 pub fn request(name: &str, command: Command, start: Option<&Start>) -> Result<Reply> {
     let files = files(name)?;
-    let stream = match (UnixStream::connect(&files.socket), start) {
+    let stream = match (Stream::connect(&files.socket), start) {
         (Ok(stream), _) => stream,
         (Err(_), Some(start)) => {
             launch(name, start)?;
@@ -172,10 +158,10 @@ fn lost() -> Error {
     )
 }
 
-fn connect(socket: &Path) -> Result<UnixStream> {
+fn connect(socket: &Path) -> Result<Stream> {
     let deadline = Instant::now() + Duration::from_secs(30);
     loop {
-        match UnixStream::connect(socket) {
+        match Stream::connect(socket) {
             Ok(stream) => return Ok(stream),
             Err(_) if Instant::now() < deadline => thread::sleep(Duration::from_millis(20)),
             Err(error) => return Err(Error::browser("session_failed", error.to_string())),
@@ -183,7 +169,7 @@ fn connect(socket: &Path) -> Result<UnixStream> {
     }
 }
 
-fn send(mut stream: &UnixStream, message: &impl Serialize) -> io::Result<()> {
+fn send(mut stream: &Stream, message: &impl Serialize) -> io::Result<()> {
     let mut line = serde_json::to_vec(message)?;
     line.push(b'\n');
     stream.write_all(&line)
@@ -193,15 +179,14 @@ fn send(mut stream: &UnixStream, message: &impl Serialize) -> io::Result<()> {
 fn launch(name: &str, start: &Start) -> Result<()> {
     let failed = |error: io::Error| Error::browser("session_failed", error.to_string());
     let program = std::env::current_exe().map_err(failed)?;
-    let mut child = Program::new(program)
+    let mut command = Program::new(program);
+    command
         .args(["serve", "--session", name])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        // Ctrl+C in the terminal must not reach it.
-        .process_group(0)
-        .spawn()
-        .map_err(failed)?;
+        .stderr(Stdio::null());
+    os::background(&mut command).map_err(failed)?;
+    let mut child = command.spawn().map_err(failed)?;
     if let Some(mut input) = child.stdin.take() {
         input
             .write_all(&serde_json::to_vec(start)?)
@@ -263,7 +248,7 @@ pub fn serve(name: &str, interrupted: Arc<AtomicBool>) -> Result<()> {
 struct Server {
     session: Option<Session>,
     settings: Settings,
-    listener: Option<UnixListener>,
+    listener: Option<Listener>,
     files: Files,
     /// Held as long as the process lives, also when it crashes.
     _lock: File,
@@ -299,8 +284,7 @@ fn prepare(name: &str, start: &Start, interrupted: Arc<AtomicBool>) -> Result<Op
     if let Some(profile) = session.profile() {
         fs::write(&files.profile, profile.as_os_str().as_encoded_bytes()).map_err(failed)?;
     }
-    let listener = UnixListener::bind(&files.socket).map_err(failed)?;
-    fs::set_permissions(&files.socket, fs::Permissions::from_mode(0o600)).map_err(failed)?;
+    let listener = os::listen(&files.socket).map_err(failed)?;
     Ok(Some(Server {
         session: Some(session),
         settings: start.settings.clone(),
@@ -322,8 +306,8 @@ fn delete_old_profile(note: &Path) {
         .is_some_and(|name| name.starts_with("saccade-profile-"));
     if ours && path.parent() == Some(&std::env::temp_dir()) && path.is_dir() {
         // The browser of the crashed session ends by itself, and saves its settings while it does.
-        // It keeps this link as long as it runs.
-        let running = path.join("SingletonLock");
+        // It keeps this file as long as it runs.
+        let running = path.join(os::LOCK_NAME);
         let deadline = Instant::now() + Duration::from_secs(5);
         while fs::symlink_metadata(&running).is_ok() && Instant::now() < deadline {
             thread::sleep(Duration::from_millis(20));
@@ -376,7 +360,7 @@ impl Server {
     }
 
     /// Answer one command. Returns true when the session is closed.
-    fn answer(&mut self, stream: &UnixStream) -> bool {
+    fn answer(&mut self, stream: &Stream) -> bool {
         // A caller that connects and says nothing must not block the others.
         let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
         let mut line = String::new();

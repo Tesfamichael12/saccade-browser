@@ -4,7 +4,6 @@ use std::collections::HashMap;
 use std::ffi::OsString;
 use std::fs::{self, File};
 use std::io;
-use std::os::fd::OwnedFd;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::Arc;
@@ -12,9 +11,6 @@ use std::sync::atomic::AtomicBool;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use command_fds::{CommandFdExt, FdMapping};
-use nix::sys::signal::{Signal, killpg};
-use nix::unistd::Pid;
 use serde_json::{Value, json};
 use tempfile::TempDir;
 
@@ -23,12 +19,11 @@ use crate::error::{Error, Result};
 use crate::net::{DataMode, DataRules, Ledger};
 use crate::observation::NodeState;
 use crate::observe::{AxNode, DomNode, MIN_CANVAS_SIZE, RawFrame, RawPage};
+use crate::os::{self, Started};
 use crate::policy::{Sites, site};
 use crate::tape::{Mode, Tape};
 use crate::tokens::O200kTokenCounter;
 
-/// Longest path in which Chrome can still make its socket of at most 108 characters.
-const MAX_TEMP_PATH: usize = 60;
 const START_LIMIT: Duration = Duration::from_secs(30);
 /// Longest wait for one answer while a page is read. A script that never ends blocks all answers.
 const CAPTURE_LIMIT: Duration = Duration::from_secs(30);
@@ -126,6 +121,7 @@ impl Default for BrowserOptions {
 /// profile.
 pub struct Browser {
     child: Child,
+    group: os::Group,
     connection: Option<Connection>,
     /// Open tabs. The last one is the one we look at.
     tabs: Vec<Page>,
@@ -180,6 +176,12 @@ pub fn find_browser(chosen: Option<&Path>) -> Result<PathBuf> {
     ]
     .into_iter()
     .find_map(|name| on_path(name.into()))
+    .or_else(|| {
+        os::BROWSER_PLACES.iter().find_map(|(folder, rest)| {
+            let path = PathBuf::from(std::env::var_os(folder)?).join(rest);
+            path.is_file().then_some(path)
+        })
+    })
     .ok_or_else(|| {
         Error::browser(
             "browser_not_found",
@@ -195,16 +197,20 @@ fn on_path(name: OsString) -> Option<PathBuf> {
         return direct.is_file().then_some(direct);
     }
     std::env::split_paths(&std::env::var_os("PATH")?)
-        .map(|folder| folder.join(&name))
+        .map(|folder| {
+            let mut path = folder.join(&name).into_os_string();
+            if cfg!(windows) && !path.to_string_lossy().ends_with(".exe") {
+                path.push(".exe");
+            }
+            PathBuf::from(path)
+        })
         .find(|path| path.is_file())
 }
 
-/// Ask a browser program for its version.
+/// The version of a browser program.
 #[must_use]
 pub fn browser_version(program: &Path) -> Option<String> {
-    let output = Command::new(program).arg("--version").output().ok()?;
-    let text = String::from_utf8(output.stdout).ok()?;
-    output.status.success().then(|| text.trim().to_owned())
+    os::version_of(program)
 }
 
 /// Complete an address typed by a person. `localhost` uses http and other names use https.
@@ -239,14 +245,8 @@ impl Browser {
             )
         };
         // It will hold cookies and logins, so only the current user may open it.
-        let profile = tempfile::Builder::new()
-            .prefix("saccade-profile-")
-            .permissions(std::os::unix::fs::PermissionsExt::from_mode(0o700))
-            .tempdir()
-            .map_err(failed)?;
+        let profile = os::private_temp("saccade-profile-").map_err(failed)?;
         let log = profile.path().join("saccade-browser.log");
-        let (commands_out, commands_in) = io::pipe().map_err(failed)?;
-        let (answers_out, answers_in) = io::pipe().map_err(failed)?;
 
         let mut command = Command::new(&program);
         command
@@ -273,11 +273,6 @@ impl Browser {
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(File::create(&log).map_err(failed)?);
-        // Chrome keeps a folder there and leaves it behind when it is killed. Inside the profile, it is
-        // deleted with the profile. It holds a socket, and the path of a socket must be short.
-        if profile.path().as_os_str().len() <= MAX_TEMP_PATH {
-            command.env("TMPDIR", profile.path());
-        }
         if !options.headed {
             command.arg("--headless=new");
         }
@@ -296,30 +291,20 @@ impl Browser {
             ]);
         }
         command.arg("about:blank");
-        command
-            .fd_mappings(vec![
-                FdMapping {
-                    parent_fd: OwnedFd::from(commands_out),
-                    child_fd: 3,
-                },
-                FdMapping {
-                    parent_fd: OwnedFd::from(answers_in),
-                    child_fd: 4,
-                },
-            ])
-            .map_err(|_| failed(io::Error::other("the pipes could not be prepared")))?;
-        // Ctrl+C in a terminal reaches the whole group. We want to close the browser ourselves.
-        std::os::unix::process::CommandExt::process_group(&mut command, 0);
-
-        let child = command.spawn().map_err(failed)?;
-        drop(command); // Closes our copies of the browser's pipe ends.
-        let mut connection = Connection::new(answers_out, commands_in, options.interrupted.clone());
+        let Started {
+            child,
+            group,
+            answers,
+            commands,
+        } = os::start_browser(command, profile.path()).map_err(failed)?;
+        let mut connection = Connection::new(answers, commands, options.interrupted.clone());
         connection.sites = options.sites.clone();
         connection.data = options.data.clone();
         connection.tape.clone_from(&options.tape);
         connection.fixed_size = !options.headed;
         let mut browser = Self {
             child,
+            group,
             connection: Some(connection),
             tabs: Vec::new(),
             profile: Some(profile),
@@ -905,17 +890,16 @@ impl Drop for Browser {
         let deadline = Instant::now() + CLOSE_LIMIT;
         while matches!(self.child.try_wait(), Ok(None)) {
             if Instant::now() > deadline {
-                // The browser leads its own group, so this ends its helpers too. A helper that stays
-                // would write to the profile while it is deleted.
-                if let Ok(group) = i32::try_from(self.child.id()) {
-                    let _ = killpg(Pid::from_raw(group), Signal::SIGKILL);
-                }
+                // This ends its helpers too. A helper that stays would write to the profile while it is
+                // deleted.
+                self.group.kill();
                 let _ = self.child.kill();
                 let _ = self.child.wait();
                 break;
             }
             thread::sleep(Duration::from_millis(10));
         }
+        self.group.closed();
 
         if let Some(profile) = self.profile.take() {
             let path = profile.keep();

@@ -2,7 +2,6 @@
 
 mod common;
 
-use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 use std::process::{Command, Output};
 use std::thread;
@@ -11,7 +10,9 @@ use std::time::{Duration, Instant};
 use serde_json::{Value, json};
 use tempfile::TempDir;
 
-use common::{assert_clean, no_browser, serve, serve_pages};
+use common::{
+    assert_clean, kill, no_browser, private_folder, processes, serve, serve_pages, temp_for,
+};
 use saccade_browser::{O200kTokenCounter, TokenCounter as _};
 
 /// A private place for sessions. Everything in it is closed and checked at the end.
@@ -24,19 +25,15 @@ impl Place {
     fn new() -> Self {
         Self {
             temp: tempfile::tempdir().unwrap(),
-            run: tempfile::Builder::new()
-                .permissions(PermissionsExt::from_mode(0o700))
-                .tempdir()
-                .unwrap(),
+            run: private_folder(),
         }
     }
 
     fn command(&self, args: &[&str]) -> Command {
         let mut command = Command::new(env!("CARGO_BIN_EXE_saccade"));
-        command
+        temp_for(&mut command, self.temp.path())
             .args(args)
             .current_dir(self.run.path())
-            .env("TMPDIR", self.temp.path())
             .env("SACCADE_RUNTIME_DIR", self.run.path());
         command
     }
@@ -92,10 +89,14 @@ fn the_shop_task_runs_in_one_session() {
     assert!(result.contains("passed 3 of 3 steps"), "{result}");
     assert!(result.contains("status \"Order placed\""), "{result}");
 
-    let mode = |path: &Path| std::fs::metadata(path).unwrap().permissions().mode() & 0o777;
-    assert_eq!(mode(&place.run.path().join("default.sock")), 0o600);
-    for folder in std::fs::read_dir(place.temp.path()).unwrap().flatten() {
-        assert_eq!(mode(&folder.path()), 0o700, "{folder:?}");
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt as _;
+        let mode = |path: &Path| path.metadata().unwrap().permissions().mode() & 0o777;
+        assert_eq!(mode(&place.run.path().join("default.sock")), 0o600);
+        for folder in std::fs::read_dir(place.temp.path()).unwrap().flatten() {
+            assert_eq!(mode(&folder.path()), 0o700, "{folder:?}");
+        }
     }
     let receipt = place.receipt();
     assert_eq!(receipt["steps_passed"], 3);
@@ -305,44 +306,23 @@ fn a_crashed_session_is_cleaned_up_by_the_next_one() {
     }
     let place = Place::new();
     let address = format!("localhost:{}/form-en.html", serve());
-    place.ok(&["open", &address]);
-    let pid = {
-        let list = Command::new("ps")
-            .args(["-A", "-o", "pid=,args="])
-            .output()
-            .unwrap();
-        let list = String::from_utf8_lossy(&list.stdout).into_owned();
-        // Only the process of this test: its program path and our private folder are checked.
-        let ours = format!("{} serve", env!("CARGO_BIN_EXE_saccade"));
-        list.lines()
-            .filter(|line| line.contains(&ours))
-            .filter_map(|line| line.split_whitespace().next().map(str::to_owned))
-            .find(|pid| {
-                std::fs::read(format!("/proc/{pid}/environ")).is_ok_and(|environment| {
-                    let folder = place.run.path().to_str().unwrap();
-                    String::from_utf8_lossy(&environment).contains(folder)
-                })
-            })
-    };
-    // Reading another process's environment works only on Linux.
-    let Some(pid) = pid else {
-        return place.close();
-    };
-    assert!(
-        Command::new("kill")
-            .args(["-9", &pid])
-            .status()
-            .unwrap()
-            .success()
-    );
+    // The name finds the process of this test among all others.
+    let session = format!("crash-{}", std::process::id());
+    let open = ["open", &address, "--session", &session];
+    let look = ["look", "--session", &session];
+    place.ok(&open);
+    let ours = processes(&["serve --session", &session]);
+    assert_eq!(ours.len(), 1, "{ours:?}");
+    assert!(kill(&ours[0].0));
     let deadline = Instant::now() + Duration::from_secs(10);
-    while place.run(&["look"]).0 {
+    while place.run(&look).0 {
         assert!(Instant::now() < deadline);
         thread::sleep(Duration::from_millis(20));
     }
-    place.fails(&["look"], "no_session");
-    place.ok(&["open", &address]);
-    place.close();
+    place.fails(&look, "no_session");
+    place.ok(&open);
+    place.ok(&["close", "--session", &session]);
+    assert_clean(place.temp.path());
 }
 
 #[test]

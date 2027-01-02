@@ -3,13 +3,12 @@
 mod common;
 
 use std::io::{BufRead, BufReader, Write};
-use std::os::unix::fs::PermissionsExt;
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 
 use serde_json::{Value, json};
 use tempfile::TempDir;
 
-use common::{assert_clean, no_browser, serve, serve_pages};
+use common::{assert_clean, no_browser, private_folder, serve, serve_pages, temp_for};
 
 struct Client {
     child: Child,
@@ -26,15 +25,12 @@ struct Client {
 impl Client {
     fn start(person: Option<bool>) -> Self {
         let temp = tempfile::tempdir().unwrap();
-        let run = tempfile::Builder::new()
-            .permissions(PermissionsExt::from_mode(0o700))
-            .tempdir()
-            .unwrap();
-        let mut child = Command::new(env!("CARGO_BIN_EXE_saccade"))
+        let run = private_folder();
+        let mut command = Command::new(env!("CARGO_BIN_EXE_saccade"));
+        let mut child = temp_for(&mut command, temp.path())
             .args(["mcp", "--secret", "PIN"])
             .env("PIN", "secret-9876")
             .env("OTHER_KEY", "never-tell-5555")
-            .env("TMPDIR", temp.path())
             .env("SACCADE_RUNTIME_DIR", run.path())
             .current_dir(run.path())
             .stdin(Stdio::piped())
@@ -126,6 +122,15 @@ fn an_agent_can_finish_the_shop_task() {
         ok && text.contains("button \"Add\" in \"Notebook 1 50 birr\""),
         "{text}"
     );
+    // The hint for the next part must fit the arguments of this tool.
+    let cursor = text
+        .lines()
+        .find_map(|line| line.strip_prefix("next part: cursor "));
+    let (ok, text) = client.tool(
+        "look",
+        json!({"cursor": cursor.unwrap(), "goal": "Notebook"}),
+    );
+    assert!(ok && text.contains("button \"Checkout\""), "{text}");
     let (ok, text) = client.tool(
         "run",
         json!({"steps": [

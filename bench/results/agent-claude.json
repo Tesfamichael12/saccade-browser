@@ -1,0 +1,150 @@
+{
+ "about": {
+  "agent": "Claude Opus 5.6 in Claude Code, one new helper for each task",
+  "saccade": "saccade 0.1.0",
+  "date": "2027-01-02",
+  "tokenizer": "o200k_base"
+ },
+ "runs": [
+  {
+   "task": "article-am",
+   "success": true,
+   "answer": "DONE: the clock was added in 1974; entered it and the page confirmed it as the correct answer",
+   "calls": 2,
+   "errors": 0,
+   "approvals": 0,
+   "seconds": 5.4,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 63,
+    "replies": 839
+   }
+  },
+  {
+   "task": "article-en",
+   "success": true,
+   "answer": "DONE: entered 1974 and the page answered \"Correct answer\"",
+   "calls": 2,
+   "errors": 0,
+   "approvals": 0,
+   "seconds": 3.8,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 55,
+    "replies": 717
+   }
+  },
+  {
+   "task": "long-list",
+   "success": true,
+   "answer": "DONE: message 75 marked as read; the page shows \"Message 75 is read\"",
+   "calls": 3,
+   "errors": 0,
+   "approvals": 0,
+   "seconds": 9.1,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 85,
+    "replies": 2164
+   }
+  },
+  {
+   "task": "form-am",
+   "success": true,
+   "answer": "DONE: account created with email abebe@example.com, city አዲስ አበባ, terms accepted; the page shows \"መለያው ተፈጥሯል\"",
+   "calls": 6,
+   "errors": 0,
+   "approvals": 0,
+   "seconds": 15.7,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 212,
+    "replies": 838
+   }
+  },
+  {
+   "task": "table",
+   "success": true,
+   "answer": "DONE: clicked Remind once for INV-1087 only; page shows \"Reminder created for INV-1087\"",
+   "calls": 4,
+   "errors": 0,
+   "approvals": 0,
+   "seconds": 7.7,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 81,
+    "replies": 1332
+   }
+  },
+  {
+   "task": "form-en",
+   "success": true,
+   "answer": "DONE: the page says \"Account created\"; email abebe@example.com, city Addis Ababa, terms accepted, everything else left as it was.",
+   "calls": 6,
+   "errors": 0,
+   "approvals": 0,
+   "seconds": 15.9,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 201,
+    "replies": 473
+   }
+  },
+  {
+   "task": "frames",
+   "success": true,
+   "answer": "DONE: clicked \"Pay here\" (f2/e2) in the \"Other site\" frame once; the tool reported the click ok, but the page showed no visible change to confirm it",
+   "calls": 4,
+   "errors": 0,
+   "approvals": 1,
+   "seconds": 8.2,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 62,
+    "replies": 580
+   }
+  },
+  {
+   "task": "shop-am",
+   "success": true,
+   "answer": "DONE: ordered one ደብተር 1 and one እስክሪብቶ 2, total 105 birr, and the page showed \"ትዕዛዙ ተልኳል\" (order sent)",
+   "calls": 5,
+   "errors": 0,
+   "approvals": 0,
+   "seconds": 14.4,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 121,
+    "replies": 1123
+   }
+  },
+  {
+   "task": "shop-en",
+   "success": true,
+   "answer": "DONE: ordered one Notebook 1 and one Pen 2 for 105 birr; page showed \"Order placed\"",
+   "calls": 6,
+   "errors": 0,
+   "approvals": 0,
+   "seconds": 15.6,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 160,
+    "replies": 1468
+   }
+  },
+  {
+   "task": "dialogs",
+   "success": true,
+   "answer": "DONE: report.txt archived; page status says \"report.txt archived\" (accepted the cookie dialog that covered the button)",
+   "calls": 4,
+   "errors": 1,
+   "approvals": 0,
+   "seconds": 11.3,
+   "tokens": {
+    "descriptions": 447,
+    "arguments": 97,
+    "replies": 202
+   }
+  }
+ ]
+}
