@@ -1,0 +1,21 @@
+{
+  "protects": "A cursor made for another goal is refused.",
+  "args": [
+    "budget",
+    "--input",
+    "input.json",
+    "--max-tokens",
+    "1000",
+    "--tokenizer",
+    "approx",
+    "--format",
+    "json",
+    "--cursor",
+    "v1.3.d1bd0739",
+    "--goal",
+    "cart"
+  ],
+  "expect": {
+    "error": "stale_cursor"
+  }
+}

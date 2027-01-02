@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Embedded part</title></head>
+<body>
+<p id="where"></p>
+<button>Pay here</button>
+<label>Card code <input autocomplete="cc-csc" value="TEST-SECRET-frame"></label>
+<script>
+  document.getElementById("where").textContent = `Loaded as ${location.search.slice(1)}`;
+</script>
+</body>
+</html>

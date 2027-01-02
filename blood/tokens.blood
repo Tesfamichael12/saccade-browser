@@ -1,0 +1,422 @@
+namespace saccade_blood
+
+/// The vocabulary that make_vocabulary.py prepared and vocabulary.c put into the program.
+extern service EmbeddedVocabulary {
+    fn size() -> u64 = "saccade_vocabulary_size"
+    fn copy(mut out: [u8]) = "saccade_vocabulary_copy"
+}
+
+/// A prepared vocabulary. make_vocabulary.py describes the format.
+pub struct Vocabulary {
+    data: Vec<u8>
+    tokens: u64
+    slots: u64
+}
+
+/// How tokens are counted.
+pub enum Counter {
+    /// One token for four characters. Far too low for Amharic.
+    Approx
+    /// Exact for models that use `o200k_base`, and an estimate for others.
+    O200k { vocabulary: Vocabulary }
+}
+
+/// The vocabulary inside this program.
+pub fn embedded_vocabulary() -> Vocabulary needs { EmbeddedVocabulary } fails { Fault } {
+    let data = Vec.zeroed_u8(EmbeddedVocabulary.size())
+    let space: [u8] = data.view_of_mut()
+    EmbeddedVocabulary.copy(mut space)
+    Vocabulary.from_bytes(move data)?
+}
+
+pub fn Vocabulary.from_bytes(move data: Vec<u8>) -> Vocabulary fails { Fault } {
+    if data.len() < 16 || data[0] != 83 || data[1] != 86 || data[2] != 79 || data[3] != 49 {
+        fail Fault { code: "unsupported_tokenizer", message: "the vocabulary is missing or damaged" }
+    }
+    let tokens = std.bytes.load_u32_le(data, 4).to_u64()
+    let slots = std.bytes.load_u32_le(data, 8).to_u64()
+    Vocabulary { data: move data, tokens, slots }
+}
+
+/// Number of a token, or `NO_TOKEN`.
+@overflow(wrap)
+fn token_number(vocabulary: Vocabulary, token: [u8]) -> u32 {
+    let hash: u32 = 2166136261u32
+    for i in 0..token.len() {
+        hash = (hash ^ token[i].to_u32()) * 16777619u32
+    }
+    let data: [u8] = vocabulary.data
+    let slot_starts: u64 = 16 + (vocabulary.tokens + 1) * 4
+    let text_start = slot_starts + vocabulary.slots * 4
+    let slot = (hash ^ (hash >> 15u32)).to_u64() & (vocabulary.slots - 1)
+    while true {
+        let entry = std.bytes.load_u32_le(data, slot_starts + slot * 4)
+        if entry == 0u32 {
+            return NO_TOKEN
+        }
+        let at: u64 = 12 + entry.to_u64() * 4
+        let start = std.bytes.load_u32_le(data, at).to_u64()
+        let end = std.bytes.load_u32_le(data, at + 4).to_u64()
+        if end - start == token.len() && std.bytes.eq(data[text_start + start..text_start + end], token) {
+            return entry - 1u32
+        }
+        slot = (slot + 1) & (vocabulary.slots - 1)
+    }
+    NO_TOKEN
+}
+
+const NO_TOKEN: u32 = 4294967295u32
+
+/// Length of the character that starts at `at`, and its number.
+fn decode_at(text: [u8], at: u64) -> (u64, u32) {
+    let first = text[at].to_u32()
+    if first < 128u32 {
+        return (1, first)
+    }
+    let second = text[at + 1].to_u32() & 63u32
+    if first < 224u32 {
+        return (2, ((first & 31u32) << 6u32) | second)
+    }
+    let third = text[at + 2].to_u32() & 63u32
+    if first < 240u32 {
+        return (3, ((first & 15u32) << 12u32) | (second << 6u32) | third)
+    }
+    (4, ((first & 7u32) << 18u32) | (second << 12u32) | (third << 6u32) | (text[at + 3].to_u32() & 63u32))
+}
+
+const UPPER: u32 = 1u32
+const LOWER: u32 = 2u32
+const LETTER: u32 = 3u32
+const MARK: u32 = 4u32
+const NUMBER: u32 = 5u32
+const SPACE: u32 = 6u32
+
+fn class_at(text: [u8], at: u64) -> (u64, u32) {
+    let (width, character) = decode_at(text, at)
+    (width, class_of(character) & 7u32)
+}
+
+fn is_line_end(byte: u8) -> bool {
+    byte == 10 || byte == 13
+}
+
+/// Upper case letters and everything without a case.
+fn can_lead(class: u32) -> bool {
+    class == UPPER || class == LETTER || class == MARK
+}
+
+/// Lower case letters and everything without a case.
+fn can_follow(class: u32) -> bool {
+    class == LOWER || class == LETTER || class == MARK
+}
+
+fn skip_following(text: [u8], from: u64) -> u64 {
+    let at = from
+    while at < text.len() {
+        let (width, class) = class_at(text, at)
+        if !can_follow(class) {
+            break
+        }
+        at += width
+    }
+    at
+}
+
+/// End of `'s`, `'t`, `'re`, `'ve`, `'m`, `'ll` or `'d` in any case, or `from`.
+fn skip_contraction(text: [u8], from: u64) -> u64 {
+    if from + 1 >= text.len() || text[from] != 39 {
+        return from
+    }
+    let first = text[from + 1] | 32
+    // s, t, m and d
+    if text[from + 1] < 128 && (first == 115 || first == 116 || first == 109 || first == 100) {
+        return from + 2
+    }
+    if from + 2 < text.len() {
+        // The long s is another form of s.
+        if text[from + 1] == 197 && text[from + 2] == 191 {
+            return from + 3
+        }
+        let second = text[from + 2] | 32
+        if text[from + 1] < 128 && text[from + 2] < 128
+            && ((first == 114 && second == 101) || (first == 118 && second == 101) || (first == 108 && second == 108)) {
+            return from + 3
+        }
+    }
+    from
+}
+
+/// End of `[upper]*[lower]+` from a position, where letters without a case are both. 0 when there is none.
+fn lower_word_end(text: [u8], from: u64) -> u64 {
+    let at = from
+    // End of the last character that can be both, from which the search can step back.
+    let both: u64 = 0
+    while at < text.len() {
+        let (width, class) = class_at(text, at)
+        if !can_lead(class) {
+            if can_follow(class) {
+                return skip_following(text, at)
+            }
+            break
+        }
+        at += width
+        if class != UPPER {
+            both = at
+        }
+    }
+    both
+}
+
+/// End of `[upper]+[lower]*`. 0 when there is none.
+fn upper_word_end(text: [u8], from: u64) -> u64 {
+    let at = from
+    while at < text.len() {
+        let (width, class) = class_at(text, at)
+        if !can_lead(class) {
+            break
+        }
+        at += width
+    }
+    if at == from { 0 } else { skip_following(text, at) }
+}
+
+/// End of the next piece. The tokenizer never joins two pieces. These are the seven alternatives of its
+/// regular expression, in the same order.
+fn piece_end(text: [u8], start: u64) -> u64 {
+    let (width, class) = class_at(text, start)
+    let may_precede = !is_line_end(text[start]) && class != UPPER && class != LOWER && class != LETTER && class != NUMBER
+
+    // 1 and 2: a word, with at most one other character before it.
+    let end: u64 = 0
+    if may_precede {
+        end = lower_word_end(text, start + width)
+    }
+    if end == 0 {
+        end = lower_word_end(text, start)
+    }
+    if end == 0 && may_precede {
+        end = upper_word_end(text, start + width)
+    }
+    if end == 0 {
+        end = upper_word_end(text, start)
+    }
+    if end > 0 {
+        return skip_contraction(text, end)
+    }
+
+    // 3: up to three digits.
+    if class == NUMBER {
+        let at = start + width
+        let digits: u64 = 1
+        while digits < 3 && at < text.len() {
+            let (next, kind) = class_at(text, at)
+            if kind != NUMBER {
+                break
+            }
+            at += next
+            digits += 1
+        }
+        return at
+    }
+
+    // 4: symbols, with one space before them and line ends or slashes after them.
+    let at = if text[start] == 32 { start + 1 } else { start }
+    let symbols = at
+    while at < text.len() {
+        let (next, kind) = class_at(text, at)
+        if kind != 0u32 && kind != MARK {
+            break
+        }
+        at += next
+    }
+    if at > symbols {
+        while at < text.len() && (is_line_end(text[at]) || text[at] == 47) {
+            at += 1
+        }
+        return at
+    }
+
+    // 5 to 7: white space. It ends after its last line end. Otherwise the last space is left for the next word.
+    at = start
+    let last = start
+    let after_line: u64 = 0
+    while at < text.len() {
+        let (next, kind) = class_at(text, at)
+        if kind != SPACE {
+            break
+        }
+        last = at
+        at += next
+        if is_line_end(text[last]) {
+            after_line = at
+        }
+    }
+    if after_line > 0 {
+        after_line
+    } else if at == text.len() || last == start {
+        at
+    } else {
+        last
+    }
+}
+
+/// Number of tokens in one piece: join the pair with the smallest token number until none is left.
+fn tokens_in_piece(vocabulary: Vocabulary, piece: [u8]) -> u64 {
+    if piece.len() == 1 || token_number(vocabulary, piece) != NO_TOKEN {
+        return 1
+    }
+    if piece.len() > 128 {
+        return tokens_in_long_piece(vocabulary, piece)
+    }
+    // Start of each part and the number of the token that it makes with the next part.
+    let starts: Vec<u64> = Vec.with_capacity(piece.len() + 1)
+    let pairs: Vec<u32> = Vec.with_capacity(piece.len() + 1)
+    for i in 0..piece.len() + 1 {
+        starts.push(i)
+        pairs.push(if i + 2 <= piece.len() { token_number(vocabulary, piece[i..i + 2]) } else { NO_TOKEN })
+    }
+    while true {
+        let best = NO_TOKEN
+        let at: u64 = 0
+        for i in 0..pairs.len() {
+            if pairs[i] < best {
+                best = pairs[i]
+                at = i
+            }
+        }
+        if best == NO_TOKEN {
+            return starts.len() - 1
+        }
+        let _ = starts.try_remove(at + 1)
+        let _ = pairs.try_remove(at + 1)
+        pairs[at] = pair_number(vocabulary, piece, starts, at)
+        if at > 0 {
+            pairs[at - 1] = pair_number(vocabulary, piece, starts, at - 1)
+        }
+    }
+    0
+}
+
+fn pair_number(vocabulary: Vocabulary, piece: [u8], starts: Vec<u64>, at: u64) -> u32 {
+    if at + 2 >= starts.len() {
+        return NO_TOKEN
+    }
+    token_number(vocabulary, piece[starts[at]..starts[at + 2]])
+}
+
+/// The same for long pieces, where looking at every pair each time would take too long.
+fn tokens_in_long_piece(vocabulary: Vocabulary, piece: [u8]) -> u64 {
+    let total = piece.len()
+    // The parts as a linked list, by their first byte.
+    let next: Vec<u64> = Vec.with_capacity(total + 1)
+    let before: Vec<u64> = Vec.with_capacity(total + 1)
+    let pairs: Vec<u32> = Vec.with_capacity(total + 1)
+    // The smallest token number first, then the leftmost. The heap gives the largest, so count down.
+    let waiting = std.BinaryHeap.new<u64>()
+    for i in 0..total {
+        next.push(i + 1)
+        before.push(if i > 0 { i - 1 } else { total })
+        let pair = if i + 2 <= total { token_number(vocabulary, piece[i..i + 2]) } else { NO_TOKEN }
+        pairs.push(pair)
+        if pair != NO_TOKEN {
+            waiting.push(heap_key(pair, i))
+        }
+    }
+    let parts = total
+    while waiting.pop() is .Some(key) {
+        let wanted = std.u64.MAX - key
+        let at = wanted & 1048575
+        let pair = (wanted >> 20).to_u32()
+        if pairs[at] != pair {
+            continue
+        }
+        // Join this part with the next one.
+        let gone = next[at]
+        let after = next[gone]
+        next[at] = after
+        pairs[gone] = NO_TOKEN
+        if after < total {
+            before[after] = at
+        }
+        parts -= 1
+        pairs[at] = linked_pair(vocabulary, piece, next, at)
+        if pairs[at] != NO_TOKEN {
+            waiting.push(heap_key(pairs[at], at))
+        }
+        let left = before[at]
+        if left < total {
+            pairs[left] = linked_pair(vocabulary, piece, next, left)
+            if pairs[left] != NO_TOKEN {
+                waiting.push(heap_key(pairs[left], left))
+            }
+        }
+    }
+    parts
+}
+
+fn heap_key(pair: u32, at: u64) -> u64 {
+    std.u64.MAX - ((pair.to_u64() << 20) | at)
+}
+
+fn linked_pair(vocabulary: Vocabulary, piece: [u8], next: Vec<u64>, at: u64) -> u32 {
+    let middle = next[at]
+    if middle >= piece.len() {
+        return NO_TOKEN
+    }
+    token_number(vocabulary, piece[at..next[middle]])
+}
+
+/// Longest text that is counted in one go, as in the Rust version.
+const MAX_COUNTED: u64 = 65536
+
+/// Count tokens, and stop early once there are more than `limit`. The result is exact up to the limit.
+fn o200k_tokens(vocabulary: Vocabulary, text: str, limit: u64) -> u64 {
+    let count: u64 = 0
+    let from: u64 = 0
+    while from < text.len() {
+        let to = text.len()
+        if to - from > MAX_COUNTED {
+            to = text.floor_char_boundary(from + MAX_COUNTED)
+        }
+        let part: [u8] = text[from..to]
+        let at: u64 = 0
+        while at < part.len() {
+            let end = piece_end(part, at)
+            count += tokens_in_piece(vocabulary, part[at..end])
+            if count > limit {
+                return count
+            }
+            at = end
+        }
+        from = to
+    }
+    count
+}
+
+pub fn Counter.name(counter: Counter) -> str {
+    match counter {
+        .Approx => "approx-chars-per-token",
+        .O200k { .. } => "o200k_base",
+    }
+}
+
+/// Number of tokens in a text.
+pub fn Counter.count(counter: Counter, text: str) -> u64 {
+    match counter {
+        .Approx => approx_tokens(text),
+        .O200k { vocabulary } => o200k_tokens(vocabulary, text, std.u64.MAX),
+    }
+}
+
+/// Whether a text has at most `limit` tokens.
+pub fn Counter.fits(counter: Counter, text: str, limit: u64) -> bool {
+    match counter {
+        .Approx => approx_tokens(text) <= limit,
+        .O200k { vocabulary } => o200k_tokens(vocabulary, text, limit) <= limit,
+    }
+}
+
+/// Deterministic approximate token count: ceil(Unicode scalar values / 4).
+pub fn approx_tokens(text: str) -> u64 {
+    (char_count(text) + 3) / 4
+}

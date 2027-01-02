@@ -1,0 +1,19 @@
+{
+  "protects": "A cursor in the old number form is refused.",
+  "args": [
+    "budget",
+    "--input",
+    "input.json",
+    "--max-tokens",
+    "1000",
+    "--tokenizer",
+    "approx",
+    "--format",
+    "json",
+    "--cursor",
+    "3"
+  ],
+  "expect": {
+    "error": "invalid_cursor"
+  }
+}

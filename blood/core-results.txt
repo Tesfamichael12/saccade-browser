@@ -1,0 +1,11 @@
+rustc: rustc 1.100.1 (20ddd0171 2026-11-25)
+blood: blood 0.0.27 (#b574eb11, store vintage #b6a0044a); clang 19
+runs: 21, alternating; median (middle half) per call
+6 items, 120 tokens      rust       8.8 us (8.8-9.0)   blood      12.2 us (12.1-12.4)   blood/rust 1.39x
+100 items, 800 tokens    rust     141.1 us (138.6-142.9)   blood     177.0 us (175.9-181.6)   blood/rust 1.25x
+100 items, all fits      rust      66.7 us (66.5-67.9)   blood     102.8 us (102.3-103.4)   blood/rust 1.54x
+1000 items, 800 tokens   rust     743.2 us (732.3-750.4)   blood    1202.4 us (1196.7-1207.9)   blood/rust 1.62x
+1000 items, all fits     rust     672.2 us (666.8-675.7)   blood    1045.7 us (1037.4-1052.0)   blood/rust 1.56x
+3000 items, 800 tokens   rust    2059.4 us (2034.5-2081.9)   blood    3493.4 us (3480.2-3504.6)   blood/rust 1.70x
+3000 items, all fits     rust    2019.7 us (1999.1-2047.4)   blood    3144.9 us (3129.6-3173.4)   blood/rust 1.56x
+note: this compares these two programs on this computer, not the languages in general

@@ -1,0 +1,13 @@
+{
+  "document": "d1",
+  "nodes": [
+    {
+      "id": "e1",
+      "role": "textbox",
+      "name": "Password Password Password Password Password Password Password Password Password Password Password Password Password Password Password Password Password Password Password Password Password Password Password Password Password Password Password Password Password Password ",
+      "value": "PLANTED-SECRET-1",
+      "interactive": true,
+      "sensitive": true
+    }
+  ]
+}

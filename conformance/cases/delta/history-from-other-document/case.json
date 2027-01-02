@@ -1,0 +1,17 @@
+{
+  "protects": "An item seen in another document is added, not restored.",
+  "args": [
+    "diff",
+    "--before",
+    "before.json",
+    "--after",
+    "after.json",
+    "--format",
+    "text",
+    "--earlier",
+    "earlier.json"
+  ],
+  "expect": {
+    "text": "+ e1 text \"Notice\""
+  }
+}

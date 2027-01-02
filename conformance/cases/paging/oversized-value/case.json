@@ -1,0 +1,17 @@
+{
+  "protects": "Long field values are shortened after the name.",
+  "args": [
+    "budget",
+    "--input",
+    "input.json",
+    "--max-tokens",
+    "25",
+    "--tokenizer",
+    "approx",
+    "--format",
+    "text"
+  ],
+  "expect": {
+    "text": "e1 textbox \"Notes\" value=\"long page text long page text long page text\" [cut: 556 characters hidden]"
+  }
+}

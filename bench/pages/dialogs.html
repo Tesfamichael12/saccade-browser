@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>My files</title>
+<style>#cookies { position: fixed; inset: auto 0 0 0; height: 60vh; background: #eee; }</style></head>
+<body>
+<h1>My files</h1>
+<ul><li>report.txt <button data-file="report.txt">Archive</button></li>
+<li>photo.jpg <button data-file="photo.jpg">Archive</button></li></ul>
+<p role="status" id="message"></p>
+<dialog id="ask" aria-label="Archive this file?"><p>Archived files are hidden.</p>
+<button id="yes">Archive file</button> <button id="no">Cancel</button></dialog>
+<div id="cookies" role="dialog" aria-label="Cookies"><p>We use cookies.</p><button id="accept">Accept</button></div>
+<style>ul { position: fixed; bottom: 10vh; }</style>
+<script>
+  const ask = document.getElementById("ask"), message = document.getElementById("message");
+  let file = "";
+  for (const button of document.querySelectorAll("[data-file]"))
+    button.onclick = () => { file = button.dataset.file; ask.showModal(); };
+  document.getElementById("yes").onclick = () => { ask.close(); message.textContent = `${file} archived`; };
+  document.getElementById("no").onclick = () => ask.close();
+  document.getElementById("accept").onclick = () => document.getElementById("cookies").remove();
+</script>
+</body>
+</html>

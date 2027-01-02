@@ -1,0 +1,17 @@
+{
+  "protects": "Quotes, backslashes and line breaks cannot break out of a line.",
+  "args": [
+    "budget",
+    "--input",
+    "input.json",
+    "--max-tokens",
+    "1000",
+    "--tokenizer",
+    "approx",
+    "--format",
+    "text"
+  ],
+  "expect": {
+    "text": "e1 text \"say \\\"hi\\\" \\\\ bye next line\"\ne2 text \"bellend\""
+  }
+}

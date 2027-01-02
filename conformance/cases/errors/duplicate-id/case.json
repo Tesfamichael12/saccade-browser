@@ -1,0 +1,17 @@
+{
+  "protects": "Two items may not share an ID.",
+  "args": [
+    "budget",
+    "--input",
+    "input.json",
+    "--max-tokens",
+    "100",
+    "--tokenizer",
+    "approx",
+    "--format",
+    "json"
+  ],
+  "expect": {
+    "error": "invalid_observation"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "document": "d1",
+  "nodes": [
+    {
+      "id": "e1",
+      "role": "button",
+      "name": "Pay",
+      "states": [
+        "disabeld"
+      ]
+    }
+  ]
+}

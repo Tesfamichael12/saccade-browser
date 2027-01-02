@@ -1,0 +1,17 @@
+{
+  "protects": "A saved form shows every field and state, and hides passwords, codes and card details.",
+  "args": [
+    "view",
+    "--input",
+    "input.json",
+    "--full",
+    "--tokenizer",
+    "approx"
+  ],
+  "expect": {
+    "text": "d1 \"Create an account\" http://localhost:8000/form-en.html#all\ne1 heading \"Create an account\"\ne2 text \"Step 1 of 5\"\ne3 group \"About you\"\ne4 textbox \"Full name\" value=\"Abebe Kebede\" [required]\ne5 textbox \"Email\" value=\"abebe@\" [required, invalid]\ne6 group \"Sign-in details\"\ne7 textbox \"Password\" value=\"[redacted]\"\ne8 textbox \"Repeat password\" value=\"[redacted]\"\ne9 textbox \"Code from SMS\" value=\"[redacted]\"\ne10 button \"Show password\"\ne11 group \"Payment\"\ne12 textbox \"Card number\" value=\"[redacted]\"\ne13 textbox \"PIN\" value=\"[redacted]\"\ne14 group \"Preferences\"\ne15 combobox \"City\" value=\"Hawassa\" [collapsed]\ne16 option \"Addis Ababa\"\ne17 option \"Hawassa\" [selected]\ne18 checkbox \"Send me news\" [checked]\ne19 radio \"Free\"\ne20 radio \"Student\" [checked]\ne21 textbox \"Notes\" value=\"Line one\"\ne22 group \"Finish\"\ne23 checkbox \"I accept the terms\" [required, invalid]\ne24 button \"Create account\"\ne25 button \"Back\" [disabled]\ne26 button \"Next\""
+  },
+  "never_contains": [
+    "TEST-SECRET"
+  ]
+}

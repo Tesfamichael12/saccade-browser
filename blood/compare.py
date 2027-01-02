@@ -9,6 +9,7 @@ results can be reproduced.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import shutil
@@ -53,109 +54,117 @@ def clang_version() -> tuple[str, int]:
     return clang, int(match.group(1))
 
 
-def measure(command: list[str], cwd: Path, runs: int) -> tuple[float, str]:
-    times: list[float] = []
-    output = ""
-    for _ in range(runs):
-        start = time.perf_counter()
-        result = run(command, cwd)
-        elapsed_ms = (time.perf_counter() - start) * 1000
-        if result.returncode != 0:
-            raise SystemExit(
-                f"command failed ({result.returncode}): {' '.join(command)}\n"
-                f"stdout:\n{result.stdout}\nstderr:\n{result.stderr}"
-            )
-        times.append(elapsed_ms)
-        output = result.stdout.strip()
-    return statistics.median(times), output
+def timed(command: list[str]) -> tuple[float, str]:
+    start = time.perf_counter()
+    result = run(command, ROOT)
+    elapsed_ms = (time.perf_counter() - start) * 1000
+    if result.returncode != 0:
+        raise SystemExit(f"command failed: {' '.join(command)}\n{result.stderr}")
+    return elapsed_ms, result.stdout
+
+
+def make_page(items: int, folder: Path) -> Path:
+    """Write a page that looks like a product list: one heading and button for every two texts."""
+    nodes = []
+    for i in range(items):
+        role = ["heading", "text", "button", "text"][i % 4]
+        nodes.append(
+            {
+                "id": f"e{i}",
+                "role": role,
+                "name": f"Product {i // 4} " + "with a short description " * (role == "text"),
+                "interactive": role == "button",
+            }
+        )
+    path = folder / f"page-{items}.json"
+    path.write_text(json.dumps({"document": "d1", "nodes": nodes}), encoding="utf-8")
+    return path
+
+
+def compare_page(
+    label: str, page: Path, max_tokens: int, goal: str, programs: dict[str, Path], runs: int
+) -> None:
+    options = ["--input", str(page), "--max-tokens", str(max_tokens), "--tokenizer", "approx"]
+    if goal:
+        options += ["--goal", goal]
+
+    # Never time two programs that disagree. Compare the complete result, not a checksum.
+    views = [json.loads(timed([str(p), "budget", *options])[1]) for p in programs.values()]
+    if any(view != views[0] for view in views):
+        raise SystemExit(f"{label}: the programs give different results; fix that before timing")
+
+    def bench(program: Path, iterations: int) -> float:
+        return timed([str(program), "bench", *options, "--iterations", str(iterations)])[0]
+
+    # Choose enough iterations for about 200 ms of work, so start-up time matters little.
+    iterations = 1
+    while bench(next(iter(programs.values())), iterations) < 100:
+        iterations *= 2
+    iterations *= 2
+
+    times: dict[str, list[float]] = {name: [] for name in programs}
+    for number in range(runs):
+        order = list(programs.items())
+        # Alternate the order, so heat or other programs do not always affect the same one.
+        for name, program in order if number % 2 == 0 else reversed(order):
+            one, two = bench(program, 1), bench(program, iterations + 1)
+            # Removing a one-iteration run removes start-up and reading the page.
+            times[name].append((two - one) * 1000 / iterations)
+
+    middle = {name: statistics.median(values) for name, values in times.items()}
+    cells = []
+    for name, values in times.items():
+        low, _, high = statistics.quantiles(values, n=4)
+        cells.append(f"{name} {middle[name]:>9.1f} us ({low:.1f}-{high:.1f})")
+    ratio = middle["blood"] / middle["rust"]
+    print(f"{label:<24} {'   '.join(cells)}   blood/rust {ratio:.2f}x", flush=True)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--fixture", default=str(ROOT / "examples" / "observation.json"))
-    parser.add_argument("--iterations", type=int, default=1000)
-    parser.add_argument("--max-tokens", type=int, default=120)
-    parser.add_argument("--runs", type=int, default=3)
-    parser.add_argument("--goal", default="")
+    parser.add_argument("--runs", type=int, default=15)
+    parser.add_argument("--goal", default="checkout")
     args = parser.parse_args()
+    if args.runs < 3:
+        parser.error("--runs must be at least 3")
 
     clang, version = clang_version()
     if version < 16:
-        print(
-            f"error: Blood needs Clang 16+; found {clang} version {version}.\n"
-            "Install a newer Clang (or set BLOOD_CC) before running the comparison.",
-            file=sys.stderr,
-        )
+        print(f"error: Blood needs Clang 16+; found {clang} version {version}", file=sys.stderr)
         return 2
-
-    fixture = Path(args.fixture).resolve()
-    if not fixture.is_file():
-        print(f"error: fixture not found: {fixture}", file=sys.stderr)
-        return 2
-
     blood = find_blood()
-    blood_version = run([blood, "--version"], ROOT).stdout.strip()
-    rust_version = run(["rustc", "--version"], ROOT).stdout.strip()
-
-    print(f"fixture: {fixture}")
-    print(f"iterations: {args.iterations}; max_tokens: {args.max_tokens}; runs: {args.runs}")
-    print(f"rustc: {rust_version}")
-    print(f"{clang}: {version}")
-    print(f"blood: {blood_version}")
-
-    print("building Rust release binary...")
-    build_rust = run(["cargo", "build", "--release", "--locked"], ROOT)
-    if build_rust.returncode != 0:
-        print(build_rust.stderr, file=sys.stderr)
-        return 1
-    rust_bin = ROOT / "target" / "release" / "saccade"
+    print(f"rustc: {run(['rustc', '--version'], ROOT).stdout.strip()}")
+    print(f"blood: {run([blood, '--version'], ROOT).stdout.strip()}; {clang} {version}")
 
     with tempfile.TemporaryDirectory(prefix="saccade-blood-") as tmp:
-        blood_bin = Path(tmp) / "saccade-blood"
-        print("building Blood release binary...")
-        build_blood = run(
-            [blood, "build", "saccade_blood.main", "-o", str(blood_bin), "--release"],
-            ROOT / "blood",
-        )
-        if build_blood.returncode != 0:
-            print(build_blood.stdout, file=sys.stderr)
-            print(build_blood.stderr, file=sys.stderr)
-            return 1
-
-        rust_cmd = [
-            str(rust_bin),
-            "bench",
-            "--input",
-            str(fixture),
-            "--iterations",
-            str(args.iterations),
-            "--max-tokens",
-            str(args.max_tokens),
+        folder = Path(tmp)
+        programs = {
+            "rust": ROOT / "target" / "release" / "saccade",
+            "blood": folder / "saccade-blood",
+        }
+        builds = [
+            ([sys.executable, str(ROOT / "blood" / "make_vocabulary.py")], ROOT),
+            (["cargo", "build", "--release", "--locked"], ROOT),
+            (
+                [blood, "build", "saccade_blood.main", "-o", str(programs["blood"]), "--release"],
+                ROOT / "blood",
+            ),
         ]
-        blood_cmd = [
-            str(blood_bin),
-            "bench",
-            str(fixture),
-            str(args.iterations),
-            str(args.max_tokens),
-        ]
-        if args.goal:
-            rust_cmd += ["--goal", args.goal]
-            blood_cmd += [args.goal]
+        for command, cwd in builds:
+            built = run(command, cwd)
+            if built.returncode != 0:
+                print(built.stdout + built.stderr, file=sys.stderr)
+                return 1
 
-        print(f"rust command: {' '.join(rust_cmd)}")
-        print(f"blood command: {' '.join(blood_cmd)}")
-
-        rust_ms, rust_out = measure(rust_cmd, ROOT, args.runs)
-        blood_ms, blood_out = measure(blood_cmd, ROOT, args.runs)
-
-    print(f"rust:  median {rust_ms:.2f} ms  ({rust_out})")
-    print(f"blood: median {blood_ms:.2f} ms  ({blood_out})")
-    if rust_out != blood_out:
-        print("warning: outputs differ; the implementations may have drifted", file=sys.stderr)
-        return 1
-    print(f"ratio (blood / rust): {blood_ms / rust_ms:.2f}x")
-    print("note: this compares these implementations on this machine, not the languages in general")
+        print(f"runs: {args.runs}, alternating; median (middle half) per call")
+        example = ROOT / "examples" / "observation.json"
+        compare_page("6 items, 120 tokens", example, 120, args.goal, programs, args.runs)
+        for items in (100, 1000, 3000):
+            page = make_page(items, folder)
+            for limit, name in ((800, "800 tokens"), (10_000_000, "all fits")):
+                label = f"{items} items, {name}"
+                compare_page(label, page, limit, args.goal, programs, args.runs)
+    print("note: this compares these two programs on this computer, not the languages in general")
     return 0
 
 

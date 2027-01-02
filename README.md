@@ -18,7 +18,7 @@ browser contract, budgets and evidence.
 **Saccade is:**
 
 - a budgeted observation protocol with explicit completeness and continuation cursors;
-- a Rust CLI, MCP server and local IPC interface for browser agents;
+- a command-line program, an MCP server and a Python library for browser agents;
 - a checked workflow runner with deterministic extraction and actionable failures;
 - a run receipt and evidence system: tokens, bytes, time, steps and cost;
 - a reproducible benchmark for browser-agent tools, including paired English/Amharic pages.
@@ -32,13 +32,12 @@ browser contract, budgets and evidence.
 
 ## Project status
 
-**Early development — `0.1.0`.** The repository currently contains the protocol model, the
-budgeted observation engine, delta reports, receipt types and an offline CLI for inspecting
-observations. The Chrome DevTools Protocol (CDP) browser backend, MCP server and workflow runner
-are the next milestones; see [docs/protocol.md](docs/protocol.md) and the roadmap below.
+**Early development — `0.1.0`, not released.** Reading, acting, checking, receipts, the MCP server and
+offline replay work on Linux with Chrome. The [feature list](docs/phases/features.md) shows the status of
+every part, and the [known limits](docs/guide.md#known-limits) say when not to use it.
 
-Nothing in this repository promises a measured speedup yet. Benchmark numbers will be published
-with their configurations, raw traces and failure rates.
+In our [comparison](bench/RESULTS.md), Saccade returned the fewest tokens in total, but it was not the
+fastest. A fixed script did the tasks. It has **not** been tested with a real AI model.
 
 ## Quick start
 
@@ -51,20 +50,42 @@ cargo build --release
 cargo test
 ```
 
+Use a real page (needs Chrome or Chromium):
+
+```bash
+saccade=target/release/saccade
+$saccade look en.wikipedia.org --max-tokens 300   # read a page once
+
+$saccade open example.com                         # keep it open and act on it
+$saccade click 'link:Learn more'
+$saccade run steps.json                           # checked steps, stops at the first wrong result
+$saccade receipt                                  # tokens, data and time used
+$saccade close
+
+$saccade trace record run.trace example.com steps.json
+$saccade trace replay run.trace                   # the same run without a network
+$saccade mcp                                      # the same functions for AI agents
+```
+
+The [user guide](docs/guide.md) explains every step. The formats are in the
+[protocol](docs/protocol.md). The comparison with other tools is in
+[bench/RESULTS.md](bench/RESULTS.md).
+
 Try the offline observation tools:
 
 ```bash
-# Apply a 120-token budget with a goal
+# Apply a 60-token budget with a goal
 cargo run --quiet -- budget \
   --input examples/observation.json \
-  --max-tokens 120 \
+  --max-tokens 60 \
   --goal "checkout"
 
-# Continue an explicitly partial observation
+# Continue it: repeat the goal and pass its next_cursor
 cargo run --quiet -- budget \
   --input examples/observation.json \
-  --max-tokens 120 \
-  --cursor 3
+  --max-tokens 60 \
+  --goal "checkout" \
+  --cursor v1.3.d903e585
 
 # Compare two observations
 cargo run --quiet -- diff \
@@ -81,6 +102,8 @@ cargo run --release -- bench \
 # Check the local installation
 cargo run --quiet -- doctor
 ```
+
+Tokens are counted with `o200k_base`, which is an estimate for models that use another tokenizer.
 
 `budget` prints estimated-token accounting, an explicit `complete` flag, reference counts and a
 `next_cursor` when something was omitted.
@@ -103,11 +126,20 @@ saccade-browser/
 ├── tests/               Protocol and behaviour tests
 ├── examples/            Small JSON observations and workflow examples
 ├── schemas/             Versioned JSON Schemas
-├── blood/               Experimental Blood parity/benchmark implementation
+├── conformance/         Test cases shared by the Rust and Blood versions
+├── blood/               Blood version, an experiment that reads pages
+├── bench/               Test pages and the comparison with other tools
+├── python/              Python library
+├── brand/               Logo and colours
 ├── docs/
 │   ├── core-features.md Core features, positioning and selling points
 │   ├── architecture.md  System architecture and component model
 │   ├── implementation-status.md  What exists and who can build next
+│   ├── guide.md         User guide
+│   ├── report/          Final report, case study, claims and presentation
+│   ├── phases/          Build plan and feature list, one document per phase
+│   ├── research.md      Questions the project will answer
+│   ├── threat-model.md  Risks and protections
 │   ├── protocol.md      Observation, delta and run-receipt contract
 │   └── decisions/       Architecture decision records
 ├── .github/             CI, issue forms and pull-request template
@@ -121,10 +153,8 @@ saccade-browser/
 
 ## Roadmap
 
-- `0.1.x` — protocol types, budgeted observation, delta reports, receipts, offline CLI.
-- `0.2.x` — CDP browser backend, compact page views, sessions and data modes.
-- `0.3.x` — checked batches, structured extraction, downloads/uploads, pagination.
-- `0.4.x` — MCP server, async jobs, evidence packs and budget gates.
+The work is divided into eight documented phases, for both the Rust and Blood versions. See
+[docs/phases/](docs/phases/README.md).
 
 See [docs/core-features.md](docs/core-features.md) for the product position,
 [docs/architecture.md](docs/architecture.md) for the complete system design,
@@ -132,12 +162,12 @@ See [docs/core-features.md](docs/core-features.md) for the product position,
 [docs/implementation-status.md](docs/implementation-status.md) for what exists and what team
 members can pick up next.
 
-## Experimental Blood comparison
+## Rust and Blood
 
-[`blood/`](blood/) contains a parallel implementation of the budget and delta core in Blood, a
-pre-alpha systems language, for comparison only. It is pinned to Blood `0.0.27`, passes
-`blood check` and `blood test --engine vm` (8 tests), and is not part of the Rust release path.
-Native builds and timing need Clang 16+; run `python3 blood/compare.py` after installing it.
+[`blood/`](blood/) contains a second version in Blood, a young systems language. It reads pages and passes the
+same [shared test cases](conformance/README.md), but it cannot click or replay. Reading a page takes the
+same time in both. We release the Rust version; the [case study](docs/report/rust-and-blood.md) explains why.
+You do not need Blood to use Saccade.
 
 ## Contributing
 

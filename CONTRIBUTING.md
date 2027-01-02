@@ -27,7 +27,15 @@ Run the same checks CI runs:
 cargo fmt --all -- --check
 cargo clippy --all-targets --all-features -- -D warnings
 cargo test --all-targets --all-features
+cargo build --release && python3 conformance/run.py target/release/saccade
+PATH="$PWD/target/release:$PATH" python3 -m unittest discover -s python/tests
 ```
+
+Tests with a real page need Chrome or Chromium and are skipped without it. They use only pages on your
+computer. [Starter tasks](docs/starter-tasks.md) lists good first changes.
+
+If you change ranking, budgets, deltas or errors, add a [shared test case](conformance/README.md) and
+update the Blood version or record the gap.
 
 ## Making a change
 

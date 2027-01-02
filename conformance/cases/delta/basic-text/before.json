@@ -1,0 +1,21 @@
+{
+  "document": "d1",
+  "nodes": [
+    {
+      "id": "e1",
+      "role": "heading",
+      "name": "Shop"
+    },
+    {
+      "id": "e2",
+      "role": "button",
+      "name": "Cart (0)",
+      "interactive": true
+    },
+    {
+      "id": "e3",
+      "role": "text",
+      "name": "Old"
+    }
+  ]
+}

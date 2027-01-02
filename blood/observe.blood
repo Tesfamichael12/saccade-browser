@@ -1,0 +1,920 @@
+namespace saccade_blood
+
+// From a captured page to a short list of useful items. This follows src/observe.rs of the Rust
+// version step by step, because both must give the same result for the same saved page.
+
+/// A page as captured from the browser, with secrets already removed.
+@derive(std.Json, Eq, Show)
+pub struct RawPage {
+    url: str
+    title: str
+    frames: Vec<RawFrame>
+}
+
+/// One frame of a captured page. The main frame comes first.
+@derive(std.Json, Eq, Show)
+pub struct RawFrame {
+    document: str
+    url: str = ""
+    parent: Option<u64> = .None
+    owner: Option<i64> = .None
+    readable: bool
+    ax: Vec<AxNode> = []
+    dom: Vec<DomNode> = []
+}
+
+/// One node of the accessibility tree. The first one is the root.
+@derive(std.Json, Eq, Show)
+pub struct AxNode {
+    children: Vec<u64> = []
+    element: Option<i64> = .None
+    ignored: bool = false
+    role: str = ""
+    name: str = ""
+    value: Option<str> = .None
+    focusable: bool = false
+    editable: bool = false
+    modal: bool = false
+    states: Vec<str> = []
+}
+
+/// One node of the page structure, in document order.
+@derive(std.Json, Eq, Show)
+pub struct DomNode {
+    element: i64
+    parent: Option<u64> = .None
+    tag: str
+    text: str = ""
+    visible: bool = false
+    inline: bool = false
+    clickable: bool = false
+    inert: bool = false
+    required: bool = false
+    sensitive: bool = false
+}
+
+/// A useful item, before and after it gets its identifier.
+@derive(Eq, Show)
+struct Item {
+    node: Node
+    depth: u64
+    frame: u64
+    /// Text near the item, used to tell equal items apart.
+    context: str
+}
+
+/// Something found in one frame, with its place in the page structure.
+@derive(Eq, Show)
+struct Found {
+    item: Item
+    dom: Option<u64>
+    /// For text: the block it belongs to, so pieces of one paragraph can be joined.
+    block: Option<u64>
+    parent: Option<u64>
+    child_frame: Option<u64>
+}
+
+/// An accessibility node in reading order. `end` is the first position after everything inside it.
+@derive(Copy, Eq, Show)
+struct Flat {
+    ax: u64
+    depth: u64
+    end: u64
+}
+
+/// What surrounds the current position. Each level repeats what it inherits.
+@derive(Copy, Eq, Show)
+struct Open {
+    end: u64
+    found: Option<u64>
+    list: Option<u64>
+    in_dialog: bool
+    in_label: bool
+    context: Option<u64>
+}
+
+const MAX_CONTROL_TEXT: u64 = 120
+const MAX_CONTEXT_TEXT: u64 = 80
+const MAX_SHOWN_CONTEXT: u64 = 40
+const MAX_TEXT_NODES: u64 = 2000
+const MAX_FRAME_DEPTH: u64 = 16
+/// The order in which states are shown.
+fn known_states() -> Vec<str> {
+    ["checked", "mixed", "pressed", "selected", "expanded", "collapsed", "disabled", "readonly", "required", "invalid"]
+}
+
+/// Read a saved page. The message never quotes the input.
+pub fn decode_page(text: str) -> RawPage fails { Fault } {
+    let page = try {
+        std.json.decode<RawPage>(text)?
+    } catch {
+        std.json.Bad { .. } => { fail Fault { code: "invalid_json", message: "the input is not a saved page" } },
+    }
+    let known = known_states()
+    for i in 0..page.frames.len() {
+        for j in 0..page.frames[i].ax.len() {
+            for state in page.frames[i].ax[j].states {
+                if !known.contains(state) {
+                    fail Fault { code: "invalid_json", message: "the saved page has an unknown state" }
+                }
+            }
+        }
+    }
+    page
+}
+
+/// Turn a captured page into useful items in page order, with identifiers.
+pub fn view_of_page(page: RawPage) -> (Observation, Vec<u64>) {
+    let items: Vec<Item> = []
+    if page.frames.len() > 0 {
+        let open = Set.new<u64>()
+        clean_frame(page, 0, 0, mut open, mut items)
+    }
+    tell_apart(mut items)
+    assign_identifiers(page, mut items)
+
+    let nodes: Vec<Node> = Vec.with_capacity(items.len())
+    let depths: Vec<u64> = Vec.with_capacity(items.len())
+    for item in move items {
+        depths.push(item.depth)
+        nodes.push(item.node)
+    }
+    let observation = Observation {
+        document: "d1",
+        mode: "ax-full",
+        url: .Some(page.url.clone()),
+        title: .Some(page.title.clone()),
+        nodes: move nodes,
+    }
+    (observation, depths)
+}
+
+/// Number the items of each frame document. A program that shows one page once needs no history.
+fn assign_identifiers(page: RawPage, mut items: Vec<Item>) {
+    let documents = Map.new<str, u64>()
+    let numbers: Vec<u64> = []
+    for i in 0..page.frames.len() {
+        let document = page.frames[i].document.clone()
+        let number = documents.lookup(document) ?? documents.len()
+        documents.insert(document, number)
+        numbers.push(number)
+    }
+    let last: Vec<u64> = Vec.filled(page.frames.len(), 0u64)
+    for i in 0..items.len() {
+        let frame = numbers[items[i].frame]
+        last[frame] += 1
+        let number = last[frame]
+        items[i].node.id = if frame == 0 { "e$number" } else { "f$frame/e$number" }
+    }
+}
+
+/// Add nearby text to controls that would otherwise look the same.
+fn tell_apart(mut items: Vec<Item>) {
+    let groups = Map.new<str, u64>()
+    let members: Vec<Vec<u64>> = []
+    for i in 0..items.len() {
+        if items[i].node.interactive {
+            let key = "${items[i].node.role}\n${items[i].node.name}"
+            if groups.lookup(key) is .Some(group) {
+                members[group].push(i)
+            } else {
+                groups.insert(key, members.len())
+                members.push([i])
+            }
+        }
+    }
+    for g in 0..members.len() {
+        let differs = false
+        for m in 1..members[g].len() {
+            differs = differs || items[members[g][m]].context != items[members[g][0]].context
+        }
+        // The same text for all of them would cost tokens without helping.
+        if differs {
+            for m in 0..members[g].len() {
+                let index = members[g][m]
+                let context = shown_context(items[index])
+                if context.is_some() {
+                    items[index].node.context = context
+                }
+            }
+        }
+    }
+}
+
+/// The start of the text around an item, without the item's own name.
+fn shown_context(item: Item) -> Option<str> {
+    let name = item.node.name.clone()
+    let text = item.context.clone()
+    if text.ends_with(name) {
+        text = text[0..text.len() - name.len()].clone()
+    }
+    if text.starts_with(name) {
+        text = text[name.len()..text.len()].clone()
+    }
+    text = trim_spaces(text).clone()
+    if text.len() == 0 {
+        return .None
+    }
+    .Some(shortened(text, MAX_SHOWN_CONTEXT))
+}
+
+/// The first `limit` characters, with a mark when something is missing.
+fn shortened(text: str, limit: u64) -> str {
+    let short = first_chars(text, limit)
+    if short.len() < text.len() {
+        short.push("…")
+    }
+    short.clone()
+}
+
+/// Put the tree in reading order without recursion, so a deeply nested page cannot overflow.
+fn flatten(ax: Vec<AxNode>) -> Vec<Flat> {
+    let flat: Vec<Flat> = Vec.with_capacity(ax.len())
+    let seen: Vec<bool> = Vec.filled(ax.len(), false)
+    let stack: Vec<(u64, u64)> = [(0, 0)]
+    while stack.try_pop() is .Some(top) {
+        let (index, depth) = top
+        if index >= ax.len() || seen[index] {
+            continue
+        }
+        seen[index] = true
+        flat.push(Flat { ax: index, depth, end: 0 })
+        let left = ax[index].children.len()
+        while left > 0 {
+            left -= 1
+            stack.push((ax[index].children[left], depth + 1))
+        }
+    }
+    let open: Vec<u64> = []
+    for position in 0..flat.len() {
+        while open.len() > 0 && flat[open[open.len() - 1]].depth >= flat[position].depth {
+            let last = open.try_pop() ?? 0
+            flat[last].end = position
+        }
+        open.push(position)
+    }
+    let total = flat.len()
+    for last in open {
+        flat[last].end = total
+    }
+    flat
+}
+
+/// What `make_item` needs to know about the current position.
+struct Here {
+    depth: u64
+    frame: u64
+    context: str
+}
+
+fn make_item(here: Here, states: Vec<str>, role: str, move name: str, interactive: bool, priority: Option<str>) -> Item {
+    Item {
+        node: Node {
+            id: "",
+            role: role.clone(),
+            name: move name,
+            value: .None,
+            interactive,
+            priority: priority.clone(),
+            sensitive: false,
+            states: states.clone(),
+            context: .None,
+        },
+        depth: here.depth,
+        frame: here.frame,
+        context: here.context.clone(),
+    }
+}
+
+fn position_of(places: Map<i64, u64>, element: Option<i64>) -> Option<u64> {
+    if element is .Some(number) { places.lookup(number) } else { .None }
+}
+
+fn clean_frame(page: RawPage, number: u64, base: u64, mut open_frames: Set<u64>, mut items: Vec<Item>) {
+    let frame = page.frames[number]
+    let _ = open_frames.insert(number)
+    let flat = flatten(frame.ax)
+    let places = Map.new<i64, u64>()
+    for i in 0..frame.dom.len() {
+        places.insert(frame.dom[i].element, i)
+    }
+
+    // How many controls come before each position. Two lookups count the controls inside a node.
+    let controls_before: Vec<u64> = Vec.with_capacity(flat.len() + 1)
+    controls_before.push(0)
+    let control_names = Set.new<str>()
+    // Behind a blocking dialog the browser hides the page on purpose.
+    let blocked = false
+    for i in 0..flat.len() {
+        let node = frame.ax[flat[i].ax]
+        let control = !node.ignored && is_control(node.role)
+        if control {
+            let _ = control_names.insert(tidy(node.name))
+        }
+        controls_before.push(controls_before[i] + (if control { 1 } else { 0 }))
+        blocked = blocked || (node.modal && !node.ignored)
+    }
+
+    let found: Vec<Found> = []
+    let open: Vec<Open> = []
+    let contexts: Vec<str> = []
+    let last_heading = ""
+    let position: u64 = 0
+    while position < flat.len() {
+        let entry = flat[position]
+        let node = frame.ax[entry.ax]
+        while open.len() > 0 && open[open.len() - 1].end <= position {
+            let _ = open.try_pop()
+        }
+        let outer = if open.len() > 0 {
+            open[open.len() - 1]
+        } else {
+            Open { end: 0, found: .None, list: .None, in_dialog: false, in_label: false, context: .None }
+        }
+        let here = Here {
+            depth: base + entry.depth,
+            frame: number,
+            context: if outer.context is .Some(index) { contexts[index].clone() } else { last_heading.clone() },
+        }
+        let dom = position_of(places, node.element)
+        let name = tidy(node.name)
+        let role = node.role.clone()
+        let next = position + 1
+        let item: Option<Item> = .None
+        let child_frame: Option<u64> = .None
+        let custom = custom_control(frame, node, dom, blocked && node.ignored && !outer.in_dialog)
+            && controls_before[entry.end] == controls_before[position + 1]
+
+        if role == "InlineTextBox" || role == "LineBreak" {
+            // Repeats the text of its parent.
+        } else if !node.ignored && role == "StaticText" {
+            let block: Option<u64> = if dom is .Some(index) { .Some(block_of(frame.dom, index)) } else { .None }
+            let joins = false
+            if found.len() > 0 {
+                let last = found[found.len() - 1]
+                joins = last.item.node.role == "text" && last.block.is_some() && last.block == block && last.parent == outer.found
+            }
+            if joins {
+                // A space between two words of one paragraph still separates them. Names stay untidied
+                // until the end, so that joined pieces keep their spaces.
+                let at = found.len() - 1
+                found[at].item.node.name.push(if name.len() == 0 { " " } else { node.name })
+            } else if name.len() > 0 && !repeats(found, outer.found, name) && !(outer.in_label && control_names.contains(name)) {
+                let priority: Option<str> = if outer.in_dialog { .Some("heading") } else { .None }
+                found.push(Found {
+                    item: make_item(here, node.states, "text", node.name.clone(), false, priority),
+                    dom,
+                    block,
+                    parent: outer.found,
+                    child_frame: .None,
+                })
+            }
+        } else if role == "Iframe" || role == "IframePresentational" {
+            let address = ""
+            for i in 0..page.frames.len() {
+                if child_frame.is_none() && page.frames[i].parent == Option.Some(number) && page.frames[i].owner == node.element {
+                    child_frame = .Some(i)
+                    address = site_of(page.frames[i].url)
+                }
+            }
+            let readable = false
+            if child_frame is .Some(child) {
+                readable = page.frames[child].readable && !open_frames.contains(child) && open_frames.len() < MAX_FRAME_DEPTH
+            }
+            if readable {
+                let label = if name.len() == 0 { address.clone() } else if address.len() > 0 { "$name ($address)" } else { name.clone() }
+                item = .Some(make_item(here, node.states, "frame", move label, false, .None))
+            } else {
+                child_frame = .None
+                item = .Some(make_item(here, node.states, "unreadable", "frame $address".trim(), false, .None))
+            }
+        } else if !node.ignored && is_control(role) {
+            let control = make_item(here, node.states, role_name(role), name.clone(), true, .None)
+            if dom is .Some(index) {
+                control.node.sensitive = frame.dom[index].sensitive
+                if frame.dom[index].required {
+                    control.node.states.push("required")
+                }
+            }
+            control.node.states = ordered_states(control.node.states)
+            if node.value is .Some(raw) {
+                let value = if node.editable { raw.clone() } else { tidy(raw) }
+                if value.len() > 0 && value != control.node.name {
+                    control.node.value = .Some(value)
+                }
+            }
+            if role == "option" {
+                if outer.list is .Some(list) {
+                    // Choices of a closed list are information. The list itself is the control.
+                    let holder = found[list].item.node
+                    control.node.interactive = holder.role == "listbox" || holder.states.contains("expanded")
+                }
+            }
+            if outer.in_dialog {
+                control.node.priority = .Some("dialog")
+            }
+            // What is inside only repeats the value, or is a part such as the day of a date.
+            if node.editable || one_of(role, ["Date", "DateTime", "InputTime", "ColorWell"]) {
+                next = entry.end
+            }
+            item = .Some(control)
+        } else if custom {
+            let text: Option<str> = .Some(name.clone())
+            if name.len() == 0 {
+                text = text_inside(frame, places, flat, position, entry.end, MAX_CONTROL_TEXT)
+            }
+            let big_enough = if dom is .Some(index) { frame.dom[index].visible } else { false }
+            if text is .Some(label) && (label.len() > 0 || big_enough) {
+                let priority: Option<str> = if outer.in_dialog { .Some("dialog") } else { .None }
+                item = .Some(make_item(here, node.states, "clickable", label.clone(), true, priority))
+                next = entry.end
+            } else if big_enough {
+                // A large clickable area: keep its text readable and say that it can be clicked.
+                item = .Some(make_item(here, node.states, "clickable", "", true, .None))
+            }
+        } else if node.ignored || role == "RootWebArea" {
+            // Nothing to show, but the children may matter.
+        } else if one_of(role, ["alert", "status", "log", "timer"]) {
+            // Short messages matter as a whole, so their text becomes the name.
+            let quiet = controls_before[entry.end] == controls_before[position]
+            let text = text_inside(frame, places, flat, position, entry.end, MAX_CONTROL_TEXT * 4)
+            if text is .Some(message) && quiet && message.len() > 0 {
+                item = .Some(make_item(here, node.states, role, message.clone(), false, .Some("dialog")))
+                next = entry.end
+            } else if name.len() > 0 || entry.end > position + 1 {
+                item = .Some(make_item(here, node.states, role, name.clone(), false, .Some("dialog")))
+            }
+        } else if role == "dialog" || role == "alertdialog" {
+            item = .Some(make_item(here, node.states, role, name.clone(), false, .None))
+        } else if role == "heading" {
+            if name.len() > 0 {
+                // The heading itself still belongs to the one before it.
+                item = .Some(make_item(here, node.states, role, name.clone(), false, .None))
+                last_heading = name.clone()
+            }
+        } else if one_of(role, ["progressbar", "meter", "ProgressIndicator"]) {
+            let bar = make_item(here, node.states, role_name(role), name.clone(), false, .None)
+            bar.node.value = node.value.clone()
+            item = .Some(bar)
+        } else if name.len() > 0 && !named_by_content(role) && !repeats(found, outer.found, name) {
+            item = .Some(make_item(here, node.states, role_name(role), name.clone(), false, .None))
+        }
+
+        let shown: Option<u64> = .None
+        let is_list = false
+        if move item is .Some(ready) {
+            shown = .Some(found.len())
+            is_list = ready.node.role == "combobox" || ready.node.role == "listbox"
+            found.push(Found { item: ready, dom, block: .None, parent: outer.found, child_frame })
+        }
+        if next == position + 1 && entry.end > next {
+            let inner = Open {
+                end: entry.end,
+                found: if shown.is_some() { shown } else { outer.found },
+                list: if is_list { shown } else { outer.list },
+                in_dialog: outer.in_dialog || role == "dialog" || role == "alertdialog",
+                in_label: outer.in_label || role == "LabelText",
+                context: outer.context,
+            }
+            if one_of(role, ["row", "listitem", "article", "gridcell"]) {
+                inner.context = .Some(contexts.len())
+                let text = collect_text(frame, places, flat, position, entry.end, MAX_CONTEXT_TEXT)
+                contexts.push(first_chars(text, MAX_CONTEXT_TEXT).clone())
+            }
+            open.push(inner)
+        }
+        position = next
+    }
+
+    let additions = missing_from_tree(frame, number, base, flat, places, found, blocked)
+    place_items(page, frame.dom.len(), found, additions, mut open_frames, mut items)
+    let _ = open_frames.remove(number)
+}
+
+/// Whether the surrounding item already shows this text.
+fn repeats(found: Vec<Found>, outer: Option<u64>, name: str) -> bool {
+    if outer is .Some(index) { found[index].item.node.name.contains(name) } else { false }
+}
+
+/// Ordinary elements that a page turned into a button, or that can receive the focus.
+fn custom_control(frame: RawFrame, node: AxNode, dom: Option<u64>, hidden: bool) -> bool {
+    let .Some(index) = dom else { return false }
+    if hidden || node.role == "RootWebArea" {
+        return false
+    }
+    // Pages often give messages the focus or a click handler, but they are not buttons.
+    if one_of(node.role, ["dialog", "alertdialog", "alert", "status", "log", "timer"]) {
+        return false
+    }
+    let place = frame.dom[index]
+    let ordinary: Vec<str> = ["HTML", "BODY", "LABEL", "#document", "#text", "FORM", "INPUT", "SELECT", "OPTION", "TEXTAREA"]
+    if place.clickable && !place.inert && !ordinary.contains(place.tag) {
+        return true
+    }
+    // Pages focus these only to move a screen reader there.
+    let landmarks: Vec<str> = ["heading", "main", "region", "navigation", "banner", "form", "article", "document"]
+    !node.ignored && node.focusable && !landmarks.contains(node.role)
+}
+
+/// Visible things that the accessibility tree left out: text and canvases.
+fn missing_from_tree(
+    frame: RawFrame, number: u64, base: u64, flat: Vec<Flat>, places: Map<i64, u64>, found: Vec<Found>, blocked: bool,
+) -> Vec<Found> {
+    let size = frame.dom.len()
+    let known: Vec<bool> = Vec.filled(size, false)
+    for i in 0..flat.len() {
+        if position_of(places, frame.ax[flat[i].ax].element) is .Some(index) {
+            known[index] = true
+        }
+    }
+    let nothing: Option<u64> = .None
+    let shown: Vec<Option<u64>> = Vec.filled(size, nothing)
+    for i in 0..found.len() {
+        if found[i].dom is .Some(index) {
+            shown[index] = .Some(i)
+        }
+    }
+    let unread: Vec<str> = ["INPUT", "TEXTAREA", "SELECT", "SCRIPT", "STYLE", "NOSCRIPT", "TITLE"]
+    // What surrounds each node, found in one pass because parents come first.
+    let skipped: Vec<bool> = Vec.filled(size, false)
+    let outer: Vec<Option<u64>> = Vec.filled(size, nothing)
+    let additions: Vec<Found> = []
+    for index in 0..size {
+        let node = frame.dom[index]
+        if node.parent is .Some(parent) && parent < index {
+            skipped[index] = skipped[parent]
+            outer[index] = if shown[parent].is_some() { shown[parent] } else { outer[parent] }
+        }
+        skipped[index] = skipped[index] || node.inert || node.sensitive || unread.contains(node.tag)
+        if skipped[index] || !node.visible || known[index] {
+            continue
+        }
+        let here = Here {
+            depth: if outer[index] is .Some(at) { found[at].item.depth + 1 } else { base + 1 },
+            frame: number,
+            context: "",
+        }
+        if node.tag == "CANVAS" {
+            additions.push(Found {
+                item: make_item(here, [], "unreadable", "canvas", false, .None),
+                dom: .Some(index),
+                block: .None,
+                parent: outer[index],
+                child_frame: .None,
+            })
+        } else if node.tag == "#text" && !blocked {
+            let block: Option<u64> = .Some(block_of(frame.dom, index))
+            if additions.len() > 0 {
+                let at = additions.len() - 1
+                if additions[at].item.node.role == "text" && additions[at].block == block {
+                    additions[at].item.node.name.push(node.text)
+                    continue
+                }
+            }
+            // Symbols without letters are usually decoration hidden on purpose.
+            let text = tidy(node.text)
+            if has_letters(text) && !repeats(found, outer[index], text) {
+                additions.push(Found {
+                    item: make_item(here, [], "text", node.text.clone(), false, .None),
+                    dom: .Some(index),
+                    block,
+                    parent: outer[index],
+                    child_frame: .None,
+                })
+            }
+        }
+    }
+    additions
+}
+
+/// Combine both lists in page order and add the content of embedded frames.
+fn place_items(
+    page: RawPage, size: u64, found: Vec<Found>, additions: Vec<Found>, mut open_frames: Set<u64>, mut items: Vec<Item>,
+) {
+    // For each place in the page structure, the position of the item found there.
+    let nothing: Option<u64> = .None
+    let order: Vec<Option<u64>> = Vec.filled(size, nothing)
+    for i in 0..found.len() {
+        if found[i].dom is .Some(dom) {
+            order[dom] = .Some(i)
+        }
+    }
+    // Additions after each found item. The first list is for those before all of them.
+    let after: Vec<Vec<u64>> = Vec.from_fn(found.len() + 1) { _ => Vec.new<u64>() }
+    let seen: u64 = 0
+    let before: u64 = 0
+    for i in 0..additions.len() {
+        let dom = additions[i].dom ?? 0
+        while seen < dom {
+            if order[seen] is .Some(index) {
+                before = index + 1
+            }
+            seen += 1
+        }
+        after[before].push(i)
+    }
+    for i in 0..after.len() {
+        if i > 0 {
+            add_item(page, found[i - 1], mut open_frames, mut items)
+        }
+        for j in 0..after[i].len() {
+            add_item(page, additions[after[i][j]], mut open_frames, mut items)
+        }
+    }
+}
+
+fn add_item(page: RawPage, found: Found, mut open_frames: Set<u64>, mut items: Vec<Item>) {
+    let item = found.item.clone()
+    item.node.name = tidy(item.node.name)
+    let depth = item.depth
+    let label = item.node.name.clone()
+    items.push(item)
+    if found.child_frame is .Some(child) {
+        let start = items.len()
+        clean_frame(page, child, depth + 1, mut open_frames, mut items)
+        // Without closer text, the frame itself tells equal buttons apart.
+        for i in start..items.len() {
+            if items[i].context.len() == 0 {
+                items[i].context = label.clone()
+            }
+        }
+    }
+}
+
+fn is_control(role: str) -> bool {
+    match role {
+        "button" | "link" | "textbox" | "searchbox" | "combobox" | "listbox" | "checkbox" | "radio" | "switch"
+        | "slider" | "spinbutton" | "menuitem" | "menuitemcheckbox" | "menuitemradio" | "tab" | "option" | "treeitem"
+        | "scrollbar" | "DisclosureTriangle" | "DisclosureTriangleGrouped" | "PopUpButton" | "ColorWell" | "Date"
+        | "DateTime" | "InputTime" | "TextField" => true,
+        _ => false,
+    }
+}
+
+/// Roles whose name only repeats the text inside them.
+fn named_by_content(role: str) -> bool {
+    match role {
+        "cell" | "gridcell" | "columnheader" | "rowheader" | "row" | "listitem" | "paragraph" | "LabelText"
+        | "caption" | "Legend" | "MenuListPopup" | "ListMarker" | "tooltip" | "term" | "definition" => true,
+        _ => false,
+    }
+}
+
+/// Browser roles are mostly web roles. A few internal names are made readable.
+fn role_name(role: str) -> str {
+    match role {
+        "DisclosureTriangle" | "DisclosureTriangleGrouped" => "disclosure",
+        "PopUpButton" => "combobox",
+        "ColorWell" => "color",
+        "InputTime" => "time",
+        "TextField" => "textbox",
+        "ProgressIndicator" => "progressbar",
+        "img" => "image",
+        "generic" => "group",
+        _ => plain_role(role),
+    }
+}
+
+/// Roles come from the browser, but never let one break the line format.
+fn plain_role(role: str) -> str {
+    let out = ""
+    for i in 0..role.len() {
+        let byte = role.byte(i)
+        let upper = byte >= 65 && byte <= 90
+        if upper || (byte >= 97 && byte <= 122) || (byte >= 48 && byte <= 57) || byte == 45 {
+            out.push_byte(if upper { byte + 32 } else { byte })
+        }
+    }
+    out
+}
+
+/// One fixed order without repeats, because browsers list states in any order.
+fn ordered_states(states: Vec<str>) -> Vec<str> {
+    let out: Vec<str> = []
+    if states.len() > 0 {
+        for state in known_states() {
+            if states.contains(state) {
+                out.push(state.clone())
+            }
+        }
+    }
+    out
+}
+
+/// The nearest surrounding element that starts its own block of text.
+fn block_of(dom: Vec<DomNode>, start: u64) -> u64 {
+    let index = start
+    while dom[index].parent is .Some(parent) {
+        if parent >= index {
+            break
+        }
+        index = parent
+        if !dom[index].inline {
+            break
+        }
+    }
+    index
+}
+
+/// All text inside a node, or nothing when it is longer than `limit` characters.
+fn text_inside(frame: RawFrame, places: Map<i64, u64>, flat: Vec<Flat>, from: u64, to: u64, limit: u64) -> Option<str> {
+    let text = collect_text(frame, places, flat, from, to, limit)
+    if char_count(text) <= limit { .Some(text) } else { .None }
+}
+
+/// Text inside a node. Stops early once it is clearly longer than `limit`, and looks at a limited
+/// number of nodes because nested elements can each ask for the same text.
+fn collect_text(frame: RawFrame, places: Map<i64, u64>, flat: Vec<Flat>, from: u64, to: u64, limit: u64) -> str {
+    let text = ""
+    let block: Option<u64> = .None
+    for i in from..std.num.min(to, from + MAX_TEXT_NODES) {
+        let node = frame.ax[flat[i].ax]
+        let is_text = node.role == "StaticText"
+        if node.ignored || !(is_text || node.role == "image" || node.role == "img") {
+            continue
+        }
+        // Two cells of a row are different blocks. Without the page structure, every piece is.
+        let here = flat[i].ax
+        if position_of(places, node.element) is .Some(index) {
+            here = block_of(frame.dom, index)
+        }
+        if block is .Some(last) && last != here {
+            text.push(" ")
+        } else if !is_text {
+            text.push(" ")
+        }
+        block = .Some(here)
+        text.push(node.name)
+        if text.len() > limit * 8 {
+            break
+        }
+    }
+    tidy(text)
+}
+
+/// Replace every run of white space with one space.
+pub fn tidy(text: str) -> str {
+    let bytes: [u8] = text
+    let out = ""
+    let word: u64 = 0
+    let at: u64 = 0
+    while at < bytes.len() {
+        let (width, character) = decode_at(bytes, at)
+        if is_space(character) {
+            push_word(mut out, text[word..at])
+            word = at + width
+        }
+        at += width
+    }
+    push_word(mut out, text[word..text.len()])
+    out
+}
+
+fn push_word(mut out: str, word: str) {
+    if word.len() > 0 {
+        if out.len() > 0 {
+            out.push(" ")
+        }
+        out.push(word)
+    }
+}
+
+/// Remove white space at both ends.
+fn trim_spaces(text: str) -> str {
+    let bytes: [u8] = text
+    let start: u64 = text.len()
+    let end: u64 = 0
+    let at: u64 = 0
+    while at < bytes.len() {
+        let (width, character) = decode_at(bytes, at)
+        if !is_space(character) {
+            start = std.num.min(start, at)
+            end = at + width
+        }
+        at += width
+    }
+    if start >= end { "" } else { text[start..end] }
+}
+
+fn has_letters(text: str) -> bool {
+    let bytes: [u8] = text
+    let at: u64 = 0
+    while at < bytes.len() {
+        let (width, character) = decode_at(bytes, at)
+        if is_alphanumeric(character) {
+            return true
+        }
+        at += width
+    }
+    false
+}
+
+fn one_of(text: str, choices: [str]) -> bool {
+    for i in 0..choices.len() {
+        if choices[i] == text {
+            return true
+        }
+    }
+    false
+}
+
+/// Scheme, host and port of an address, without user names, paths or query values.
+fn site_of(url: str) -> str {
+    let at = std.bytes.find(url, 0, url.len(), "://")
+    if at == url.len() {
+        return ""
+    }
+    let start = at + 3
+    let end = start
+    while end < url.len() && url.byte(end) != 47 && url.byte(end) != 63 && url.byte(end) != 35 {
+        if url.byte(end) == 64 {
+            start = end + 1
+        }
+        end += 1
+    }
+    "${url[0..at]}://${url[start..end]}"
+}
+
+/// Only the named item and everything inside it.
+fn part_of(observation: Observation, depths: Vec<u64>, id: str) -> Observation fails { Fault } {
+    for i in 0..observation.nodes.len() {
+        if observation.nodes[i].id == id {
+            let end = i + 1
+            while end < depths.len() && depths[end] > depths[i] {
+                end += 1
+            }
+            return Observation { nodes: observation.nodes.slice(i, end), ..observation.clone() }
+        }
+    }
+    fail Fault { code: "stale_ref", message: "the page has no item with this identifier; look again" }
+}
+
+/// Fit an observation to the limit and write it as text, with the page's title and address.
+/// The limit covers everything that is printed: the complete text, its final line break and the notes
+/// printed beside it.
+pub fn render_view(
+    observation: Observation, max_tokens: u64, goal: Option<str>, from: Option<str>, notes: Vec<str>, counter: Counter,
+) -> str fails { Fault } {
+    let limit = max_tokens
+    // The advised limit is a sum of separate counts, so try it before giving it to anyone.
+    while true {
+        match render_within(observation, limit, goal, from, notes, counter)? {
+            .Shown { text } => {
+                if limit == max_tokens {
+                    return text
+                }
+                fail Fault { code: "budget_too_small", message: "$max_tokens tokens cannot fit the next item; use at least $limit" }
+            },
+            .TooSmall { minimum } => { limit = minimum },
+        }
+    }
+    ""
+}
+
+enum Attempt {
+    Shown { text: str }
+    TooSmall { minimum: u64 }
+}
+
+fn render_within(
+    observation: Observation, limit: u64, goal: Option<str>, from: Option<str>, notes: Vec<str>, counter: Counter,
+) -> Attempt fails { Fault } {
+    let title = escape_text(shortened(observation.title ?? "", 100))
+    let url = escape_text(shortened(observation.url ?? "", 200))
+    let header = "${observation.document} \"$title\" $url"
+    let end = "\n"
+    for note in notes {
+        end.push("note: $note\n")
+    }
+    let longest = next_line("v1.${observation.nodes.len()}.00000000")
+    let reserved = counter.count("$header\n\n$longest$end")
+    while true {
+        // When nothing is left for the items, ask for one token to learn the real minimum.
+        let inner = if limit > reserved { limit - reserved } else { std.num.min(limit, 1) }
+        let (answer, minimum) = try_budget(observation, inner, goal, from, counter)?
+        let .Some(result) = answer else { return .TooSmall { minimum: minimum + reserved } }
+        let text = header.clone()
+        if result.content.len() > 0 {
+            text.push("\n")
+            text.push(result.content)
+        }
+        if result.next_cursor is .Some(cursor) {
+            text.push("\n")
+            text.push(next_line(cursor))
+        }
+        let total = counter.count("$text$end")
+        if total <= limit {
+            return .Shown { text }
+        }
+        if reserved >= limit {
+            return .TooSmall { minimum: 1 + reserved }
+        }
+        // Joining the parts can cost a token more than counting them separately.
+        reserved += total - limit
+    }
+    .TooSmall { minimum: limit + 1 }
+}
+
+fn next_line(cursor: str) -> str {
+    "next part: --cursor $cursor"
+}

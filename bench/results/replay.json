@@ -1,0 +1,35 @@
+{
+ "levels": {
+  "shop-en": {
+   "exact": 10
+  },
+  "shop-am": {
+   "exact": 10
+  },
+  "form-en": {
+   "exact": 10
+  },
+  "form-am": {
+   "exact": 10
+  },
+  "article-en": {
+   "exact": 10
+  },
+  "article-am": {
+   "exact": 10
+  },
+  "table": {
+   "exact": 10
+  },
+  "dialogs": {
+   "exact": 10
+  },
+  "long-list": {
+   "exact": 10
+  },
+  "frames": {
+   "exact": 10
+  }
+ },
+ "causes": {}
+}

@@ -1,0 +1,17 @@
+{
+  "protects": "A budget of zero is refused.",
+  "args": [
+    "budget",
+    "--input",
+    "input.json",
+    "--max-tokens",
+    "0",
+    "--tokenizer",
+    "approx",
+    "--format",
+    "json"
+  ],
+  "expect": {
+    "error": "invalid_budget"
+  }
+}

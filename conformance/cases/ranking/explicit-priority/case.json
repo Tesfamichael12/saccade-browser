@@ -1,0 +1,17 @@
+{
+  "protects": "A priority given by the page reader overrides the one inferred from the role.",
+  "args": [
+    "budget",
+    "--input",
+    "input.json",
+    "--max-tokens",
+    "20",
+    "--tokenizer",
+    "approx",
+    "--format",
+    "text"
+  ],
+  "expect": {
+    "text": "e2 text \"Session expired\"\n... 2 more items hidden by the token budget"
+  }
+}

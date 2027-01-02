@@ -1,0 +1,8 @@
+[
+  {"click": {"role": "button", "name": "Add", "in": "Notebook 1"},
+   "expect": {"role": "status", "name": "Notebook 1 was added to your cart"}},
+  {"click": "button:Checkout",
+   "expect": {"role": "dialog", "name": "Place this order?"}},
+  {"click": "button:Confirm order",
+   "expect": [{"role": "status", "name": "Order placed"}, {"role": "dialog", "gone": true}]}
+]

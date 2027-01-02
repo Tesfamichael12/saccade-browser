@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Messages</title>
+<style>li { height: 3rem; }</style></head>
+<body>
+<h1>Messages</h1>
+<p role="status" id="message"></p>
+<ul id="list"></ul>
+<script>
+  const list = document.getElementById("list"), message = document.getElementById("message");
+  let count = 0;
+  // Adds 30 more messages whenever the end of the list comes near, up to 90.
+  function more() {
+    for (let i = 0; i < 30 && count < 90; i++) {
+      const item = document.createElement("li"), number = ++count;
+      const button = document.createElement("button");
+      button.textContent = "Mark as read";
+      button.onclick = () => { message.textContent = `Message ${number} is read`; };
+      item.append(`Message ${number} `, button);
+      list.append(item);
+    }
+  }
+  more();
+  addEventListener("scroll", () => {
+    if (innerHeight + scrollY > document.body.scrollHeight - 200) setTimeout(more, 150);
+  });
+</script>
+</body>
+</html>

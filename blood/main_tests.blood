@@ -40,10 +40,10 @@ test "budget is a hard limit and reports omissions" {
             Node { id: "e4", role: "dialog", name: "Cookie consent" },
         ],
     }
-    let result = budget(observation, 30, .None, 0)
-    assert result.estimated_tokens <= 30
+    let result = budget(observation, 30, .None, .None, .Approx)?
+    assert result.budget.estimated_tokens <= 30
     assert result.complete == false
-    assert result.nodes_omitted > 0
+    assert result.stats.nodes_omitted > 0
     assert result.content.contains("e4")
     assert result.content.contains("e2")
     assert result.content.contains("hidden by the token budget")
@@ -58,11 +58,11 @@ test "cursor continuation reaches the omitted items" {
             Node { id: "e3", role: "text", name: "More content that does not fit in the first page because it is very long and repeated and long and repeated." },
         ],
     }
-    let first = budget(observation, 20, .None, 0)
+    let first = budget(observation, 20, .None, .None, .Approx)?
     assert first.complete == false
-    let second = budget(observation, 1000, .None, first.next_cursor)
+    let second = budget(observation, 1000, .None, first.next_cursor.clone(), .Approx)?
     assert second.complete == true
-    assert first.nodes_included + second.nodes_included == observation.nodes.len()
+    assert first.stats.nodes_included + second.stats.nodes_included == observation.nodes.len()
 }
 
 test "sensitive value is redacted" {
@@ -139,4 +139,73 @@ test "delta detects restored nodes with history" {
     assert result.restored.len() == 1
     assert result.restored[0].id == "e1"
     assert result.added.len() == 0
+}
+
+test "an oversized item is shortened and the cursor moves on" {
+    let observation = Observation {
+        document: "d1",
+        nodes: [
+            Node { id: "e1", role: "button", name: "Pay", interactive: true },
+            Node { id: "e2", role: "text", name: "long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text" },
+            Node { id: "e3", role: "text", name: "after" },
+        ],
+    }
+    let first = budget(observation, 16, .None, .None, .Approx)?
+    assert first.stats.nodes_included == 1
+    let page = budget(observation, 40, .None, first.next_cursor.clone(), .Approx)?
+    assert page.budget.estimated_tokens <= 40
+    assert page.content.starts_with("e2 text")
+    assert page.truncated.len() == 1
+    assert page.complete == false
+    assert (page.next_cursor ?? "").starts_with("v1.2.")
+}
+
+test "a delta written as json hides sensitive values" {
+    let before = Observation {
+        document: "d1",
+        nodes: [Node { id: "e1", role: "textbox", name: "Password", value: .Some("old-secret"), sensitive: true }],
+    }
+    let after = Observation {
+        document: "d1",
+        nodes: [Node { id: "e1", role: "textbox", name: "Password", value: .Some("new-secret"), sensitive: true }],
+    }
+    let json = delta_json(delta(before, after, .None))
+    assert json.contains("[redacted]")
+    assert !json.contains("-secret")
+}
+
+test "history from another document does not restore items" {
+    let earlier = Observation { document: "d0", nodes: [Node { id: "e1", role: "text", name: "Notice" }] }
+    let before = Observation { document: "d1", nodes: [] }
+    let after = Observation { document: "d1", nodes: [Node { id: "e1", role: "text", name: "Notice" }] }
+    let result = delta(before, after, .Some(earlier))
+    assert result.restored.len() == 0
+    assert result.added.len() == 1
+}
+
+fn code_for(observation: Observation, goal: Option<str>, cursor: str) -> str {
+    try {
+        let _ = budget(observation, 1000, goal, .Some(cursor.clone()), .Approx)?
+        "ok"
+    } catch {
+        Fault { code, .. } => code,
+    }
+}
+
+test "a cursor only works for its own view" {
+    let observation = Observation {
+        document: "d1",
+        nodes: [Node { id: "e1", role: "text", name: "ሰላም" }, Node { id: "e2", role: "text", name: "b" }],
+    }
+    // Calculated with another program: FNV-1a of "d1\n\ne1 text \"ሰላም\"\ne2 text \"b\"\n".
+    let print = "d9626f88"
+    assert code_for(observation, .None, "v1.0.$print") == "ok"
+    assert code_for(observation, .None, "v1.2.$print") == "ok"
+    assert code_for(observation, .None, "v1.3.$print") == "invalid_cursor"
+    assert code_for(observation, .None, "v1.99999999999999999999999.$print") == "invalid_cursor"
+    assert code_for(observation, .Some("b"), "v1.1.$print") == "stale_cursor"
+    assert code_for(observation, .None, "v1.99.00000000") == "stale_cursor"
+    for wrong in ["", "1", "v1.1", "v2.1.$print", "v1.1.$print.", "v1.-1.$print", "v1.+1.$print", "v1..$print", "v1.1.ABCDEF01"] {
+        assert code_for(observation, .None, wrong) == "invalid_cursor"
+    }
 }

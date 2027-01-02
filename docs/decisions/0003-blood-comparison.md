@@ -1,6 +1,6 @@
 # ADR 0003: Blood comparison implementation
 
-- Status: accepted
+- Status: accepted; role of Blood changed by [ADR 0004](0004-two-implementations.md)
 - Date: 2026-12-30
 
 ## Context

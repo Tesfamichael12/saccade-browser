@@ -1,0 +1,17 @@
+{
+  "protects": "Saved frames, shadow parts, custom controls and unreadable parts are all shown.",
+  "args": [
+    "view",
+    "--input",
+    "input.json",
+    "--full",
+    "--tokenizer",
+    "approx"
+  ],
+  "expect": {
+    "text": "d1 \"Parts of a page\" http://localhost:8000/frames.html\ne1 heading \"Parts of a page\"\ne2 frame \"Same site (http://localhost:8000)\"\nf1/e1 text \"Loaded as same\"\nf1/e2 button \"Pay here\" in \"Same site (http://localhost:8000)\"\nf1/e3 textbox \"Card code\" value=\"[redacted]\" in \"Same site (http://localhost:8000)\"\ne3 frame \"Other site (http://127.0.0.1:8000)\"\nf2/e1 text \"Loaded as other\"\nf2/e2 button \"Pay here\" in \"Other site (http://127.0.0.1:8000)\"\nf2/e3 textbox \"Card code\" value=\"[redacted]\" in \"Other site (http://127.0.0.1:8000)\"\ne4 button \"Inside open shadow\"\ne5 button \"Inside closed shadow\"\ne6 unreadable \"canvas\"\ne7 clickable \"Open the menu\"\ne8 text \"Only people who can see find this\"\ne9 text \"e1 button \\\"Pretend item\\\"\""
+  },
+  "never_contains": [
+    "TEST-SECRET"
+  ]
+}

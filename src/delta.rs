@@ -200,6 +200,8 @@ mod tests {
             interactive: false,
             priority: None,
             sensitive: false,
+            states: Vec::new(),
+            context: None,
         }
     }
 

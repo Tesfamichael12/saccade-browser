@@ -1,0 +1,19 @@
+{
+  "protects": "Items with more words of the goal come first, whole words count more, and only dialogs are before them.",
+  "args": [
+    "budget",
+    "--input",
+    "input.json",
+    "--max-tokens",
+    "32",
+    "--tokenizer",
+    "approx",
+    "--format",
+    "text",
+    "--goal",
+    "add Notebook 1"
+  ],
+  "expect": {
+    "text": "e1 button \"Add\" in \"Notebook 13\"\ne2 button \"Add\" in \"Notebook 1\"\ne5 dialog \"Cookies\"\n... 2 more items hidden by the token budget"
+  }
+}

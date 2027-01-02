@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "description": "Exact versions of the tools we compare with. Install with: npm ci --ignore-scripts",
+  "dependencies": {
+    "@playwright/mcp": "0.0.88",
+    "agent-browser": "0.45.1"
+  }
+}

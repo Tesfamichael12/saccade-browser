@@ -1,0 +1,39 @@
+{
+  "protects": "A partial view reports exact counts and a cursor.",
+  "args": [
+    "budget",
+    "--input",
+    "input.json",
+    "--max-tokens",
+    "60",
+    "--tokenizer",
+    "approx",
+    "--format",
+    "json"
+  ],
+  "expect": {
+    "json": {
+      "protocol": "0.2",
+      "document": "d1",
+      "url": "https://shop.example.test/cart",
+      "title": "Test shop",
+      "mode": "ax-interactive",
+      "complete": false,
+      "budget": {
+        "max_tokens": 60,
+        "estimated_tokens": 40,
+        "token_estimator": "approx-chars-per-token"
+      },
+      "stats": {
+        "nodes_total": 5,
+        "nodes_included": 4,
+        "nodes_omitted": 1,
+        "interactive_total": 2,
+        "interactive_included": 2,
+        "interactive_omitted": 0
+      },
+      "content": "e1 heading \"Test shop\"\ne2 button \"Cart (0)\"\ne4 dialog \"Cookie consent\"\ne5 textbox \"Email\" value=\"user@example.test\"\n... 1 more item hidden by the token budget",
+      "next_cursor": "v1.4.d1bd0739"
+    }
+  }
+}

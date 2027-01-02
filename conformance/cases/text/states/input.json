@@ -1,0 +1,25 @@
+{
+  "document": "d1",
+  "nodes": [
+    {
+      "id": "e1",
+      "role": "checkbox",
+      "name": "Terms [checked]",
+      "interactive": true,
+      "states": [
+        "required",
+        "invalid"
+      ]
+    },
+    {
+      "id": "e2",
+      "role": "textbox",
+      "name": "Name",
+      "value": "Abebe",
+      "interactive": true,
+      "states": [
+        "readonly"
+      ]
+    }
+  ]
+}

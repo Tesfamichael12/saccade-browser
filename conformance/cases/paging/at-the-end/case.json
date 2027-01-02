@@ -1,0 +1,40 @@
+{
+  "protects": "A cursor at the end gives an empty, complete page.",
+  "args": [
+    "budget",
+    "--input",
+    "input.json",
+    "--max-tokens",
+    "100",
+    "--tokenizer",
+    "approx",
+    "--format",
+    "json",
+    "--cursor",
+    "v1.5.d1bd0739"
+  ],
+  "expect": {
+    "json": {
+      "protocol": "0.2",
+      "document": "d1",
+      "url": "https://shop.example.test/cart",
+      "title": "Test shop",
+      "mode": "ax-interactive",
+      "complete": true,
+      "budget": {
+        "max_tokens": 100,
+        "estimated_tokens": 0,
+        "token_estimator": "approx-chars-per-token"
+      },
+      "stats": {
+        "nodes_total": 5,
+        "nodes_included": 0,
+        "nodes_omitted": 0,
+        "interactive_total": 2,
+        "interactive_included": 0,
+        "interactive_omitted": 0
+      },
+      "content": ""
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "contains": [
+    "heading \"Create an account\"",
+    "Step 1 of 5",
+    "textbox \"Full name\" value=\"Abebe Kebede\" [required]",
+    "textbox \"Email\" value=\"abebe@\" [required, invalid]",
+    "textbox \"Password\" value=\"[redacted]\"",
+    "textbox \"Repeat password\" value=\"[redacted]\"",
+    "textbox \"Code from SMS\" value=\"[redacted]\"",
+    "textbox \"Card number\" value=\"[redacted]\"",
+    "textbox \"PIN\" value=\"[redacted]\"",
+    "combobox \"City\" value=\"Hawassa\"",
+    "checkbox \"Send me news\" [checked]",
+    "radio \"Student\" [checked]",
+    "textbox \"Notes\" value=\"Line one\"",
+    "checkbox \"I accept the terms\" [required, invalid]",
+    "button \"Back\" [disabled]",
+    "button \"Next\""
+  ],
+  "never": ["TEST-SECRET"]
+}

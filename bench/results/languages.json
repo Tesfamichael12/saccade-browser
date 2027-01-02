@@ -1,0 +1,71 @@
+[
+ {
+  "page": "shop",
+  "characters": [
+   3510,
+   3296
+  ],
+  "cl100k_base": [
+   1433,
+   3126
+  ],
+  "o200k_base": [
+   1393,
+   2577
+  ],
+  "items": [
+   133,
+   133
+  ],
+  "items_in_500_tokens": [
+   31,
+   16
+  ]
+ },
+ {
+  "page": "form",
+  "characters": [
+   287,
+   254
+  ],
+  "cl100k_base": [
+   93,
+   204
+  ],
+  "o200k_base": [
+   91,
+   168
+  ],
+  "items": [
+   7,
+   7
+  ],
+  "items_in_500_tokens": [
+   7,
+   7
+  ]
+ },
+ {
+  "page": "article",
+  "characters": [
+   2796,
+   2200
+  ],
+  "cl100k_base": [
+   687,
+   3836
+  ],
+  "o200k_base": [
+   680,
+   2932
+  ],
+  "items": [
+   57,
+   57
+  ],
+  "items_in_500_tokens": [
+   42,
+   18
+  ]
+ }
+]

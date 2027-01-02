@@ -1,0 +1,17 @@
+{
+  "protects": "An item seen earlier and now back is restored, not added.",
+  "args": [
+    "diff",
+    "--before",
+    "before.json",
+    "--after",
+    "after.json",
+    "--format",
+    "text",
+    "--earlier",
+    "earlier.json"
+  ],
+  "expect": {
+    "text": "^ e1 text \"Notice\""
+  }
+}

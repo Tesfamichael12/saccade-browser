@@ -1,0 +1,1049 @@
+namespace saccade_blood
+
+// Starting Chrome, opening a page and capturing what is on it. This follows src/cdp.rs and
+// src/browser.rs of the Rust version, for a program that reads one page and then closes the browser.
+
+const MILLISECOND: u64 = 1000000
+const SECOND: u64 = 1000000000
+const CAPTURE_LIMIT: u64 = 30000000000
+const MAX_FRAMES: u64 = 200
+/// Largest message accepted from the browser.
+const MAX_MESSAGE: u64 = 536870912
+
+/// Milliseconds since the page structure last changed, measured after two drawn frames.
+fn quiet_script() -> str {
+    r#"(async () => {
+  if (!globalThis.watch) {
+    globalThis.changed = performance.now();
+    globalThis.watch = new MutationObserver(() => { globalThis.changed = performance.now(); });
+    watch.observe(document, {subtree: true, childList: true, attributes: true, characterData: true});
+  }
+  const frame = () => new Promise(done => { requestAnimationFrame(done); setTimeout(done, 100); });
+  await frame();
+  await frame();
+  return performance.now() - changed;
+})()"#
+}
+
+/// A page or an embedded frame from another site. Each has its own channel, called session.
+@derive(Eq, Show)
+struct Target {
+    session: str
+    parent: str
+    kind: str
+}
+
+/// A document that reached a stage of loading.
+@derive(Eq, Show)
+struct Stage {
+    session: str
+    frame: str
+    loader: str
+    name: str
+}
+
+/// A running browser with a new, temporary profile.
+linear struct Chrome {
+    child: std.sys.IoChild
+    signals: std.sys.SignalWatcher
+    incoming: std.bytes.Bytes
+    scanned: u64
+    last_id: u64
+    targets: Vec<Target>
+    stages: Vec<Stage>
+    /// Requests that keep the page busy.
+    running: Set<str>
+    last_request: u64
+    /// Frame, document and status of every loaded document.
+    statuses: Vec<(Stage, u64)>
+    crashed: Vec<str>
+    notes: Vec<str>
+    /// Kinds of browser dialogs that were closed.
+    dialogs: Vec<str>
+}
+
+/// One message from the browser, still as JSON.
+struct Message {
+    id: u64
+    method: str
+    session: str
+    data: Vec<u8>
+}
+
+fn browser_fault(code: str, message: str) -> Fault {
+    Fault { code: code.clone(), message: message.clone() }
+}
+
+fn gone() -> Fault {
+    browser_fault("browser_crashed", "the browser closed unexpectedly")
+}
+
+fn quoted(text: str) -> str {
+    std.json.encode(text)
+}
+
+/// Path of a browser: the chosen one, or the first that is installed.
+fn find_browser(chosen: Option<str>) -> str needs { std.sys.Fs, std.sys.Env } fails { Fault } {
+    let names: Vec<str> = ["google-chrome-stable", "google-chrome", "chromium", "chromium-browser", "chrome"]
+    let wanted = if chosen.is_some() { chosen.clone() } else { std.sys.Env.var("SACCADE_BROWSER") }
+    if wanted is .Some(path) {
+        names = [path.clone()]
+    }
+    let folders = (std.sys.Env.var("PATH") ?? "").split(":")
+    for name in names {
+        if name.contains("/") {
+            if std.sys.Fs.exists(name) ?? false {
+                return name.clone()
+            }
+            continue
+        }
+        for folder in folders {
+            let path = "$folder/$name"
+            if folder.len() > 0 && (std.sys.Fs.exists(path) ?? false) {
+                return path
+            }
+        }
+    }
+    if wanted is .Some(path) {
+        fail browser_fault("browser_not_found", "there is no browser program at $path")
+    }
+    fail browser_fault("browser_not_found", "Chrome or Chromium was not found; install one, or give its path with --browser or SACCADE_BROWSER")
+}
+
+/// Create a folder that only the current user can open. It will hold cookies and logins.
+fn new_profile() -> str needs { std.sys.Fs, std.sys.Env, std.sys.Random } fails { Fault } {
+    let folder = std.sys.Env.var("TMPDIR") ?? "/tmp"
+    try {
+        let name = std.enc.hex_str(std.sys.Random.bytes(8)?)
+        let path = "$folder/saccade-blood-$name"
+        std.sys.Fs.create_dir_mode(path, 448u32)?
+        path
+    } catch {
+        _ => { fail browser_fault("browser_crashed", "could not create a folder for the browser profile") },
+    }
+}
+
+/// Start a browser that is controlled through a private pipe, so no network port is opened.
+fn start_chrome(program: str, profile: str) -> Chrome needs { std.sys.Process, std.sys.Signals } fails { Fault } {
+    // Chrome reads commands from file 3 and answers on file 4. Blood connects files 0 and 1, so a
+    // shell moves them and is then replaced by the browser. The browser's own temporary files go to
+    // the profile folder, so they are removed with it even when the browser is killed. A socket path
+    // must stay under 108 characters, so a long folder name is not used for this.
+    let command = std.sys.command("/bin/sh")
+    command.args = [
+        "-c", r#"[ ${#0} -gt 60 ] || export TMPDIR="$0"; exec "$@" 3<&0 4>&1 </dev/null >/dev/null 2>"$0/messages.txt""#,
+        profile.clone(), program.clone(),
+        "--remote-debugging-pipe", "--user-data-dir=$profile", "--headless=new", "--no-first-run",
+        "--no-default-browser-check", "--disable-background-networking", "--disable-component-update",
+        "--disable-default-apps", "--disable-extensions", "--disable-sync", "--metrics-recording-only",
+        "--password-store=basic", "--use-mock-keychain", "--window-size=1280,800", "about:blank",
+    ]
+    let options = std.sys.SpawnOptions.piped()
+    options.stderr = .Null
+    let signals = std.sys.Signals.open([.Int, .Term]) catch {
+        std.sys.IoError { .. } => { fail browser_fault("browser_crashed", "could not prepare for Ctrl+C") },
+    }
+    let child = std.sys.spawn_io(command, options) catch {
+        std.sys.IoError { .. } => {
+            std.sys.Signals.close(move signals) catch { std.sys.IoError { .. } => {} }
+            fail browser_fault("browser_crashed", "could not start $program")
+        },
+    }
+    Chrome {
+        child: move child,
+        signals: move signals,
+        incoming: std.bytes.Bytes.new(),
+        scanned: 0,
+        last_id: 0,
+        targets: [],
+        stages: [],
+        running: Set.new<str>(),
+        last_request: 0,
+        statuses: [],
+        crashed: [],
+        notes: [],
+        dialogs: [],
+    }
+}
+
+/// One note for each kind, so that a page cannot fill the answer with dialogs.
+fn dialog_notes(dialogs: Vec<str>) -> Vec<str> {
+    let notes: Vec<str> = []
+    let known: Vec<str> = []
+    for kind in dialogs {
+        if known.contains(kind) {
+            continue
+        }
+        known.push(kind.clone())
+        let count: u64 = 0
+        for other in dialogs {
+            if other == kind {
+                count += 1
+            }
+        }
+        notes.push(if count == 1 {
+            "the page opened a browser $kind; it was closed"
+        } else {
+            "the page opened $count browser dialogs ($kind); they were closed"
+        })
+    }
+    notes
+}
+
+/// Close the browser, by force when it does not answer.
+fn close_chrome(move chrome: Chrome) needs { std.sys.Process, std.sys.Signals } {
+    let _ = try { send(mut chrome, "", "Browser.close", "{}")? } catch { Fault { .. } => 0 }
+    let Chrome { child, signals, .. } = move chrome
+    let _ = try { child.wait_within(3 * SECOND)?.is_some() } catch { std.sys.IoError { .. } => false }
+    // Also ends helper processes that are still there.
+    std.sys.IoChild.abort(move child)
+    std.sys.Signals.close(move signals) catch { std.sys.IoError { .. } => {} }
+}
+
+fn send(mut chrome: Chrome, session: str, method: str, params: str) -> u64 fails { Fault } {
+    chrome.last_id += 1
+    let message = "{\"id\":${chrome.last_id},\"method\":\"$method\",\"params\":$params"
+    if session.len() > 0 {
+        message.push(",\"sessionId\":${quoted(session)}")
+    }
+    message.push("}")
+    let bytes = std.bytes.of_str(message)
+    bytes.push(0)
+    chrome.child.write_all(bytes) catch { std.sys.IoError { .. } => { fail gone() } }
+    chrome.last_id
+}
+
+/// The next message, or nothing when `deadline` passes first.
+fn receive(mut chrome: Chrome, deadline: u64) -> Option<Message> needs { std.sys.Clock, std.sys.Signals } fails { Fault } {
+    while true {
+        let size = chrome.incoming.len()
+        let end = std.bytes.find_byte(chrome.incoming, chrome.scanned, size, 0)
+        if end < size {
+            let data = chrome.incoming.view_range(0, end).to_vec()
+            chrome.incoming.consume(end + 1)
+            chrome.scanned = 0
+            return .Some(read_message(move data)?)
+        }
+        chrome.scanned = size
+        if size > MAX_MESSAGE {
+            fail browser_fault("browser_refused", "the browser sent a message that is too large")
+        }
+        let signal = std.sys.Signals.try_recv(chrome.signals) ?? .None
+        if signal.is_some() {
+            fail browser_fault("interrupted", "stopped by the user")
+        }
+        let now = std.sys.Clock.now()
+        if now >= deadline {
+            return .None
+        }
+        let wait = std.num.min(deadline - now, 100 * MILLISECOND)
+        let count = chrome.child.read_stdout_within(mut chrome.incoming, wait) catch {
+            std.sys.IoError { kind, .. } => if kind == std.sys.IoKind.TimedOut { continue } else { fail gone() },
+        }
+        if count == 0 {
+            fail gone()
+        }
+    }
+    .None
+}
+
+fn read_message(move data: Vec<u8>) -> Message fails { Fault } {
+    let (id, method, session) = try {
+        let all = std.json.Cursor.new(data)
+        (all.u64_or("id", 0)?, all.str_or("method", "")?, all.str_or("sessionId", "")?)
+    } catch {
+        std.json.Bad { .. } => { fail browser_fault("browser_refused", "the browser sent a message that cannot be read") },
+    }
+    Message { id, method, session, data: move data }
+}
+
+/// Send a command and wait for its answer. Events that arrive in between are handled.
+fn call(mut chrome: Chrome, session: str, method: str, params: str, limit: u64) -> Message
+    needs { std.sys.Clock, std.sys.Signals } fails { Fault }
+{
+    if session.len() > 0 {
+        if chrome.crashed.contains(session) {
+            fail browser_fault("page_crashed", "the page crashed")
+        }
+        if !chrome.targets.any({ target => target.session == session }) {
+            fail browser_fault("page_closed", "the page or frame was closed")
+        }
+    }
+    let deadline = std.sys.Clock.now() + limit
+    let id = send(mut chrome, session, method, params)?
+    while receive(mut chrome, deadline)? is .Some(message) {
+        if message.id == id {
+            if has_error(message) {
+                fail browser_fault("browser_refused", "the browser refused $method")
+            }
+            return message
+        }
+        handle(mut chrome, message)?
+        if session.len() > 0 && chrome.crashed.contains(session) {
+            fail browser_fault("page_crashed", "the page crashed")
+        }
+        if session.len() > 0 && !chrome.targets.any({ target => target.session == session }) {
+            fail browser_fault("page_closed", "the page or frame was closed")
+        }
+    }
+    fail browser_fault("browser_timeout", "the browser did not answer $method in time")
+}
+
+fn has_error(message: Message) -> bool {
+    try { std.json.Cursor.new(message.data).get_field("error")?.is_some() } catch { std.json.Bad { .. } => true }
+}
+
+/// Handle events for some time.
+fn pump(mut chrome: Chrome, duration: u64) needs { std.sys.Clock, std.sys.Signals } fails { Fault } {
+    let deadline = std.sys.Clock.now() + duration
+    while receive(mut chrome, deadline)? is .Some(message) {
+        handle(mut chrome, message)?
+    }
+}
+
+@derive(std.Json)
+struct Attached { sessionId: str, targetInfo: TargetInfo }
+@derive(std.Json)
+struct TargetInfo { @std.Json(rename: "type") kind: str = "" }
+@derive(std.Json)
+struct Lifecycle { frameId: str = "", loaderId: str = "", name: str = "" }
+@derive(std.Json)
+struct Dialog { @std.Json(rename: "type") kind: str = "" }
+@derive(std.Json)
+struct RequestEvent {
+    requestId: str = ""
+    @std.Json(rename: "type") kind: str = ""
+    frameId: str = ""
+    loaderId: str = ""
+    request: Option<RequestInfo> = .None
+    response: Option<ResponseInfo> = .None
+}
+@derive(std.Json)
+struct RequestInfo { url: str = "" }
+@derive(std.Json)
+struct ResponseInfo { status: u64 = 0 }
+
+fn handle(mut chrome: Chrome, message: Message) needs { std.sys.Clock } fails { Fault } {
+    if message.method.len() == 0 {
+        return
+    }
+    try {
+        let params = std.json.Cursor.new(message.data).field("params")?
+        match message.method {
+            "Target.attachedToTarget" => {
+                let event = params.decode<Attached>()?
+                prepare(mut chrome, message.session, event)?
+            },
+            "Target.detachedFromTarget" => {
+                let session = params.str_or("sessionId", "")?
+                chrome.targets.retain { target => target.session != session }
+            },
+            "Inspector.targetCrashed" => { chrome.crashed.push(message.session.clone()) },
+            // A page cannot run while its dialog is open, so every later command would hang.
+            "Page.javascriptDialogOpening" => {
+                let kind = params.decode<Dialog>()?.kind
+                chrome.dialogs.push(kind.clone())
+                let accept = kind == "beforeunload"
+                let _ = send(mut chrome, message.session, "Page.handleJavaScriptDialog", "{\"accept\":$accept}")?
+            },
+            "Page.lifecycleEvent" => {
+                let event = params.decode<Lifecycle>()?
+                chrome.stages.push(Stage { session: message.session.clone(), frame: event.frameId, loader: event.loaderId, name: event.name })
+            },
+            "Network.requestWillBeSent" | "Network.responseReceived" | "Network.requestServedFromCache"
+            | "Network.loadingFinished" | "Network.loadingFailed" | "Network.dataReceived" => {
+                follow_request(mut chrome, message.session, message.method, params.decode<RequestEvent>()?)
+            },
+            _ => {},
+        }
+    } catch {
+        // An event in an unknown form is not worth stopping for. Commands check their own answers.
+        std.json.Bad { .. } => {},
+        Fault { code, message } => { fail Fault { code, message } },
+    }
+}
+
+fn follow_request(mut chrome: Chrome, session: str, method: str, event: RequestEvent) needs { std.sys.Clock } {
+    let key = event.requestId.clone()
+    if method == "Network.requestWillBeSent" {
+        let url = if event.request is .Some(request) { request.url.clone() } else { "" }
+        if url.starts_with("data:") || url.starts_with("blob:") {
+            return
+        }
+        // These stay open without any change of the page.
+        if !one_of(event.kind, ["WebSocket", "EventSource", "Ping", "CSPViolationReport", "Prefetch"]) {
+            let _ = chrome.running.insert(key)
+        }
+    } else if method == "Network.responseReceived" {
+        if event.kind == "Document" {
+            if event.response is .Some(response) {
+                let stage = Stage { session: session.clone(), frame: event.frameId.clone(), loader: event.loaderId.clone(), name: "" }
+                chrome.statuses.push((stage, response.status))
+            }
+        }
+    } else if method != "Network.dataReceived" {
+        let _ = chrome.running.remove(key)
+    }
+    chrome.last_request = std.sys.Clock.now()
+}
+
+/// Prepare a new page, frame or worker. It is paused until the last command.
+fn prepare(mut chrome: Chrome, parent: str, event: Attached) fails { Fault } {
+    let session = event.sessionId.clone()
+    let kind = event.targetInfo.kind.clone()
+    chrome.targets.push(Target { session: session.clone(), parent: parent.clone(), kind: kind.clone() })
+    if kind == "page" {
+        // The same size as in the Rust version, whatever the browser window looks like.
+        let size = "{\"width\":1280,\"height\":720,\"deviceScaleFactor\":1,\"mobile\":false}"
+        let _ = send(mut chrome, session, "Emulation.setDeviceMetricsOverride", size)?
+    }
+    if kind == "page" || kind == "iframe" {
+        for method in ["Inspector.enable", "Page.enable", "DOM.enable", "Accessibility.enable"] {
+            let _ = send(mut chrome, session, method, "{}")?
+        }
+        let _ = send(mut chrome, session, "Page.setLifecycleEventsEnabled", "{\"enabled\":true}")?
+        let _ = send(mut chrome, session, "Network.setBypassServiceWorker", "{\"bypass\":true}")?
+        let all = "{\"autoAttach\":true,\"waitForDebuggerOnStart\":true,\"flatten\":true}"
+        let _ = send(mut chrome, session, "Target.setAutoAttach", all)?
+    }
+    let _ = send(mut chrome, session, "Network.enable", "{}")?
+    let _ = send(mut chrome, session, "Runtime.runIfWaitingForDebugger", "{}")?
+}
+
+@derive(std.Json)
+struct FrameInfo { id: str, parentId: str = "", loaderId: str = "", url: str = "", urlFragment: str = "" }
+@derive(std.Json)
+struct FrameTree { frame: FrameInfo, childFrames: Vec<FrameTree> = [] }
+@derive(std.Json)
+struct FrameTreeResult { frameTree: FrameTree }
+
+fn unreadable_answer() -> Fault {
+    browser_fault("browser_refused", "the browser gave an answer that cannot be read")
+}
+
+fn frame_tree(mut chrome: Chrome, session: str) -> FrameTree needs { std.sys.Clock, std.sys.Signals } fails { Fault } {
+    let answer = call(mut chrome, session, "Page.getFrameTree", "{}", CAPTURE_LIMIT)?
+    try {
+        std.json.Cursor.new(answer.data).field("result")?.decode<FrameTreeResult>()?.frameTree
+    } catch {
+        std.json.Bad { .. } => { fail unreadable_answer() },
+    }
+}
+
+/// Open an address and wait until it has loaded and is briefly quiet. Gives the page's session.
+fn open_page(mut chrome: Chrome, url: str, load_limit: u64) -> str needs { std.sys.Clock, std.sys.Signals } fails { Fault } {
+    // Reading a page must never save files.
+    let _ = call(mut chrome, "", "Browser.setDownloadBehavior", "{\"behavior\":\"deny\"}", CAPTURE_LIMIT)?
+    let attach = "{\"autoAttach\":true,\"waitForDebuggerOnStart\":true,\"flatten\":true,\"filter\":[{\"type\":\"page\"}]}"
+    let _ = call(mut chrome, "", "Target.setAutoAttach", attach, CAPTURE_LIMIT)?
+    let start = std.sys.Clock.now()
+    while !chrome.targets.any({ target => target.kind == "page" }) {
+        if std.sys.Clock.now() - start > CAPTURE_LIMIT {
+            fail browser_fault("browser_crashed", "the browser did not open a page")
+        }
+        pump(mut chrome, 20 * MILLISECOND)?
+    }
+    let session = ""
+    for target in chrome.targets {
+        if target.kind == "page" {
+            session = target.session.clone()
+        }
+    }
+
+    let empty = frame_tree(mut chrome, session)?.frame
+    let seconds = load_limit / SECOND
+    let too_slow = browser_fault("navigation_timeout", "the page did not load within $seconds seconds")
+    let deadline = std.sys.Clock.now() + load_limit
+    let answer = call(mut chrome, session, "Page.navigate", "{\"url\":${quoted(url)}}", load_limit) catch {
+        Fault { code, message } => match code {
+            "browser_refused" => { fail browser_fault("navigation_failed", "the address is not valid") },
+            "browser_timeout" => { fail too_slow.clone() },
+            _ => { fail Fault { code, message } },
+        },
+    }
+    let problem = try {
+        let result = std.json.Cursor.new(answer.data).field("result")?
+        let reason = result.str_or("errorText", "")?
+        if reason.len() > 0 { failure_text(reason, result.bool_or("isDownload", false)?) } else { "" }
+    } catch {
+        std.json.Bad { .. } => { fail unreadable_answer() },
+    }
+    if problem.len() > 0 {
+        fail browser_fault("navigation_failed", problem)
+    }
+
+    let before = empty.clone()
+    // A page can move on to another address by itself. Follow it a few times.
+    for _ in 0..5 {
+        if !wait_loaded(mut chrome, session, before, "load", deadline)? {
+            // Slow pictures or a hanging request should not hide a page that is there.
+            if !wait_loaded(mut chrome, session, before, "DOMContentLoaded", 0)? {
+                fail too_slow.clone()
+            }
+            chrome.notes.push("the page was still loading after $seconds seconds")
+        }
+        let loaded = frame_tree(mut chrome, session)?.frame
+        let busy = settle(mut chrome, session)?
+        if busy.len() > 0 {
+            chrome.notes.push("the page did not become quiet: $busy")
+        }
+        if frame_tree(mut chrome, session)?.frame.loaderId == loaded.loaderId {
+            break
+        }
+        before = loaded.clone()
+    }
+    let now = frame_tree(mut chrome, session)?.frame
+    let status: u64 = 0
+    for i in 0..chrome.statuses.len() {
+        if chrome.statuses[i].0.frame == now.id && chrome.statuses[i].0.loader == now.loaderId {
+            status = chrome.statuses[i].1
+        }
+    }
+    if status >= 400 {
+        chrome.notes.push("the server answered with error $status")
+    }
+    session
+}
+
+fn failure_text(reason: str, download: bool) -> str {
+    let meaning = if download {
+        "the address is a file download, not a page"
+    } else if reason.starts_with("net::ERR_CERT") || reason.starts_with("net::ERR_SSL") {
+        "the website's security certificate has a problem"
+    } else {
+        match reason {
+            "net::ERR_NAME_NOT_RESOLVED" => "no website has this name",
+            "net::ERR_INTERNET_DISCONNECTED" => "there is no internet connection",
+            "net::ERR_CONNECTION_REFUSED" => "nothing answers at this address",
+            "net::ERR_FILE_NOT_FOUND" => "the file does not exist",
+            "net::ERR_ABORTED" => "the address did not return a page",
+            _ => "the page could not be loaded",
+        }
+    }
+    "$meaning ($reason)"
+}
+
+/// Wait for a loading stage of any document after `before`.
+fn wait_loaded(mut chrome: Chrome, session: str, before: FrameInfo, stage: str, deadline: u64) -> bool
+    needs { std.sys.Clock, std.sys.Signals } fails { Fault }
+{
+    while true {
+        let reached = chrome.stages.any { event =>
+            event.session == session && event.name == stage && event.frame == before.id && event.loader != before.loaderId
+        }
+        if reached {
+            return true
+        }
+        if chrome.crashed.contains(session) {
+            fail browser_fault("page_crashed", "the page crashed")
+        }
+        let .Some(message) = receive(mut chrome, deadline)? else { return false }
+        handle(mut chrome, message)?
+    }
+    false
+}
+
+/// The page's own session and those of embedded frames from other sites, parents first.
+fn frame_sessions(chrome: Chrome, main: str) -> Vec<(str, str)> {
+    let sessions: Vec<(str, str)> = [(main.clone(), "")]
+    for target in chrome.targets {
+        if target.kind == "iframe" && sessions.any({ known => known.0 == target.parent }) {
+            sessions.push((target.session.clone(), target.parent.clone()))
+        }
+    }
+    sessions
+}
+
+/// Wait until the page is quiet: no request for 500 ms, no change of the structure for 200 ms and two
+/// drawn frames. Gives what was still active after five seconds.
+fn settle(mut chrome: Chrome, main: str) -> str needs { std.sys.Clock, std.sys.Signals } fails { Fault } {
+    let deadline = std.sys.Clock.now() + 5 * SECOND
+    while true {
+        let busy = busy_with(mut chrome, main)?
+        if busy.len() == 0 || std.sys.Clock.now() >= deadline {
+            return busy
+        }
+        pump(mut chrome, 30 * MILLISECOND)?
+    }
+    ""
+}
+
+fn busy_with(mut chrome: Chrome, main: str) -> str needs { std.sys.Clock, std.sys.Signals } fails { Fault } {
+    for entry in frame_sessions(chrome, main) {
+        let session = entry.0.clone()
+        let quiet = try {
+            quiet_time(mut chrome, session)?
+        } catch {
+            Fault { code, message } => match code {
+                // The document was replaced meanwhile.
+                "browser_refused" => { return "another page is loading" },
+                "browser_timeout" => { return "a script keeps running" },
+                // An embedded frame may disappear. The page itself may not.
+                _ => if code == "page_closed" && session != main { continue } else { fail Fault { code, message } },
+            },
+        }
+        if quiet < 200.0 {
+            return "the page structure keeps changing"
+        }
+    }
+    if chrome.running.len() > 0 || std.sys.Clock.now() - chrome.last_request < 500 * MILLISECOND {
+        return "requests are still running"
+    }
+    ""
+}
+
+/// Runs in a separate script world. The page can neither see nor change it.
+fn quiet_time(mut chrome: Chrome, session: str) -> f64 needs { std.sys.Clock, std.sys.Signals } fails { Fault } {
+    let frame = frame_tree(mut chrome, session)?.frame.id
+    let place = "{\"frameId\":${quoted(frame)},\"worldName\":\"saccade\"}"
+    let world = call(mut chrome, session, "Page.createIsolatedWorld", place, CAPTURE_LIMIT)?
+    let number = try {
+        std.json.Cursor.new(world.data).field("result")?.field("executionContextId")?.as_u64()?
+    } catch {
+        std.json.Bad { .. } => { fail unreadable_answer() },
+    }
+    let script = quoted(quiet_script())
+    let run = "{\"expression\":$script,\"contextId\":$number,\"awaitPromise\":true,\"returnByValue\":true}"
+    let answer = call(mut chrome, session, "Runtime.evaluate", run, 2 * SECOND)?
+    try {
+        std.json.Cursor.new(answer.data).field("result")?.field("result")?.f64_or("value", 0.0)?
+    } catch {
+        std.json.Bad { .. } => 0.0,
+    }
+}
+
+@derive(std.Json)
+struct Snapshot { documents: Vec<SnapshotDocument> = [], strings: Vec<str> = [] }
+@derive(std.Json)
+struct SnapshotDocument { frameId: i64 = -1, nodes: SnapshotNodes, layout: SnapshotLayout }
+@derive(std.Json)
+struct SnapshotNodes {
+    parentIndex: Vec<i64> = []
+    nodeName: Vec<i64> = []
+    backendNodeId: Vec<i64> = []
+    attributes: Vec<Vec<i64>> = []
+    isClickable: Option<SnapshotIndex> = .None
+}
+@derive(std.Json)
+struct SnapshotIndex { index: Vec<u64> = [] }
+@derive(std.Json)
+struct SnapshotLayout { nodeIndex: Vec<u64> = [], styles: Vec<Vec<i64>> = [], bounds: Vec<Vec<f64>> = [], text: Vec<i64> = [] }
+
+fn string_at(strings: Vec<str>, index: i64) -> str {
+    if index < 0 || index.to_u64() >= strings.len() { "" } else { strings[index.to_u64()].clone() }
+}
+
+/// Convert a page snapshot into the structure of each frame, by frame identifier.
+///
+/// The snapshot also contains what was typed into fields, including passwords. Only the parts used
+/// below are copied, and typed values are never among them.
+fn read_snapshot(snapshot: Snapshot) -> Map<str, Vec<DomNode>> {
+    let strings = snapshot.strings
+    let frames = Map.new<str, Vec<DomNode>>()
+    for d in 0..snapshot.documents.len() {
+        let nodes = snapshot.documents[d].nodes
+        let layout = snapshot.documents[d].layout
+        let dom: Vec<DomNode> = Vec.with_capacity(nodes.backendNodeId.len())
+        for i in 0..nodes.backendNodeId.len() {
+            let parent: Option<u64> = .None
+            if i < nodes.parentIndex.len() && nodes.parentIndex[i] >= 0 && nodes.parentIndex[i].to_u64() < i {
+                parent = .Some(nodes.parentIndex[i].to_u64())
+            }
+            let tag = std.text.ascii_upper_str(string_at(strings, if i < nodes.nodeName.len() { nodes.nodeName[i] } else { -1 }))
+            if tag == "#TEXT" || tag == "#DOCUMENT" {
+                tag = std.text.ascii_lower_str(tag)
+            }
+            let node = DomNode { element: nodes.backendNodeId[i], parent, tag }
+            if i < nodes.attributes.len() {
+                let pairs = nodes.attributes[i].len() / 2
+                for a in 0..pairs {
+                    let name = string_at(strings, nodes.attributes[i][a * 2])
+                    let written = string_at(strings, nodes.attributes[i][a * 2 + 1])
+                    let value = std.text.ascii_lower_str(trim_spaces(written).clone())
+                    if name == "inert" {
+                        node.inert = true
+                    } else if name == "required" {
+                        node.required = true
+                    } else if name == "type" && node.tag == "INPUT" {
+                        node.sensitive = node.sensitive || value == "password"
+                    } else if name == "autocomplete" {
+                        node.sensitive = node.sensitive || is_secret_autocomplete(value)
+                    }
+                }
+            }
+            dom.push(node)
+        }
+        if nodes.isClickable is .Some(clickable) {
+            for i in 0..clickable.index.len() {
+                if clickable.index[i] < dom.len() {
+                    dom[clickable.index[i]].clickable = true
+                }
+            }
+        }
+
+        let pointer: Vec<bool> = Vec.filled(dom.len(), false)
+        for row in 0..layout.nodeIndex.len() {
+            let index = layout.nodeIndex[row]
+            if index >= dom.len() || row >= layout.styles.len() || row >= layout.bounds.len() {
+                continue
+            }
+            let style: Vec<str> = []
+            for s in 0..4 {
+                style.push(if s < layout.styles[row].len() { string_at(strings, layout.styles[row][s]) } else { "" })
+            }
+            // Anything smaller is decoration or a tracking pixel.
+            let smallest = if dom[index].tag == "CANVAS" { 8.0 } else { 1.0 }
+            let bounds = layout.bounds[row]
+            let drawn = bounds.len() >= 4 && bounds[2] >= smallest && bounds[3] >= smallest
+            dom[index].visible = dom[index].visible || (style[1] == "visible" && drawn)
+            dom[index].inline = style[0] == "inline" || style[0] == "contents"
+            // Dots instead of letters: the page treats this field as a password.
+            dom[index].sensitive = dom[index].sensitive || !(style[2] == "" || style[2] == "none")
+            pointer[index] = style[3] == "pointer"
+            if dom[index].tag == "#text" && dom[index].visible && row < layout.text.len() {
+                dom[index].text.push(string_at(strings, layout.text[row]))
+            }
+        }
+        for i in 0..dom.len() {
+            // The hand cursor is inherited, so only its outermost element is the control.
+            let inherited = if dom[i].parent is .Some(parent) { pointer[parent] } else { false }
+            dom[i].clickable = dom[i].clickable || (pointer[i] && !inherited)
+        }
+        frames.insert(string_at(strings, snapshot.documents[d].frameId), dom)
+    }
+    frames
+}
+
+fn is_secret_autocomplete(value: str) -> bool {
+    for word in tidy(value).split(" ") {
+        if one_of(word, ["current-password", "new-password", "one-time-code"]) || (word.starts_with("cc-") && word != "cc-type") {
+            return true
+        }
+    }
+    false
+}
+
+@derive(std.Json)
+struct AxResult { nodes: Vec<AxRaw> = [] }
+@derive(std.Json)
+struct AxRaw {
+    nodeId: str = ""
+    ignored: bool = false
+    role: Option<AxText> = .None
+    name: Option<AxText> = .None
+    value: Option<AxText> = .None
+    properties: Vec<AxProperty> = []
+    childIds: Vec<str> = []
+    backendDOMNodeId: Option<i64> = .None
+}
+@derive(std.Json)
+struct AxText { value: Option<std.json.Value> = .None }
+@derive(std.Json)
+struct AxProperty { name: str = "", value: AxText }
+
+/// A text, number or truth value as text. Nothing for everything else.
+fn plain_value(field: Option<AxText>, mut is_text: bool) -> Option<str> {
+    is_text = false
+    let .Some(holder) = field else { return .None }
+    let .Some(value) = holder.value else { return .None }
+    if value.as_str() is .Some(text) {
+        is_text = true
+        return .Some(text)
+    }
+    if value.is_number() || value.is_bool() { .Some(value.encode()) } else { .None }
+}
+
+/// Convert the browser's accessibility nodes.
+fn read_ax(raw: Vec<AxRaw>) -> Vec<AxNode> {
+    let places = Map.new<str, u64>()
+    for i in 0..raw.len() {
+        places.insert(raw[i].nodeId.clone(), i)
+    }
+    let read: Vec<AxNode> = Vec.with_capacity(raw.len())
+    for i in 0..raw.len() {
+        let is_text = false
+        let role = plain_value(raw[i].role, mut is_text) ?? ""
+        let name = plain_value(raw[i].name, mut is_text) ?? ""
+        let value = plain_value(raw[i].value, mut is_text)
+        if value is .Some(text) && !is_text && (text == "true" || text == "false") {
+            value = .None
+        }
+        let node = AxNode { element: raw[i].backendDOMNodeId, ignored: raw[i].ignored, role, name, value }
+        for j in 0..raw[i].childIds.len() {
+            if places.lookup(raw[i].childIds[j]) is .Some(place) {
+                node.children.push(place)
+            }
+        }
+        for j in 0..raw[i].properties.len() {
+            let property = raw[i].properties[j].name.clone()
+            let given = plain_value(.Some(AxText { value: raw[i].properties[j].value.value.clone() }), mut is_text) ?? ""
+            let yes = given == "true"
+            let state = match property {
+                "focusable" => { node.focusable = yes; "" },
+                "editable" => { node.editable = is_text && given.len() > 0; "" },
+                "modal" => { node.modal = yes; "" },
+                "checked" | "pressed" => if given == "mixed" { "mixed" } else if yes { property.clone() } else { "" },
+                "expanded" => if yes { "expanded" } else { "collapsed" },
+                "selected" | "disabled" | "readonly" | "required" => if yes { property.clone() } else { "" },
+                "invalid" => if given.len() > 0 && given != "false" { "invalid" } else { "" },
+                _ => "",
+            }
+            if state.len() > 0 {
+                node.states.push(state)
+            }
+        }
+        read.push(node)
+    }
+    read
+}
+
+/// Remove every value that belongs to a sensitive field, wherever the browser repeated it.
+/// Must run before the frame is shown or processed.
+fn remove_secrets(mut frame: RawFrame) {
+    // A parent always comes first, so one pass marks everything inside a sensitive field.
+    let secret: Vec<bool> = Vec.filled(frame.dom.len(), false)
+    let inside = Set.new<i64>()
+    let fields = Set.new<i64>()
+    for i in 0..frame.dom.len() {
+        let inherited = if frame.dom[i].parent is .Some(parent) { parent < i && secret[parent] } else { false }
+        secret[i] = inherited || frame.dom[i].sensitive
+        if secret[i] {
+            frame.dom[i].text = ""
+            let _ = inside.insert(frame.dom[i].element)
+        }
+        if frame.dom[i].sensitive {
+            let _ = fields.insert(frame.dom[i].element)
+        }
+    }
+    let waiting: Vec<u64> = []
+    for i in 0..frame.ax.len() {
+        let .Some(element) = frame.ax[i].element else { continue }
+        if fields.contains(element) {
+            // Keep the label and the fact that something is filled in.
+            if (frame.ax[i].value ?? "").len() > 0 {
+                frame.ax[i].value = .Some("[redacted]")
+            }
+            for child in frame.ax[i].children {
+                waiting.push(child)
+            }
+        } else if inside.contains(element) {
+            frame.ax[i].name = ""
+            frame.ax[i].value = .None
+        }
+    }
+    // The browser also repeats the value in nodes that have no element of their own.
+    let seen: Vec<bool> = Vec.filled(frame.ax.len(), false)
+    while waiting.try_pop() is .Some(index) {
+        if index >= frame.ax.len() || seen[index] {
+            continue
+        }
+        seen[index] = true
+        frame.ax[index].name = ""
+        frame.ax[index].value = .None
+        for child in frame.ax[index].children {
+            waiting.push(child)
+        }
+    }
+}
+
+/// Capture everything a view needs. Secrets are removed before this returns.
+fn capture(mut chrome: Chrome, main: str) -> RawPage needs { std.sys.Clock, std.sys.Signals } fails { Fault } {
+    let tries: u64 = 1
+    while true {
+        let before = frame_tree(mut chrome, main)?.frame.loaderId
+        let page = capture_once(mut chrome, main) catch {
+            Fault { code, message } => {
+                if frame_tree(mut chrome, main)?.frame.loaderId == before || tries == 3 {
+                    fail Fault { code, message }
+                }
+                RawPage { url: "", title: "", frames: [] }
+            },
+        }
+        let moved = frame_tree(mut chrome, main)?.frame.loaderId != before
+        if !moved || tries == 3 {
+            if moved {
+                chrome.notes.push("the page kept changing while it was read")
+            }
+            return page
+        }
+        tries += 1
+        let _ = settle(mut chrome, main)?
+    }
+    fail unreadable_answer()
+}
+
+fn capture_once(mut chrome: Chrome, main: str) -> RawPage needs { std.sys.Clock, std.sys.Signals } fails { Fault } {
+    pump(mut chrome, 0)?
+    let frames: Vec<RawFrame> = []
+    let positions = Map.new<str, u64>()
+    let title = ""
+    for entry in frame_sessions(chrome, main) {
+        let session = entry.0.clone()
+        let parent_session = entry.1.clone()
+        // An embedded frame can disappear at any time. The main frame may not.
+        let tree = frame_tree(mut chrome, session) catch {
+            Fault { code, message } => if session == main { fail Fault { code, message } } else { continue },
+        }
+        let structure = page_structure(mut chrome, session) catch {
+            Fault { code, message } => if session == main { fail Fault { code, message } } else { Map.new<str, Vec<DomNode>>() },
+        }
+        let root = tree.frame.id.clone()
+        let waiting: Vec<FrameTree> = [move tree]
+        while waiting.try_pop() is .Some(branch) {
+            let info = branch.frame.clone()
+            let parent = positions.lookup(info.parentId)
+            let is_main = frames.len() == 0
+            // A frame from another site is listed by its own session.
+            if frames.len() == MAX_FRAMES || positions.contains(info.id) || (!is_main && parent.is_none()) {
+                continue
+            }
+            let owner: Option<i64> = .None
+            if !is_main {
+                let holder = if info.id == root && parent_session.len() > 0 { parent_session.clone() } else { session.clone() }
+                owner = frame_owner(mut chrome, holder, info.id) ?? .None
+            }
+            let ax = accessibility(mut chrome, session, info.id) catch {
+                Fault { code, message } => if is_main { fail Fault { code, message } } else { Vec.new<AxNode>() },
+            }
+            let dom = structure.remove(info.id) ?? Vec.new<DomNode>()
+            if is_main && ax.len() > 0 {
+                title = ax[0].name.clone()
+            }
+            let frame = RawFrame {
+                document: "${info.id}:${info.loaderId}",
+                url: without_login("${info.url}${info.urlFragment}"),
+                parent,
+                owner,
+                readable: ax.len() > 0 && dom.len() > 0,
+                ax,
+                dom,
+            }
+            remove_secrets(mut frame)
+            positions.insert(info.id.clone(), frames.len())
+            frames.push(frame)
+            let left = branch.childFrames.len()
+            while left > 0 {
+                left -= 1
+                waiting.push(branch.childFrames[left].clone())
+            }
+        }
+    }
+    // A frame that could not be reached is still mentioned: its element is in the parent's tree.
+    RawPage { url: if frames.len() > 0 { frames[0].url.clone() } else { "" }, title, frames }
+}
+
+fn page_structure(mut chrome: Chrome, session: str) -> Map<str, Vec<DomNode>> needs { std.sys.Clock, std.sys.Signals } fails { Fault } {
+    let styles = "{\"computedStyles\":[\"display\",\"visibility\",\"-webkit-text-security\",\"cursor\"]}"
+    let answer = call(mut chrome, session, "DOMSnapshot.captureSnapshot", styles, CAPTURE_LIMIT)?
+    let snapshot = try {
+        std.json.Cursor.new(answer.data).field("result")?.decode<Snapshot>()?
+    } catch {
+        std.json.Bad { .. } => { fail unreadable_answer() },
+    }
+    read_snapshot(snapshot)
+}
+
+fn accessibility(mut chrome: Chrome, session: str, frame: str) -> Vec<AxNode> needs { std.sys.Clock, std.sys.Signals } fails { Fault } {
+    let answer = call(mut chrome, session, "Accessibility.getFullAXTree", "{\"frameId\":${quoted(frame)}}", CAPTURE_LIMIT)?
+    let result = try {
+        std.json.Cursor.new(answer.data).field("result")?.decode<AxResult>()?
+    } catch {
+        std.json.Bad { .. } => { fail unreadable_answer() },
+    }
+    read_ax(result.nodes)
+}
+
+fn frame_owner(mut chrome: Chrome, session: str, frame: str) -> Option<i64> needs { std.sys.Clock, std.sys.Signals } fails { Fault } {
+    let answer = call(mut chrome, session, "DOM.getFrameOwner", "{\"frameId\":${quoted(frame)}}", CAPTURE_LIMIT)?
+    try {
+        std.json.Cursor.new(answer.data).field("result")?.opt_i64("backendNodeId")?
+    } catch {
+        std.json.Bad { .. } => .None,
+    }
+}
+
+/// Remove a user name and password from an address.
+fn without_login(url: str) -> str {
+    let at = std.bytes.find(url, 0, url.len(), "://")
+    if at == url.len() {
+        return url.clone()
+    }
+    let start = at + 3
+    let end = start
+    let host = start
+    while end < url.len() && url.byte(end) != 47 && url.byte(end) != 63 && url.byte(end) != 35 {
+        if url.byte(end) == 64 {
+            host = end + 1
+        }
+        end += 1
+    }
+    "${url[0..start]}${url[host..url.len()]}"
+}
+
+/// Add https:// when it is missing, or http:// for this computer.
+fn complete_url(typed: str) -> str {
+    if typed.contains("://") || typed.starts_with("about:") || typed.starts_with("data:") || typed.starts_with("file:") {
+        return typed.clone()
+    }
+    let end: u64 = 0
+    while end < typed.len() && typed.byte(end) != 47 && typed.byte(end) != 58 && typed.byte(end) != 63 {
+        end += 1
+    }
+    let host = typed[0..end]
+    if host == "localhost" || host == "127.0.0.1" || typed.starts_with("[::1]") { "http://$typed" } else { "https://$typed" }
+}
+
+/// Open a page in a new browser, read it once, and remove the browser and its profile again.
+pub fn read_page(url: str, chosen: Option<str>, load_limit: u64) -> (RawPage, Vec<str>)
+    needs { std.sys.Fs, std.sys.Env, std.sys.Random, std.sys.Process, std.sys.Signals, std.sys.Clock } fails { Fault }
+{
+    let program = find_browser(chosen)?
+    let profile = new_profile()?
+    defer remove_profile(profile)
+    let chrome = start_chrome(program, profile)?
+    let result = try {
+        let _ = call(mut chrome, "", "Browser.getVersion", "{}", CAPTURE_LIMIT) catch {
+            Fault { code, message } => {
+                if code != "browser_crashed" {
+                    fail Fault { code, message }
+                }
+                let reason = last_message(profile)
+                fail browser_fault(code, "the browser stopped while starting: $reason")
+            },
+        }
+        let session = open_page(mut chrome, complete_url(url), load_limit)?
+        capture(mut chrome, session)?
+    }
+    let notes = chrome.notes.clone()
+    for note in dialog_notes(chrome.dialogs) {
+        notes.push(note.clone())
+    }
+    close_chrome(move chrome)
+    (result?, notes)
+}
+
+/// The last line that the browser wrote about a problem.
+fn last_message(profile: str) -> str needs { std.sys.Fs } {
+    let text = std.sys.Fs.read_text("$profile/messages.txt") catch { _ => "" }
+    let last = ""
+    for line in text.split("\n") {
+        if line.contains("sandbox") {
+            return first_chars(line.clone(), 300).clone()
+        }
+        if line.trim().len() > 0 {
+            last = line.trim().clone()
+        }
+    }
+    if last.len() == 0 { "it gave no reason" } else { first_chars(last, 300).clone() }
+}
+
+fn remove_profile(profile: str) needs { std.sys.Fs, std.sys.Clock } {
+    // Helper processes of the browser can still be writing for a moment.
+    for _ in 0..20 {
+        let removed = try { std.sys.Fs.remove_tree(profile)?; true } catch { std.sys.IoError { .. } => false }
+        if removed {
+            return
+        }
+        std.sys.Clock.sleep(std.time.millis(50))
+    }
+}

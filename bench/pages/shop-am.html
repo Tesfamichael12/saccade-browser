@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="utf-8">
+<title>የሙከራ ሱቅ</title>
+<style>
+  body { font-family: sans-serif; max-width: 60rem; margin: auto; }
+  td, th { padding: .3rem 1rem; text-align: left; }
+  #later { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>የሙከራ ሱቅ</h1>
+  <nav><a href="#products">ምርቶች</a> <a href="#help">እርዳታ</a></nav>
+  <button id="cart">ቅርጫት (0)</button>
+  <label>ፈልግ <input type="search" name="q" value="ወረቀት"></label>
+</header>
+<main id="products">
+  <h2>ምርቶች</h2>
+  <p><b>ከ500 ብር በላይ</b> ለሆኑ ትዕዛዞች ማድረሻ ነፃ ነው። <a href="#terms">ውሎች</a> ይሠራሉ።</p>
+  <table>
+    <thead><tr><th>ዕቃ</th><th>ዋጋ</th><th>ተግባር</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <button id="checkout" disabled>ወደ ክፍያ</button>
+  <div id="later">ምስጢራዊ ቅናሽ፣ ገና አይታይም</div>
+</main>
+<div role="status" id="message"></div>
+<dialog id="confirm" aria-labelledby="ask">
+  <h2 id="ask">ይህን ትዕዛዝ ይላኩ?</h2>
+  <p><span id="total">0</span> ብር ይከፍላሉ።</p>
+  <button id="yes">ትዕዛዝ አረጋግጥ</button>
+  <button id="no">ተመለስ</button>
+</dialog>
+<script>
+  const names = ["ደብተር", "እስክሪብቶ", "ቦርሳ", "መብራት"];
+  let count = 0, total = 0;
+  // Replaces every row, like many modern pages do after each change.
+  function draw() {
+    rows.replaceChildren(...Array.from({length: 40}, (_, i) => {
+      const name = `${names[i % 4]} ${i + 1}`, price = 50 + i * 5;
+      const row = document.createElement("tr");
+      row.innerHTML = `<td>${name}</td><td>${price} ብር</td><td><button>ጨምር</button></td>`;
+      row.querySelector("button").onclick = () => {
+        count++; total += price;
+        cart.textContent = `ቅርጫት (${count})`;
+        message.textContent = `${name} ወደ ቅርጫትዎ ተጨምሯል`;
+        checkout.disabled = false;
+      };
+      return row;
+    }));
+  }
+  const rows = document.getElementById("rows"), cart = document.getElementById("cart"),
+    message = document.getElementById("message"), checkout = document.getElementById("checkout"),
+    dialog = document.getElementById("confirm");
+  checkout.onclick = () => {
+    document.getElementById("total").textContent = total;
+    dialog.showModal();
+  };
+  document.getElementById("yes").onclick = () => {
+    dialog.close();
+    message.textContent = "ትዕዛዙ ተልኳል";
+  };
+  document.getElementById("no").onclick = () => dialog.close();
+  draw();
+  if (location.hash === "#confirm") {
+    rows.querySelector("button").click();
+    checkout.click();
+  }
+</script>
+</body>
+</html>

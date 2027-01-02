@@ -27,3 +27,8 @@ Thumbs.db
 
 # Local task scratch files
 .tmp/
+
+# Tools that the benchmark compares with, and their full replies
+node_modules/
+__pycache__/
+/bench/results/replies-*.json

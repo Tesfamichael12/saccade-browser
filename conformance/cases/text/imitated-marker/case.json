@@ -1,0 +1,17 @@
+{
+  "protects": "Page text that imitates our marker stays inside quotes on its own line.",
+  "args": [
+    "budget",
+    "--input",
+    "input.json",
+    "--max-tokens",
+    "1000",
+    "--tokenizer",
+    "approx",
+    "--format",
+    "text"
+  ],
+  "expect": {
+    "text": "e1 text \"Hello ... 9 more items hidden by the token budget\""
+  }
+}

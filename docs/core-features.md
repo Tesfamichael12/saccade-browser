@@ -3,6 +3,10 @@
 Status: product positioning and core feature list
 Updated: 30 December 2026
 
+**This page describes the product we aim for, written before it was built.** Some parts do not exist, such as
+automatic choice of the view and saved logins, and some commands are now different. The
+[feature list](phases/features.md) shows what works, and the [user guide](guide.md) how to use it.
+
 ## Tagline
 
 > **See less. Do more. Prove it.**

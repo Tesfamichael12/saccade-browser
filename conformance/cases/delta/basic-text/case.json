@@ -1,0 +1,15 @@
+{
+  "protects": "The text form uses the documented markers.",
+  "args": [
+    "diff",
+    "--before",
+    "before.json",
+    "--after",
+    "after.json",
+    "--format",
+    "text"
+  ],
+  "expect": {
+    "text": "+ e4 text \"New\"\n~ e2 button \"Cart (0)\" -> e2 button \"Cart (1)\"\n- e3 text \"Old\""
+  }
+}

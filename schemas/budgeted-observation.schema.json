@@ -15,7 +15,7 @@
     "content"
   ],
   "properties": {
-    "protocol": {"type": "string", "const": "0.1"},
+    "protocol": {"type": "string", "const": "0.2"},
     "document": {"type": "string", "minLength": 1},
     "url": {"type": "string"},
     "title": {"type": "string"},
@@ -56,6 +56,18 @@
       }
     },
     "content": {"type": "string"},
-    "next_cursor": {"type": "integer", "minimum": 0}
+    "truncated": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "hidden_chars"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "hidden_chars": {"type": "integer", "minimum": 1}
+        }
+      }
+    },
+    "next_cursor": {"type": "string", "pattern": "^v1\\.[0-9]+\\.[0-9a-f]{8}$"}
   }
 }

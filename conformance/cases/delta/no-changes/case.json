@@ -1,0 +1,15 @@
+{
+  "protects": "Identical views give a short message.",
+  "args": [
+    "diff",
+    "--before",
+    "before.json",
+    "--after",
+    "after.json",
+    "--format",
+    "text"
+  ],
+  "expect": {
+    "text": "ok: no changes (3 nodes unchanged)"
+  }
+}

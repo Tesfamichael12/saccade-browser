@@ -1,0 +1,19 @@
+{
+  "protects": "Items matching the goal come first among items of equal priority.",
+  "args": [
+    "budget",
+    "--input",
+    "input.json",
+    "--max-tokens",
+    "20",
+    "--tokenizer",
+    "approx",
+    "--format",
+    "text",
+    "--goal",
+    "payment"
+  ],
+  "expect": {
+    "text": "e2 button \"Submit payment\"\n... 2 more items hidden by the token budget"
+  }
+}

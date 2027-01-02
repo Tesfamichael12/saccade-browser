@@ -1,0 +1,15 @@
+{
+  "protects": "A misspelled state is refused instead of shown to an agent.",
+  "args": [
+    "budget",
+    "--input",
+    "input.json",
+    "--tokenizer",
+    "approx",
+    "--max-tokens",
+    "100"
+  ],
+  "expect": {
+    "error": "invalid_json"
+  }
+}

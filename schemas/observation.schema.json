@@ -43,7 +43,21 @@
           "type": "string",
           "enum": ["dialog", "control", "heading", "text"]
         },
-        "sensitive": {"type": "boolean", "default": false}
+        "sensitive": {"type": "boolean", "default": false},
+        "context": {
+          "description": "Nearby text that tells equal controls apart.",
+          "type": ["string", "null"]
+        },
+        "states": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "checked", "mixed", "pressed", "selected", "expanded", "collapsed",
+              "disabled", "readonly", "required", "invalid"
+            ]
+          }
+        }
       }
     }
   }

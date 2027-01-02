@@ -1,34 +1,146 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Tesfamichael12/saccade-browser/schemas/receipt.schema.json",
-  "title": "Saccade run receipt",
-  "description": "Accounting for one browser-agent task or workflow run.",
+  "title": "Saccade receipt",
+  "description": "What a run or a session cost. Unknown values are left out; zero means measured and none.",
   "type": "object",
   "additionalProperties": false,
   "required": [
+    "protocol",
     "success",
     "steps",
     "steps_passed",
-    "observation_tokens_estimated",
-    "schema_tokens_estimated",
-    "bytes_used",
-    "bytes_blocked",
+    "tokens",
+    "network",
     "duration_ms",
-    "token_estimator"
+    "data_mode"
   ],
   "properties": {
-    "task": {"type": "string"},
-    "success": {"type": "boolean"},
-    "steps": {"type": "integer", "minimum": 0},
-    "steps_passed": {"type": "integer", "minimum": 0},
-    "model_calls": {"type": "integer", "minimum": 0},
-    "observation_tokens_estimated": {"type": "integer", "minimum": 0},
-    "schema_tokens_estimated": {"type": "integer", "minimum": 0},
-    "bytes_used": {"type": "integer", "minimum": 0},
-    "bytes_blocked": {"type": "integer", "minimum": 0},
-    "duration_ms": {"type": "integer", "minimum": 0},
-    "estimated_cost_usd": {"type": ["number", "null"], "minimum": 0},
-    "token_estimator": {"type": "string", "minLength": 1},
-    "notes": {"type": "array", "items": {"type": "string"}}
+    "protocol": {
+      "type": "string"
+    },
+    "task": {
+      "type": "string"
+    },
+    "success": {
+      "type": "boolean",
+      "description": "Whether the last run passed."
+    },
+    "steps": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "steps_passed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "stopped_by": {
+      "type": "string",
+      "description": "Name of the error that stopped the last run."
+    },
+    "tokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "output_estimated",
+        "counter"
+      ],
+      "properties": {
+        "output_estimated": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Everything Saccade returned, not the whole model bill."
+        },
+        "tool_descriptions_estimated": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "counter": {
+          "type": "string"
+        }
+      }
+    },
+    "network": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bytes_used",
+        "requests_started",
+        "requests_finished",
+        "requests_failed",
+        "requests_blocked",
+        "requests_cached",
+        "requests_open"
+      ],
+      "properties": {
+        "bytes_used": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "requests_started": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "requests_finished": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "requests_failed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "requests_blocked": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "requests_cached": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "requests_open": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "duration_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "data_mode": {
+      "enum": [
+        "full",
+        "lite",
+        "text"
+      ]
+    },
+    "estimated_price": {
+      "type": "number",
+      "minimum": 0
+    },
+    "largest": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "site",
+          "kind",
+          "bytes"
+        ],
+        "properties": {
+          "site": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    }
   }
 }

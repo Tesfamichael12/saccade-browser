@@ -1,0 +1,19 @@
+{
+  "contains": [
+    "heading \"Test shop\"",
+    "link \"Products\"",
+    "button \"Cart (0)\"",
+    "searchbox \"Search\" value=\"paper\"",
+    "over 500",
+    "link \"Terms\"",
+    "Notebook 1",
+    "50 birr",
+    "Lamp 40",
+    "button \"Add\" in \"Notebook 1 50 birr\"",
+    "button \"Checkout\" [disabled]"
+  ],
+  "never": [
+    "Secret discount",
+    "Place this order?"
+  ]
+}

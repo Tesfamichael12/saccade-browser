@@ -25,7 +25,9 @@ fn example_budget_is_explicit_and_resumable() {
 
     let second = budget(
         &observation,
-        &BudgetOptions::new(10_000).with_cursor(first.next_cursor.unwrap()),
+        &BudgetOptions::new(10_000)
+            .with_goal("checkout")
+            .with_cursor(first.next_cursor.unwrap()),
         &counter,
     )
     .expect("continuation succeeds");
@@ -48,11 +50,31 @@ fn budget_serializes_complete_envelope() {
     .expect("budget succeeds");
     let value = serde_json::to_value(&result).expect("serializes");
 
-    assert_eq!(value["protocol"], "0.1");
+    assert_eq!(value["protocol"], "0.2");
     assert_eq!(value["document"], "d1");
     assert_eq!(value["complete"], false);
     assert!(value.get("next_cursor").is_some());
     assert_eq!(value["budget"]["max_tokens"], 120);
+}
+
+#[test]
+fn json_delta_never_contains_a_sensitive_value() {
+    let page = |value: &str| {
+        parse(&format!(
+            r#"{{"document":"d1","nodes":[{{"id":"e1","role":"textbox","name":"Password",
+            "value":"{value}","interactive":true,"sensitive":true}}]}}"#
+        ))
+    };
+    let delta = diff(&page("old-secret"), &page("new-secret")).expect("diff succeeds");
+    let json = serde_json::to_string(&delta).expect("serializes");
+
+    assert_eq!(
+        delta.changed.len(),
+        1,
+        "the change itself is still reported"
+    );
+    assert!(!json.contains("old-secret"));
+    assert!(!json.contains("new-secret"));
 }
 
 #[test]

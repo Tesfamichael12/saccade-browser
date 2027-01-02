@@ -1,0 +1,37 @@
+{
+  "protects": "The limit holds for Amharic when real tokens are counted.",
+  "args": [
+    "budget",
+    "--input",
+    "input.json",
+    "--max-tokens",
+    "60",
+    "--tokenizer",
+    "o200k_base",
+    "--format",
+    "json"
+  ],
+  "expect": {
+    "json": {
+      "protocol": "0.2",
+      "document": "d1",
+      "mode": "ax-interactive",
+      "complete": false,
+      "budget": {
+        "max_tokens": 60,
+        "estimated_tokens": 57,
+        "token_estimator": "o200k_base"
+      },
+      "stats": {
+        "nodes_total": 4,
+        "nodes_included": 3,
+        "nodes_omitted": 1,
+        "interactive_total": 2,
+        "interactive_included": 2,
+        "interactive_omitted": 0
+      },
+      "content": "e1 heading \"የሙከራ ሱቅ\"\ne2 button \"ክፍያ ፈጽም\"\ne3 button \"ሰርዝ\"\n... 1 more item hidden by the token budget",
+      "next_cursor": "v1.3.509f6219"
+    }
+  }
+}

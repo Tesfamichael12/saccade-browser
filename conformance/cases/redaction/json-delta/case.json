@@ -1,0 +1,47 @@
+{
+  "protects": "A changed secret is reported without showing either value.",
+  "args": [
+    "diff",
+    "--before",
+    "before.json",
+    "--after",
+    "after.json",
+    "--format",
+    "json"
+  ],
+  "expect": {
+    "json": {
+      "baseline_document": "d1",
+      "current_document": "d1",
+      "added": [],
+      "changed": [
+        {
+          "id": "e1",
+          "before": {
+            "id": "e1",
+            "role": "textbox",
+            "name": "Password",
+            "value": "[redacted]",
+            "interactive": true,
+            "sensitive": true
+          },
+          "after": {
+            "id": "e1",
+            "role": "textbox",
+            "name": "Password",
+            "value": "[redacted]",
+            "interactive": true,
+            "sensitive": true
+          }
+        }
+      ],
+      "removed": [],
+      "restored": [],
+      "unchanged": 0
+    }
+  },
+  "never_contains": [
+    "PLANTED-SECRET-1",
+    "PLANTED-SECRET-2"
+  ]
+}

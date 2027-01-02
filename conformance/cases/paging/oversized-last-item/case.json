@@ -1,0 +1,42 @@
+{
+  "protects": "A shortened last item is not reported as complete.",
+  "args": [
+    "budget",
+    "--input",
+    "input.json",
+    "--max-tokens",
+    "30",
+    "--tokenizer",
+    "approx",
+    "--format",
+    "json"
+  ],
+  "expect": {
+    "json": {
+      "protocol": "0.2",
+      "document": "d1",
+      "mode": "ax-interactive",
+      "complete": false,
+      "budget": {
+        "max_tokens": 30,
+        "estimated_tokens": 30,
+        "token_estimator": "approx-chars-per-token"
+      },
+      "stats": {
+        "nodes_total": 1,
+        "nodes_included": 1,
+        "nodes_omitted": 0,
+        "interactive_total": 0,
+        "interactive_included": 0,
+        "interactive_omitted": 0
+      },
+      "content": "e1 text \"long page text long page text long page text long page text long page text long p\" [cut: 519 characters hidden]",
+      "truncated": [
+        {
+          "id": "e1",
+          "hidden_chars": 519
+        }
+      ]
+    }
+  }
+}

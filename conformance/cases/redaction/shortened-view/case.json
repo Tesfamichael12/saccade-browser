@@ -1,0 +1,45 @@
+{
+  "protects": "A sensitive value is hidden when the item is shortened.",
+  "args": [
+    "budget",
+    "--input",
+    "input.json",
+    "--max-tokens",
+    "25",
+    "--tokenizer",
+    "approx",
+    "--format",
+    "json"
+  ],
+  "expect": {
+    "json": {
+      "protocol": "0.2",
+      "document": "d1",
+      "mode": "ax-interactive",
+      "complete": false,
+      "budget": {
+        "max_tokens": 25,
+        "estimated_tokens": 25,
+        "token_estimator": "approx-chars-per-token"
+      },
+      "stats": {
+        "nodes_total": 1,
+        "nodes_included": 1,
+        "nodes_omitted": 0,
+        "interactive_total": 1,
+        "interactive_included": 1,
+        "interactive_omitted": 0
+      },
+      "content": "e1 textbox \"Password Password Password Password Password Password Pass\" [cut: 222 characters hidden]",
+      "truncated": [
+        {
+          "id": "e1",
+          "hidden_chars": 222
+        }
+      ]
+    }
+  },
+  "never_contains": [
+    "PLANTED-SECRET-1"
+  ]
+}

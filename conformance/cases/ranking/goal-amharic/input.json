@@ -1,0 +1,22 @@
+{
+  "document": "d1",
+  "nodes": [
+    {
+      "id": "e1",
+      "role": "button",
+      "name": "ሰርዝ",
+      "interactive": true
+    },
+    {
+      "id": "e2",
+      "role": "button",
+      "name": "ክፍያ ፈጽም",
+      "interactive": true
+    },
+    {
+      "id": "e3",
+      "role": "text",
+      "name": "long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text "
+    }
+  ]
+}

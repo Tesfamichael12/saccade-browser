@@ -1,0 +1,17 @@
+{
+  "protects": "A budget that cannot fit any item is refused instead of repeating a cursor.",
+  "args": [
+    "budget",
+    "--input",
+    "input.json",
+    "--max-tokens",
+    "3",
+    "--tokenizer",
+    "approx",
+    "--format",
+    "json"
+  ],
+  "expect": {
+    "error": "budget_too_small"
+  }
+}

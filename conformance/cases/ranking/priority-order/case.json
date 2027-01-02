@@ -1,0 +1,39 @@
+{
+  "protects": "Dialogs come first, then controls, headings and text.",
+  "args": [
+    "budget",
+    "--input",
+    "input.json",
+    "--max-tokens",
+    "25",
+    "--tokenizer",
+    "approx",
+    "--format",
+    "json"
+  ],
+  "expect": {
+    "json": {
+      "protocol": "0.2",
+      "document": "d1",
+      "url": "https://shop.example.test/cart",
+      "title": "Test shop",
+      "mode": "ax-interactive",
+      "complete": false,
+      "budget": {
+        "max_tokens": 25,
+        "estimated_tokens": 23,
+        "token_estimator": "approx-chars-per-token"
+      },
+      "stats": {
+        "nodes_total": 5,
+        "nodes_included": 2,
+        "nodes_omitted": 3,
+        "interactive_total": 2,
+        "interactive_included": 1,
+        "interactive_omitted": 1
+      },
+      "content": "e2 button \"Cart (0)\"\ne4 dialog \"Cookie consent\"\n... 3 more items hidden by the token budget",
+      "next_cursor": "v1.2.d1bd0739"
+    }
+  }
+}

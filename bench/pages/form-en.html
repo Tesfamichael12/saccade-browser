@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Create an account</title>
+<style>
+  fieldset[hidden] { display: none; }
+  .dots { -webkit-text-security: disc; }
+</style>
+</head>
+<body>
+<h1>Create an account</h1>
+<p id="progress">Step 1 of 5</p>
+<form id="form">
+  <fieldset>
+    <legend>About you</legend>
+    <label>Full name <input name="name" required value="Abebe Kebede"></label>
+    <label>Email <input name="email" type="email" required aria-invalid="true" value="abebe@"></label>
+  </fieldset>
+  <fieldset hidden>
+    <legend>Sign-in details</legend>
+    <label>Password <input name="password" type="password" value="TEST-SECRET-password"></label>
+    <label>Repeat password
+      <input name="repeat" type="text" autocomplete="new-password" value="TEST-SECRET-repeat"></label>
+    <label>Code from SMS
+      <input name="code" autocomplete="one-time-code" value="TEST-SECRET-code"></label>
+    <button type="button" id="show">Show password</button>
+  </fieldset>
+  <fieldset hidden>
+    <legend>Payment</legend>
+    <label>Card number <input name="card" autocomplete="billing cc-number" value="TEST-SECRET-card"></label>
+    <label>PIN <input name="pin" class="dots" value="TEST-SECRET-pin"></label>
+  </fieldset>
+  <fieldset hidden>
+    <legend>Preferences</legend>
+    <label>City
+      <select name="city"><option>Addis Ababa</option><option selected>Hawassa</option></select></label>
+    <label><input type="checkbox" name="news" checked> Send me news</label>
+    <label><input type="radio" name="plan"> Free</label>
+    <label><input type="radio" name="plan" checked> Student</label>
+    <label>Notes <textarea name="notes">Line one</textarea></label>
+  </fieldset>
+  <fieldset hidden>
+    <legend>Finish</legend>
+    <label><input type="checkbox" name="terms" required> I accept the terms</label>
+    <button>Create account</button>
+  </fieldset>
+  <button type="button" id="back" disabled>Back</button>
+  <button type="button" id="next">Next</button>
+</form>
+<script>
+  const steps = [...document.querySelectorAll("fieldset")];
+  let step = 0;
+  function go(to) {
+    step = Math.max(0, Math.min(steps.length - 1, to));
+    steps.forEach((part, index) => { part.hidden = index !== step; });
+    document.getElementById("progress").textContent = `Step ${step + 1} of ${steps.length}`;
+    document.getElementById("back").disabled = step === 0;
+    document.getElementById("next").disabled = step === steps.length - 1;
+  }
+  document.getElementById("form").onsubmit = () => {
+    document.getElementById("progress").textContent = "Account created";
+    return false;
+  };
+  document.getElementById("back").onclick = () => go(step - 1);
+  document.getElementById("next").onclick = () => go(step + 1);
+  document.getElementById("show").onclick = () => { document.forms[0].password.type = "text"; };
+  // #all shows every step at once, and #2 opens the second step.
+  if (location.hash === "#all") steps.forEach(part => { part.hidden = false; });
+  else if (location.hash) go(Number(location.hash.slice(1)) - 1);
+</script>
+</body>
+</html>

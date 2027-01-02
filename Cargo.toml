@@ -6,11 +6,11 @@ rust-version = "1.96"
 description = "Budgeted observation, checked actions and receipts for browser agents."
 license = "MIT"
 repository = "https://github.com/Tesfamichael12/saccade-browser"
-homepage = "https://github.com/Tesfamichael12/saccade-browser"
 documentation = "https://github.com/Tesfamichael12/saccade-browser#readme"
 readme = "README.md"
 keywords = ["browser-automation", "mcp", "ai-agents", "cdp", "observability"]
 categories = ["command-line-utilities", "web-programming"]
+include = ["/src", "/examples", "/schemas", "/README.md", "/LICENSE.md", "/CHANGELOG.md"]
 
 [lib]
 name = "saccade_browser"
@@ -22,11 +22,27 @@ path = "src/main.rs"
 
 
 [dependencies]
+base64 = "0.22"
 clap = { version = "4", features = ["derive"] }
+clap_complete = "4"
+clap_mangen = "0.3.4"
+command-fds = "0.3"
+ctrlc = { version = "3", features = ["termination"] }
+nix = { version = "0.32", default-features = false, features = ["signal"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+sha2 = "0.11"
+strsim = "0.11"
+tempfile = "3"
+tiktoken-rs = "0.12"
+toml = "1.2.3"
+zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 
 [profile.release]
 lto = "thin"
 codegen-units = 1
 strip = "symbols"
+
+# The tokenizer is very slow without optimization, and the tests use it heavily.
+[profile.dev.package."*"]
+opt-level = 2

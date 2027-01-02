@@ -1,0 +1,15 @@
+{
+  "document": "d1",
+  "nodes": [
+    {
+      "id": "e1",
+      "role": "text",
+      "name": "Notice"
+    },
+    {
+      "id": "e2",
+      "role": "text",
+      "name": "Body"
+    }
+  ]
+}

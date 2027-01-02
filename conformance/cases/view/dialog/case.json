@@ -1,0 +1,17 @@
+{
+  "protects": "Controls behind an open dialog are not shown, because they cannot be used.",
+  "args": [
+    "view",
+    "--input",
+    "input.json",
+    "--full",
+    "--tokenizer",
+    "approx"
+  ],
+  "expect": {
+    "text": "d1 \"Test shop\" http://localhost:8000/shop-en.html#confirm\ne1 dialog \"Place this order?\"\ne2 heading \"Place this order?\"\ne3 text \"You will pay 50 birr.\"\ne4 button \"Confirm order\"\ne5 button \"Go back\""
+  },
+  "never_contains": [
+    "TEST-SECRET"
+  ]
+}

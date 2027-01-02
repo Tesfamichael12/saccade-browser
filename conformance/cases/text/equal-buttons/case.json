@@ -1,0 +1,19 @@
+{
+  "protects": "Equal buttons show what they belong to, and the goal finds the right one.",
+  "args": [
+    "budget",
+    "--input",
+    "input.json",
+    "--max-tokens",
+    "24",
+    "--goal",
+    "bag",
+    "--tokenizer",
+    "approx",
+    "--format",
+    "text"
+  ],
+  "expect": {
+    "text": "e3 button \"Add\" in \"Bag 3\" [disabled]\n... 2 more items hidden by the token budget"
+  }
+}

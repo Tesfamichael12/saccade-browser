@@ -1,0 +1,106 @@
+namespace saccade_blood
+
+fn ax(element: i64, role: str, name: str, children: Vec<u64>) -> AxNode {
+    AxNode { element: .Some(element), role: role.clone(), name: name.clone(), children: children.clone() }
+}
+
+fn dom(element: i64, parent: Option<u64>, tag: str, text: str) -> DomNode {
+    DomNode { element, parent, tag: tag.clone(), text: text.clone(), visible: true }
+}
+
+fn frame_of(ax: Vec<AxNode>, dom: Vec<DomNode>) -> RawFrame {
+    RawFrame { document: "D", readable: true, ax: ax.clone(), dom: dom.clone() }
+}
+
+fn lines_of(frames: Vec<RawFrame>) -> Vec<str> {
+    let (observation, _) = view_of_page(RawPage { url: "https://shop.example/", title: "Shop", frames: frames.clone() })
+    let lines: Vec<str> = []
+    for node in observation.nodes {
+        lines.push(render_line(node))
+    }
+    lines
+}
+
+test "text of one paragraph is joined" {
+    let frame = frame_of(
+        [
+            ax(1, "RootWebArea", "Shop", [1]), ax(2, "paragraph", "", [2, 3]),
+            ax(3, "StaticText", "One ", []), ax(4, "StaticText", "two", []),
+        ],
+        [dom(1, .None, "#document", ""), dom(2, .Some(0), "P", ""), dom(3, .Some(1), "#text", "One "), dom(4, .Some(1), "#text", "two")],
+    )
+    assert lines_of([frame]) == ["e1 text \"One two\""]
+}
+
+test "equal buttons are told apart by the text beside them" {
+    let frame = frame_of(
+        [
+            ax(1, "RootWebArea", "Shop", [1, 4]),
+            ax(2, "listitem", "", [2, 3]), ax(3, "StaticText", "Pen", []), ax(4, "button", "Add", []),
+            ax(5, "listitem", "", [5, 6]), ax(6, "StaticText", "Book", []), ax(7, "button", "Add", []),
+        ],
+        [
+            dom(1, .None, "#document", ""),
+            dom(2, .Some(0), "LI", ""), dom(3, .Some(1), "#text", "Pen"), dom(4, .Some(1), "BUTTON", ""),
+            dom(5, .Some(0), "LI", ""), dom(6, .Some(4), "#text", "Book"), dom(7, .Some(4), "BUTTON", ""),
+        ],
+    )
+    let lines = lines_of([frame])
+    assert lines.contains("e2 button \"Add\" in \"Pen\"")
+    assert lines.contains("e4 button \"Add\" in \"Book\"")
+}
+
+test "a frame that cannot be read is mentioned" {
+    let outside = frame_of(
+        [ax(1, "RootWebArea", "Shop", [1]), ax(2, "Iframe", "", [])],
+        [dom(1, .None, "#document", ""), dom(2, .Some(0), "IFRAME", "")],
+    )
+    let inside = RawFrame { document: "F", url: "https://pay.example/x", parent: .Some(0), owner: .Some(2), readable: false }
+    let lines = lines_of([outside, inside])
+    assert lines.len() == 1
+    assert lines[0].contains("pay.example")
+}
+
+test "secrets are removed wherever the browser repeats them" {
+    let field = dom(2, .Some(0), "INPUT", "")
+    field.sensitive = true
+    let input = ax(2, "textbox", "Password", [2])
+    input.value = .Some("secret")
+    let copy = AxNode { role: "StaticText", name: "secret", value: .Some("secret") }
+    let frame = frame_of(
+        [ax(1, "RootWebArea", "Login", [1]), move input, move copy],
+        [dom(1, .None, "#document", ""), move field, dom(3, .Some(1), "#text", "secret")],
+    )
+    remove_secrets(mut frame)
+    assert !std.json.encode(frame).contains("secret")
+    assert std.json.encode(frame).contains("[redacted]")
+    assert std.json.encode(frame).contains("Password")
+}
+
+test "a page snapshot marks secret fields and never copies typed values" {
+    let strings: Vec<str> = ["D", "INPUT", "type", "Password", "block", "visible", "none", "pointer", "typed-secret", "autocomplete", "billing cc-number"]
+    let nodes = SnapshotNodes {
+        parentIndex: [-1, 0],
+        nodeName: [1, 1],
+        backendNodeId: [7, 8],
+        attributes: [[2, 3], [9, 10]],
+    }
+    let layout = SnapshotLayout { nodeIndex: [0, 1], styles: [[4, 5, 6, 7], [4, 5, 6, 7]], bounds: [[0.0, 0.0, 9.0, 9.0], [0.0, 0.0, 9.0, 0.5]], text: [8, 8] }
+    let frames = read_snapshot(Snapshot { documents: [SnapshotDocument { frameId: 0, nodes, layout }], strings })
+    let found = frames.remove("D") ?? Vec.new<DomNode>()
+    assert found.len() == 2
+    assert found[0].sensitive && found[1].sensitive
+    assert found[0].visible && !found[1].visible
+    // The hand cursor is inherited, so only the outer element counts.
+    assert found[0].clickable && !found[1].clickable
+    assert !std.json.encode(found).contains("typed-secret")
+}
+
+test "addresses are completed and never keep a login" {
+    assert complete_url("example.com/a") == "https://example.com/a"
+    assert complete_url("localhost:80") == "http://localhost:80"
+    assert complete_url("file:///a") == "file:///a"
+    assert without_login("https://me:pass@example.com/a@b?c@d") == "https://example.com/a@b?c@d"
+    assert without_login("https://example.com/#x@y") == "https://example.com/#x@y"
+    assert without_login("about:blank") == "about:blank"
+}

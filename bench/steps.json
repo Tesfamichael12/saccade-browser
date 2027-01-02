@@ -1,0 +1,654 @@
+{
+ "about": "Small pages and steps. Every failure must stop at the given step for the given reason, and every correct run must pass. {other-site} is the same server under another name, which the browser treats as another site.",
+ "failures": [
+  {
+   "number": 1,
+   "name": "button does not exist",
+   "pages": {
+    "": "<!DOCTYPE html><title>Case</title><p role=status id=s></p><script>const s=document.getElementById('s')</script><button onclick=\"s.textContent='one'\">First</button>"
+   },
+   "steps": [
+    {
+     "click": "button:First",
+     "expect": {
+      "role": "status",
+      "name": "one"
+     }
+    },
+    {
+     "click": "button:Missing"
+    },
+    {
+     "click": "button:Go"
+    }
+   ],
+   "stops_at": 2,
+   "status": "not_attempted",
+   "error": "target_not_found"
+  },
+  {
+   "number": 2,
+   "name": "button is disabled",
+   "pages": {
+    "": "<!DOCTYPE html><title>Case</title><p role=status id=s></p><script>const s=document.getElementById('s')</script><button onclick=\"s.textContent='one'\">First</button><button disabled>Go</button>"
+   },
+   "steps": [
+    {
+     "click": "button:First",
+     "expect": {
+      "role": "status",
+      "name": "one"
+     }
+    },
+    {
+     "click": "button:Go"
+    }
+   ],
+   "stops_at": 2,
+   "status": "not_attempted",
+   "error": "disabled"
+  },
+  {
+   "number": 3,
+   "name": "button is hidden",
+   "pages": {
+    "": "<!DOCTYPE html><title>Case</title><p role=status id=s></p><script>const s=document.getElementById('s')</script><button id=b>Go</button><button onclick=\"b.style.display='none';s.textContent='hid'\">Hide</button>"
+   },
+   "steps": [
+    {
+     "click": "button:Hide",
+     "expect": {
+      "name": "hid"
+     }
+    },
+    {
+     "click": "e1"
+    }
+   ],
+   "stops_at": 2,
+   "status": "not_attempted",
+   "error": "not_visible"
+  },
+  {
+   "number": 4,
+   "name": "button is covered by a banner",
+   "pages": {
+    "": "<!DOCTYPE html><title>Case</title><p role=status id=s></p><script>const s=document.getElementById('s')</script><button onclick=\"s.textContent='one'\">First</button><button>Go</button><div role=dialog aria-label=Cookies style='position:fixed;inset:0;background:#fff'>We use cookies</div><script>document.querySelector('button').style='position:relative;z-index:9'</script>"
+   },
+   "steps": [
+    {
+     "click": "button:First",
+     "expect": {
+      "role": "status",
+      "name": "one"
+     }
+    },
+    {
+     "click": "button:Go"
+    }
+   ],
+   "stops_at": 2,
+   "status": "not_attempted",
+   "error": "covered_by",
+   "message": "Cookies"
+  },
+  {
+   "number": 5,
+   "name": "two buttons share a name",
+   "pages": {
+    "": "<!DOCTYPE html><title>Case</title><p role=status id=s></p><script>const s=document.getElementById('s')</script><button onclick=\"s.textContent='one'\">First</button><button>Go</button><button>Go</button>"
+   },
+   "steps": [
+    {
+     "click": "button:First",
+     "expect": {
+      "role": "status",
+      "name": "one"
+     }
+    },
+    {
+     "click": "button:Go"
+    }
+   ],
+   "stops_at": 2,
+   "status": "not_attempted",
+   "error": "ambiguous_target"
+  },
+  {
+   "number": 6,
+   "name": "identifier comes from an old document",
+   "pages": {
+    "": "<!DOCTYPE html><title>Case</title><a href=next>Next</a>",
+    "next": "<!DOCTYPE html><title>Case</title><a href=x>Other</a>"
+   },
+   "steps": [
+    {
+     "click": "link:Next",
+     "expect": {
+      "url": "/next"
+     }
+    },
+    {
+     "click": "e1"
+    }
+   ],
+   "stops_at": 2,
+   "status": "not_attempted",
+   "error": "stale_ref"
+  },
+  {
+   "number": 7,
+   "name": "required field is empty",
+   "pages": {
+    "": "<!DOCTYPE html><title>Case</title><h1>Part 1</h1><p role=alert id=a></p><form onsubmit=\"a.textContent='Name is required';return false\"><label>Name <input></label><button>Go</button></form>"
+   },
+   "steps": [
+    {
+     "click": "button:Go",
+     "expect": {
+      "role": "heading",
+      "name": "Part 2"
+     },
+     "timeout_ms": 600
+    },
+    {
+     "click": "button:Register"
+    }
+   ],
+   "stops_at": 1,
+   "status": "failed",
+   "error": "unexpected_result",
+   "message": "Name is required"
+  },
+  {
+   "number": 8,
+   "name": "result text is wrong",
+   "pages": {
+    "": "<!DOCTYPE html><title>Case</title><p role=status id=s></p><script>const s=document.getElementById('s')</script><button onclick=\"s.textContent='Total 90'\">Go</button>"
+   },
+   "steps": [
+    {
+     "click": "button:Go",
+     "expect": {
+      "role": "status",
+      "name": "Total 50"
+     },
+     "timeout_ms": 600
+    }
+   ],
+   "stops_at": 1,
+   "status": "failed",
+   "error": "unexpected_result",
+   "message": "Total 90"
+  },
+  {
+   "number": 9,
+   "name": "dialog appears too late",
+   "pages": {
+    "": "<!DOCTYPE html><title>Case</title><button onclick=\"setTimeout(()=>d.showModal(),2500)\">Go</button><dialog id=d aria-label=Sure>Sure?</dialog>"
+   },
+   "steps": [
+    {
+     "click": "button:Go",
+     "expect": {
+      "role": "dialog"
+     },
+     "timeout_ms": 600
+    }
+   ],
+   "stops_at": 1,
+   "status": "failed",
+   "error": "unexpected_result"
+  },
+  {
+   "number": 10,
+   "name": "unexpected dialog appears",
+   "pages": {
+    "": "<!DOCTYPE html><title>Case</title><button onclick=\"d.showModal()\">Go</button><dialog id=d aria-label='Session expired'>Sign in again</dialog>"
+   },
+   "steps": [
+    {
+     "click": "button:Go",
+     "expect": {
+      "name": "Saved"
+     },
+     "timeout_ms": 600
+    }
+   ],
+   "stops_at": 1,
+   "status": "failed",
+   "error": "unexpected_result",
+   "message": "Session expired"
+  },
+  {
+   "number": 11,
+   "name": "server returns an error page",
+   "pages": {
+    "": "<!DOCTYPE html><title>Case</title><a href=broken>Go</a>",
+    "broken": {
+     "status": 500,
+     "body": "<!DOCTYPE html><title>Case</title><h1>Oops</h1>"
+    }
+   },
+   "steps": [
+    {
+     "click": "link:Go"
+    },
+    {
+     "click": "button:Next"
+    }
+   ],
+   "stops_at": 1,
+   "status": "failed",
+   "error": "http_error",
+   "message": "500"
+  },
+  {
+   "number": 12,
+   "name": "redirect to a sign-in page",
+   "pages": {
+    "": "<!DOCTYPE html><title>Case</title><a href=account>Go</a>",
+    "account": {
+     "status": 302,
+     "location": "login"
+    },
+    "login": "<!DOCTYPE html><title>Case</title><h1>Sign in</h1><label>Password <input type=password></label>"
+   },
+   "steps": [
+    {
+     "click": "link:Go",
+     "expect": {
+      "role": "heading",
+      "name": "Account"
+     },
+     "timeout_ms": 800
+    }
+   ],
+   "stops_at": 1,
+   "status": "failed",
+   "error": "authentication_required"
+  },
+  {
+   "number": 13,
+   "name": "redirect to a site that is not allowed",
+   "pages": {
+    "": "<!DOCTYPE html><title>Case</title><a href=away>Go</a>",
+    "away": {
+     "status": 302,
+     "location": "http://{other-site}/"
+    }
+   },
+   "steps": [
+    {
+     "click": "link:Go",
+     "expect": {
+      "url": "away"
+     },
+     "timeout_ms": 1500
+    }
+   ],
+   "stops_at": 1,
+   "status": "failed",
+   "error": "site_not_allowed",
+   "allowed_sites": [
+    "localhost"
+   ]
+  },
+  {
+   "number": 14,
+   "name": "tab closes during a step",
+   "pages": {
+    "": "<!DOCTYPE html><title>Case</title><button onclick=\"window.open('pop')\">Open</button>",
+    "pop": "<!DOCTYPE html><title>Case</title><h1>Window</h1><button onclick='window.close()'>Go</button>"
+   },
+   "steps": [
+    {
+     "click": "button:Open",
+     "expect": {
+      "role": "heading",
+      "name": "Window"
+     }
+    },
+    {
+     "click": "button:Go",
+     "expect": {
+      "name": "Saved"
+     },
+     "timeout_ms": 800
+    }
+   ],
+   "stops_at": 2,
+   "status": "unknown",
+   "error": "page_closed"
+  },
+  {
+   "number": 15,
+   "name": "browser crashes",
+   "pages": {
+    "": "<!DOCTYPE html><title>Case</title><button>Go</button>"
+   },
+   "steps": [
+    {
+     "click": "button:Go",
+     "expect": {
+      "name": "Paid"
+     },
+     "timeout_ms": 8000
+    }
+   ],
+   "stops_at": 1,
+   "status": "unknown",
+   "error": "browser_crashed",
+   "kill_browser_after_ms": 900
+  },
+  {
+   "number": 16,
+   "name": "frame disappears",
+   "pages": {
+    "": "<!DOCTYPE html><title>Case</title><p role=status id=s></p><script>const s=document.getElementById('s')</script><iframe id=f src=inner></iframe><button onclick=\"f.remove();s.textContent='removed'\">Remove</button>",
+    "inner": "<!DOCTYPE html><title>Case</title><button>Inner</button>"
+   },
+   "steps": [
+    {
+     "click": "button:Remove",
+     "expect": {
+      "name": "removed"
+     }
+    },
+    {
+     "click": "f1/e1"
+    }
+   ],
+   "stops_at": 2,
+   "status": "not_attempted",
+   "error": "frame_detached"
+  },
+  {
+   "number": 17,
+   "name": "page never settles",
+   "pages": {
+    "": "<!DOCTYPE html><title>Case</title><button onclick=\"setInterval(()=>t.textContent=performance.now(),40)\">Go</button><p id=t></p>"
+   },
+   "steps": [
+    {
+     "click": "button:Go",
+     "timeout_ms": 900
+    },
+    {
+     "click": "button:Go"
+    }
+   ],
+   "stops_at": 1,
+   "status": "failed",
+   "error": "not_settled"
+  },
+  {
+   "number": 18,
+   "name": "element is replaced just before the click",
+   "pages": {
+    "": "<!DOCTYPE html><title>Case</title><p role=status id=s></p><script>const s=document.getElementById('s')</script><div id=box></div><script>const draw=()=>{box.innerHTML='<button>Go</button>';box.firstChild.onmouseenter=draw;box.firstChild.onmousemove=draw};draw()</script>"
+   },
+   "steps": [
+    {
+     "click": "button:Go",
+     "expect": {
+      "name": "clicked"
+     },
+     "timeout_ms": 600
+    }
+   ],
+   "stops_at": 1,
+   "status": "not_attempted",
+   "error": "stale_ref"
+  },
+  {
+   "number": 19,
+   "name": "field rejects the typed value",
+   "pages": {
+    "": "<!DOCTYPE html><title>Case</title><label>Age <input oninput=\"this.value=this.value.replace(/[^0-9]/g,'')\"></label>"
+   },
+   "steps": [
+    {
+     "fill": "textbox:Age",
+     "value": "twelve"
+    },
+    {
+     "click": "button:Next"
+    }
+   ],
+   "stops_at": 1,
+   "status": "failed",
+   "error": "value_rejected"
+  },
+  {
+   "number": 20,
+   "name": "action needs confirmation",
+   "pages": {
+    "": "<!DOCTYPE html><title>Case</title><p role=status id=s></p><script>const s=document.getElementById('s')</script><button onclick=\"s.textContent='paid'\">Pay now</button>"
+   },
+   "steps": [
+    {
+     "click": "button:Pay now"
+    }
+   ],
+   "stops_at": 1,
+   "status": "not_attempted",
+   "error": "confirmation_required",
+   "message": "approval",
+   "never": "paid"
+  }
+ ],
+ "correct": [
+  {
+   "name": "slow result",
+   "pages": {
+    "": "<!DOCTYPE html><title>Case</title><p role=status id=s></p><script>const s=document.getElementById('s')</script><button onclick=\"setTimeout(()=>s.textContent='done',1500)\">Go</button>"
+   },
+   "steps": [
+    {
+     "click": "button:Go",
+     "expect": {
+      "role": "status",
+      "name": "done"
+     }
+    }
+   ]
+  },
+  {
+   "name": "recovery closes a banner",
+   "pages": {
+    "": "<!DOCTYPE html><title>Case</title><p role=status id=s></p><script>const s=document.getElementById('s')</script><button onclick=\"s.textContent='done'\">Go</button><div id=c role=dialog aria-label=Cookies style='position:fixed;inset:0;background:#fff'><button onclick='c.remove()'>Accept</button></div>"
+   },
+   "steps": [
+    {
+     "click": "button:Go",
+     "expect": {
+      "name": "done"
+     },
+     "on_fail": [
+      {
+       "click": "button:Accept"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "far down the page",
+   "pages": {
+    "": "<!DOCTYPE html><title>Case</title><p role=status id=s></p><script>const s=document.getElementById('s')</script><div style='height:9000px'></div><button onclick=\"s.textContent='done'\">Go</button><div style='height:9000px'></div>"
+   },
+   "steps": [
+    {
+     "click": "button:Go",
+     "expect": {
+      "name": "done"
+     }
+    }
+   ]
+  },
+  {
+   "name": "button that moves",
+   "pages": {
+    "": "<!DOCTYPE html><title>Case</title><p role=status id=s></p><script>const s=document.getElementById('s')</script><style>@keyframes m{from{margin-left:0}to{margin-left:300px}}button{animation:m .4s}</style><button onclick=\"s.textContent='done'\">Go</button>"
+   },
+   "steps": [
+    {
+     "click": "button:Go",
+     "expect": {
+      "name": "done"
+     }
+    }
+   ]
+  },
+  {
+   "name": "replaced once under the mouse",
+   "pages": {
+    "": "<!DOCTYPE html><title>Case</title><p role=status id=s></p><script>const s=document.getElementById('s')</script><div id=box></div><script>const draw=()=>{box.innerHTML='<button>Go</button>';box.firstChild.onclick=()=>s.textContent='done'};draw();box.onmouseenter=draw</script>"
+   },
+   "steps": [
+    {
+     "click": "button:Go",
+     "expect": {
+      "name": "done"
+     }
+    }
+   ]
+  },
+  {
+   "name": "styled checkbox",
+   "pages": {
+    "": "<!DOCTYPE html><title>Case</title><label><input type=checkbox style='position:absolute;width:0;height:0;opacity:0'><b>Agree</b></label>"
+   },
+   "steps": [
+    {
+     "click": "checkbox:Agree",
+     "expect": {
+      "role": "checkbox",
+      "states": [
+       "checked"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "phone number formatted while typing",
+   "pages": {
+    "": "<!DOCTYPE html><title>Case</title><label>Phone <input oninput=\"const d=this.value.replace(/[^0-9]/g,'');this.value=d.replace(/(..)(?=.)/g,'$1 ')\"></label>"
+   },
+   "steps": [
+    {
+     "fill": "textbox:Phone",
+     "value": "0911223344",
+     "expect": {
+      "role": "textbox",
+      "value": "09 11 22 33 44"
+     }
+    }
+   ]
+  },
+  {
+   "name": "choose, date and keys",
+   "pages": {
+    "": "<!DOCTYPE html><title>Case</title><p role=status id=s></p><script>const s=document.getElementById('s')</script><label>City <select><option>Adama<option>Hawassa</select></label><label>Day <input type=date></label><label>Name <input onkeydown=\"if(event.key==='Enter')s.textContent='sent '+this.value\" value=old></label>"
+   },
+   "steps": [
+    {
+     "select": "combobox:City",
+     "option": "Hawassa",
+     "expect": {
+      "role": "combobox",
+      "value": "Hawassa"
+     }
+    },
+    {
+     "fill": "date:Day",
+     "value": "2027-01-05",
+     "expect": {
+      "role": "date",
+      "value": "2027-01-05"
+     }
+    },
+    {
+     "fill": "textbox:Name",
+     "value": "ሰላም"
+    },
+    {
+     "press": "Enter",
+     "on": "textbox:Name",
+     "expect": {
+      "name": "sent ሰላም"
+     }
+    }
+   ]
+  },
+  {
+   "name": "question in a browser dialog",
+   "pages": {
+    "": "<!DOCTYPE html><title>Case</title><p role=status id=s></p><script>const s=document.getElementById('s')</script><button onclick=\"s.textContent=confirm('Sure?')?'yes':'no'\">Go</button>"
+   },
+   "steps": [
+    {
+     "click": "button:Go",
+     "accept_dialog": true,
+     "expect": {
+      "name": "yes"
+     }
+    },
+    {
+     "click": "button:Go",
+     "expect": {
+      "name": "no"
+     }
+    }
+   ]
+  },
+  {
+   "name": "live connection does not block",
+   "pages": {
+    "": "<!DOCTYPE html><title>Case</title><p role=status id=s></p><script>const s=document.getElementById('s')</script><script>new EventSource('live')</script><button onclick=\"s.textContent='done'\">Go</button>",
+    "live": {
+     "hang": true
+    }
+   },
+   "steps": [
+    {
+     "click": "button:Go"
+    },
+    {
+     "click": "button:Go"
+    }
+   ]
+  },
+  {
+   "name": "inside frames",
+   "pages": {
+    "": "<!DOCTYPE html><title>Case</title><div style='height:700px'></div><iframe src='http://{other-site}/inner' height=400></iframe><iframe src=inner></iframe>",
+    "inner": "<!DOCTYPE html><title>Case</title><div style='height:300px'></div><p role=status id=s></p><script>const s=document.getElementById('s')</script><label>Note <input></label><button onclick=\"s.textContent='got '+document.querySelector('input').value\">Go</button>"
+   },
+   "steps": [
+    {
+     "fill": "f1/e1",
+     "value": "hello"
+    },
+    {
+     "click": "f1/e2",
+     "expect": {
+      "name": "got hello"
+     }
+    },
+    {
+     "fill": "f2/e1",
+     "value": "bye"
+    },
+    {
+     "click": "f2/e2",
+     "expect": {
+      "name": "got bye"
+     }
+    }
+   ]
+  }
+ ]
+}

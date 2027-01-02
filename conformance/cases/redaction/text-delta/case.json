@@ -1,0 +1,19 @@
+{
+  "protects": "A text change report hides both values.",
+  "args": [
+    "diff",
+    "--before",
+    "before.json",
+    "--after",
+    "after.json",
+    "--format",
+    "text"
+  ],
+  "expect": {
+    "text": "~ e1 textbox \"Password\" value=\"[redacted]\" -> e1 textbox \"Password\" value=\"[redacted]\""
+  },
+  "never_contains": [
+    "PLANTED-SECRET-1",
+    "PLANTED-SECRET-2"
+  ]
+}

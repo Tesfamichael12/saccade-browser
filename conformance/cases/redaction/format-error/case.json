@@ -1,0 +1,20 @@
+{
+  "protects": "A format error does not quote the input.",
+  "args": [
+    "budget",
+    "--input",
+    "input.json",
+    "--max-tokens",
+    "100",
+    "--tokenizer",
+    "approx",
+    "--format",
+    "json"
+  ],
+  "expect": {
+    "error": "invalid_json"
+  },
+  "never_contains": [
+    "90210447"
+  ]
+}

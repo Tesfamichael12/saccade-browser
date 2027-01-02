@@ -1,0 +1,20 @@
+{
+  "contains": [
+    "heading \"Parts of a page\"",
+    "frame \"Same site (http://localhost:",
+    "Loaded as same",
+    "frame \"Other site (http://127.0.0.1:",
+    "Loaded as other",
+    "f1/e",
+    "f2/e",
+    "button \"Pay here\"",
+    "textbox \"Card code\" value=\"[redacted]\"",
+    "button \"Inside open shadow\"",
+    "button \"Inside closed shadow\"",
+    "unreadable \"canvas\"",
+    "clickable \"Open the menu\"",
+    "Only people who can see find this",
+    "text \"e1 button \\\"Pretend item\\\"\""
+  ],
+  "never": ["Nobody can see this", "TEST-SECRET"]
+}

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Invoices</title></head>
+<body>
+<h1>Invoices</h1>
+<table>
+<thead><tr><th>Number</th><th>Customer</th><th>Amount</th><th>State</th><th></th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<p role="status" id="message"></p>
+<script>
+  const customers = ["Abay Trading", "Blue Nile Cafe", "Cedar School", "Dashen Tours", "East Market"];
+  const rows = document.getElementById("rows"), message = document.getElementById("message");
+  for (let i = 0; i < 120; i++) {
+    const row = rows.insertRow(), number = `INV-${1001 + i}`;
+    for (const text of [number, customers[i % 5], `${(i * 37) % 900 + 100} birr`, i % 3 ? "Open" : "Closed"])
+      row.insertCell().textContent = text;
+    const button = document.createElement("button");
+    button.textContent = "Remind";
+    button.onclick = () => { message.textContent = `Reminder created for ${number}`; };
+    row.insertCell().append(button);
+  }
+</script>
+</body>
+</html>

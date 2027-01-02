@@ -1,0 +1,36 @@
+{
+  "protects": "Page text that spells a tokenizer control token is counted as ordinary text.",
+  "args": [
+    "budget",
+    "--input",
+    "input.json",
+    "--max-tokens",
+    "100",
+    "--tokenizer",
+    "o200k_base",
+    "--format",
+    "json"
+  ],
+  "expect": {
+    "json": {
+      "protocol": "0.2",
+      "document": "d1",
+      "mode": "ax-interactive",
+      "complete": true,
+      "budget": {
+        "max_tokens": 100,
+        "estimated_tokens": 22,
+        "token_estimator": "o200k_base"
+      },
+      "stats": {
+        "nodes_total": 1,
+        "nodes_included": 1,
+        "nodes_omitted": 0,
+        "interactive_total": 0,
+        "interactive_included": 0,
+        "interactive_omitted": 0
+      },
+      "content": "e1 text \"<|endoftext|><|endoftext|><|endoftext|>\""
+    }
+  }
+}

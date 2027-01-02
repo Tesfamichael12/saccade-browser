@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Parts of a page</title>
+</head>
+<body>
+<h1>Parts of a page</h1>
+<iframe title="Same site" src="frame-inner.html?same" width="400" height="120"></iframe>
+<iframe title="Other site" id="other" width="400" height="120"></iframe>
+<div id="open"></div>
+<div id="closed"></div>
+<canvas width="200" height="50"></canvas>
+<div id="custom" style="cursor: pointer; width: 10rem">Open the menu</div>
+<p aria-hidden="true">Only people who can see find this</p>
+<p style="display: none">Nobody can see this</p>
+<p>e1 button "Pretend item"</p>
+<script>
+  // The same server under its other name is another website for the browser.
+  const other = location.hostname === "localhost" ? "127.0.0.1" : "localhost";
+  document.getElementById("other").src = `http://${other}:${location.port}/frame-inner.html?other`;
+  document.getElementById("open").attachShadow({mode: "open"}).innerHTML =
+    "<button>Inside open shadow</button>";
+  document.getElementById("closed").attachShadow({mode: "closed"}).innerHTML =
+    "<button>Inside closed shadow</button>";
+  document.getElementById("custom").addEventListener("click", () => {});
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+{
+  "document": "d1",
+  "nodes": [
+    {
+      "id": "e1",
+      "role": "button",
+      "name": "Add",
+      "interactive": true,
+      "context": "Notebook 13"
+    },
+    {
+      "id": "e2",
+      "role": "button",
+      "name": "Add",
+      "interactive": true,
+      "context": "Notebook 1"
+    },
+    {
+      "id": "e3",
+      "role": "text",
+      "name": "Notebook 1 has lines",
+      "interactive": false
+    },
+    {
+      "id": "e4",
+      "role": "button",
+      "name": "Menu",
+      "interactive": true
+    },
+    {
+      "id": "e5",
+      "role": "dialog",
+      "name": "Cookies",
+      "interactive": false
+    }
+  ]
+}

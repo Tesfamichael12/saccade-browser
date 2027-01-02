@@ -1,0 +1,51 @@
+{
+  "protects": "Added, changed, removed and unchanged items are reported.",
+  "args": [
+    "diff",
+    "--before",
+    "before.json",
+    "--after",
+    "after.json",
+    "--format",
+    "json"
+  ],
+  "expect": {
+    "json": {
+      "baseline_document": "d1",
+      "current_document": "d1",
+      "added": [
+        {
+          "id": "e4",
+          "role": "text",
+          "name": "New"
+        }
+      ],
+      "changed": [
+        {
+          "id": "e2",
+          "before": {
+            "id": "e2",
+            "role": "button",
+            "name": "Cart (0)",
+            "interactive": true
+          },
+          "after": {
+            "id": "e2",
+            "role": "button",
+            "name": "Cart (1)",
+            "interactive": true
+          }
+        }
+      ],
+      "removed": [
+        {
+          "id": "e3",
+          "role": "text",
+          "name": "Old"
+        }
+      ],
+      "restored": [],
+      "unchanged": 1
+    }
+  }
+}

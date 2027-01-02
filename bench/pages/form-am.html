@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="utf-8">
+<title>መለያ ይፍጠሩ</title>
+<style>
+  fieldset[hidden] { display: none; }
+  .dots { -webkit-text-security: disc; }
+</style>
+</head>
+<body>
+<h1>መለያ ይፍጠሩ</h1>
+<p id="progress">ደረጃ 1 ከ 5</p>
+<form id="form">
+  <fieldset>
+    <legend>ስለ እርስዎ</legend>
+    <label>ሙሉ ስም <input name="name" required value="አበበ ከበደ"></label>
+    <label>ኢሜይል <input name="email" type="email" required aria-invalid="true" value="abebe@"></label>
+  </fieldset>
+  <fieldset hidden>
+    <legend>የመግቢያ ዝርዝሮች</legend>
+    <label>የይለፍ ቃል <input name="password" type="password" value="TEST-SECRET-password"></label>
+    <label>የይለፍ ቃል ይድገሙ
+      <input name="repeat" type="text" autocomplete="new-password" value="TEST-SECRET-repeat"></label>
+    <label>ከኤስኤምኤስ የመጣ ኮድ
+      <input name="code" autocomplete="one-time-code" value="TEST-SECRET-code"></label>
+    <button type="button" id="show">የይለፍ ቃል አሳይ</button>
+  </fieldset>
+  <fieldset hidden>
+    <legend>ክፍያ</legend>
+    <label>የካርድ ቁጥር <input name="card" autocomplete="billing cc-number" value="TEST-SECRET-card"></label>
+    <label>ፒን <input name="pin" class="dots" value="TEST-SECRET-pin"></label>
+  </fieldset>
+  <fieldset hidden>
+    <legend>ምርጫዎች</legend>
+    <label>ከተማ
+      <select name="city"><option>አዲስ አበባ</option><option selected>ሀዋሳ</option></select></label>
+    <label><input type="checkbox" name="news" checked> ዜና ላኩልኝ</label>
+    <label><input type="radio" name="plan"> ነፃ</label>
+    <label><input type="radio" name="plan" checked> ተማሪ</label>
+    <label>ማስታወሻ <textarea name="notes">መስመር አንድ</textarea></label>
+  </fieldset>
+  <fieldset hidden>
+    <legend>ጨርስ</legend>
+    <label><input type="checkbox" name="terms" required> ውሎቹን እቀበላለሁ</label>
+    <button>መለያ ፍጠር</button>
+  </fieldset>
+  <button type="button" id="back" disabled>ተመለስ</button>
+  <button type="button" id="next">ቀጣይ</button>
+</form>
+<script>
+  const steps = [...document.querySelectorAll("fieldset")];
+  let step = 0;
+  function go(to) {
+    step = Math.max(0, Math.min(steps.length - 1, to));
+    steps.forEach((part, index) => { part.hidden = index !== step; });
+    document.getElementById("progress").textContent = `ደረጃ ${step + 1} ከ ${steps.length}`;
+    document.getElementById("back").disabled = step === 0;
+    document.getElementById("next").disabled = step === steps.length - 1;
+  }
+  document.getElementById("form").onsubmit = () => {
+    document.getElementById("progress").textContent = "መለያው ተፈጥሯል";
+    return false;
+  };
+  document.getElementById("back").onclick = () => go(step - 1);
+  document.getElementById("next").onclick = () => go(step + 1);
+  document.getElementById("show").onclick = () => { document.forms[0].password.type = "text"; };
+  // #all shows every step at once, and #2 opens the second step.
+  if (location.hash === "#all") steps.forEach(part => { part.hidden = false; });
+  else if (location.hash) go(Number(location.hash.slice(1)) - 1);
+</script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Tesfamichael12/saccade-browser/schemas/trace-manifest.schema.json",
+  "title": "Saccade trace manifest",
+  "description": "The file manifest.json inside a trace.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "saccade",
+    "browser",
+    "url",
+    "settings",
+    "started_ms",
+    "seed",
+    "seen",
+    "removed",
+    "left_out",
+    "files"
+  ],
+  "properties": {
+    "format": {
+      "const": 1
+    },
+    "saccade": {
+      "type": "string"
+    },
+    "browser": {
+      "type": "string"
+    },
+    "url": {
+      "type": "string"
+    },
+    "settings": {
+      "type": "object"
+    },
+    "started_ms": {
+      "type": "integer"
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "timezone": {
+      "type": "string"
+    },
+    "seen": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "removed": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "left_out": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "size",
+          "sha256"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    }
+  }
+}

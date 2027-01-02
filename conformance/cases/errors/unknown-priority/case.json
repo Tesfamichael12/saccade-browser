@@ -1,0 +1,17 @@
+{
+  "protects": "An unknown priority is refused, not guessed.",
+  "args": [
+    "budget",
+    "--input",
+    "input.json",
+    "--max-tokens",
+    "100",
+    "--tokenizer",
+    "approx",
+    "--format",
+    "json"
+  ],
+  "expect": {
+    "error": "invalid_json"
+  }
+}

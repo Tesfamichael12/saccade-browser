@@ -1,0 +1,29 @@
+{
+  "document": "d1",
+  "nodes": [
+    {
+      "id": "e1",
+      "role": "button",
+      "name": "Add",
+      "interactive": true,
+      "context": "Notebook 1"
+    },
+    {
+      "id": "e2",
+      "role": "button",
+      "name": "Add",
+      "interactive": true,
+      "context": "Pen \"2\""
+    },
+    {
+      "id": "e3",
+      "role": "button",
+      "name": "Add",
+      "interactive": true,
+      "context": "Bag 3",
+      "states": [
+        "disabled"
+      ]
+    }
+  ]
+}

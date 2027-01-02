@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Test shop</title>
+<style>
+  body { font-family: sans-serif; max-width: 60rem; margin: auto; }
+  td, th { padding: .3rem 1rem; text-align: left; }
+  #later { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Test shop</h1>
+  <nav><a href="#products">Products</a> <a href="#help">Help</a></nav>
+  <button id="cart">Cart (0)</button>
+  <label>Search <input type="search" name="q" value="paper"></label>
+</header>
+<main id="products">
+  <h2>Products</h2>
+  <p>Free delivery for orders <b>over 500</b> birr. <a href="#terms">Terms</a> apply.</p>
+  <table>
+    <thead><tr><th>Item</th><th>Price</th><th>Action</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <button id="checkout" disabled>Checkout</button>
+  <div id="later">Secret discount, not visible yet</div>
+</main>
+<div role="status" id="message"></div>
+<dialog id="confirm" aria-labelledby="ask">
+  <h2 id="ask">Place this order?</h2>
+  <p>You will pay <span id="total">0</span> birr.</p>
+  <button id="yes">Confirm order</button>
+  <button id="no">Go back</button>
+</dialog>
+<script>
+  const names = ["Notebook", "Pen", "Bag", "Lamp"];
+  let count = 0, total = 0;
+  // Replaces every row, like many modern pages do after each change.
+  function draw() {
+    rows.replaceChildren(...Array.from({length: 40}, (_, i) => {
+      const name = `${names[i % 4]} ${i + 1}`, price = 50 + i * 5;
+      const row = document.createElement("tr");
+      row.innerHTML = `<td>${name}</td><td>${price} birr</td><td><button>Add</button></td>`;
+      row.querySelector("button").onclick = () => {
+        count++; total += price;
+        cart.textContent = `Cart (${count})`;
+        message.textContent = `${name} was added to your cart`;
+        checkout.disabled = false;
+      };
+      return row;
+    }));
+  }
+  const rows = document.getElementById("rows"), cart = document.getElementById("cart"),
+    message = document.getElementById("message"), checkout = document.getElementById("checkout"),
+    dialog = document.getElementById("confirm");
+  checkout.onclick = () => {
+    document.getElementById("total").textContent = total;
+    dialog.showModal();
+  };
+  document.getElementById("yes").onclick = () => {
+    dialog.close();
+    message.textContent = "Order placed";
+  };
+  document.getElementById("no").onclick = () => dialog.close();
+  draw();
+  if (location.hash === "#confirm") {
+    rows.querySelector("button").click();
+    checkout.click();
+  }
+</script>
+</body>
+</html>

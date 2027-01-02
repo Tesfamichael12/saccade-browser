@@ -10,6 +10,8 @@ pub struct Node {
     interactive: bool = false
     priority: Option<str> = .None
     sensitive: bool = false
+    states: Vec<str> = []
+    context: Option<str> = .None
 }
 
 /// A page observation.
@@ -26,28 +28,200 @@ pub struct Observation {
 struct Ranked {
     index: u64
     priority: u64
-    goal_match: bool
+    goal_score: u64
+}
+
+/// A refused request. The code is stable and matches the Rust version; the message may change.
+@derive(Eq, Show)
+pub struct Fault {
+    pub code: str
+    pub message: str
+}
+
+/// Token accounting for one view.
+@derive(std.Json, Eq, Show)
+pub struct BudgetStats {
+    pub max_tokens: u64
+    pub estimated_tokens: u64
+    pub token_estimator: str
+}
+
+/// What a view includes and omits.
+@derive(std.Json, Eq, Show)
+pub struct ObservationStats {
+    pub nodes_total: u64
+    pub nodes_included: u64
+    pub nodes_omitted: u64
+    pub interactive_total: u64
+    pub interactive_included: u64
+    pub interactive_omitted: u64
+}
+
+/// An item whose text was shortened because it is larger than the whole budget.
+@derive(std.Json, Eq, Show)
+pub struct TruncatedNode {
+    pub id: str
+    pub hidden_chars: u64
 }
 
 /// Result of fitting an observation into a token budget.
-@derive(Eq, Show)
+@derive(std.Json, Eq, Show)
 pub struct BudgetResult {
-    pub content: str
-    pub estimated_tokens: u64
-    pub nodes_included: u64
-    pub nodes_omitted: u64
+    pub protocol: str
+    pub document: str
+    @std.Json(omit_empty)
+    pub url: Option<str>
+    @std.Json(omit_empty)
+    pub title: Option<str>
+    pub mode: str
+    @std.Json(omit_empty)
+    pub goal: Option<str>
     pub complete: bool
-    pub next_cursor: u64
+    pub budget: BudgetStats
+    pub stats: ObservationStats
+    pub content: str
+    @std.Json(omit_empty)
+    pub truncated: Vec<TruncatedNode>
+    @std.Json(omit_empty)
+    pub next_cursor: Option<str>
 }
 
-/// Escape a text value for one compact observation line.
+/// Protocol version implemented by this program.
+pub fn protocol_version() -> str {
+    "0.2"
+}
+
+/// The value that may be shown: a placeholder when the node is sensitive.
+pub fn visible_value(node: Node) -> Option<str> {
+    if node.value is .Some(value) {
+        if node.sensitive {
+            return .Some("[redacted]")
+        }
+        return .Some(value.clone())
+    }
+    .None
+}
+
+/// Escape a text value for one compact observation line and drop control characters.
 pub fn escape_text(input: str) -> str {
-    let out = input.replace("\\", "\\\\")
-    out = out.replace("\"", "\\\"")
-    out = out.replace("\n", " ")
-    out = out.replace("\r", " ")
-    out = out.replace("\t", " ")
+    let out = ""
+    let start: u64 = 0
+    let i: u64 = 0
+    while i < input.len() {
+        let byte = input.byte(i)
+        let width: u64 = 1
+        let special = true
+        let replacement = ""
+        if byte == 34 {
+            replacement = "\\\""
+        } else if byte == 92 {
+            replacement = "\\\\"
+        } else if byte == 9 || byte == 10 || byte == 13 {
+            replacement = " "
+        } else if byte == 194 && input.byte(i + 1) < 160 {
+            // U+0080 to U+009F are control characters stored in two bytes.
+            width = 2
+        } else if byte >= 32 && byte != 127 {
+            special = false
+        }
+        if special {
+            out.push(input[start..i])
+            out.push(replacement)
+            start = i + width
+        }
+        i += width
+    }
+    out.push(input[start..input.len()])
     out
+}
+
+fn char_count(text: str) -> u64 {
+    let characters: u64 = 0
+    for _ in text.chars() {
+        characters += 1
+    }
+    characters
+}
+
+/// The first `keep` characters of a text.
+fn first_chars(text: str, keep: u64) -> str {
+    let end: u64 = 0
+    let taken: u64 = 0
+    while end < text.len() && taken < keep {
+        end += 1
+        while end < text.len() && !text.is_char_boundary(end) {
+            end += 1
+        }
+        taken += 1
+    }
+    text[0..end]
+}
+
+fn is_valid_identifier(text: str) -> bool {
+    for i in 0..text.len() {
+        let b = text.byte(i)
+        let letter = (b >= 97 && b <= 122) || (b >= 65 && b <= 90)
+        let digit = b >= 48 && b <= 57
+        // Also : / _ - and .
+        if !letter && !digit && b != 58 && b != 47 && b != 95 && b != 45 && b != 46 {
+            return false
+        }
+    }
+    text.len() > 0
+}
+
+/// Check identifiers, roles and uniqueness.
+pub fn validate(observation: Observation) fails { Fault } {
+    if !is_valid_identifier(observation.document) {
+        fail Fault { code: "invalid_observation", message: "document identifier is empty or has unsupported characters" }
+    }
+    let seen = Set.new<str>()
+    for i in 0..observation.nodes.len() {
+        let id = observation.nodes[i].id.clone()
+        if !is_valid_identifier(id) {
+            fail Fault { code: "invalid_observation", message: "node identifier at index $i is empty or has unsupported characters" }
+        }
+        if observation.nodes[i].role.trim().len() == 0 {
+            fail Fault { code: "invalid_observation", message: "node '$id' at index $i has an empty role" }
+        }
+        if !seen.insert(id) {
+            fail Fault { code: "invalid_observation", message: "duplicate node identifier at index $i" }
+        }
+    }
+}
+
+/// Decode an observation. The message never quotes the input, which may hold a secret.
+pub fn decode_observation(text: str) -> Observation fails { Fault } {
+    let observation = try {
+        std.json.decode<Observation>(text)?
+    } catch {
+        std.json.Bad { .. } => {
+            fail Fault { code: "invalid_json", message: "the input does not match the expected JSON format" }
+        },
+    }
+    let modes: Vec<str> = ["ax-interactive", "ax-full", "text", "screenshot", "html", "diff"]
+    if !modes.contains(observation.mode) {
+        fail Fault { code: "invalid_json", message: "the observation mode is unknown" }
+    }
+    let priorities: Vec<str> = ["dialog", "control", "heading", "text"]
+    let known_states: Vec<str> = [
+        "checked", "mixed", "pressed", "selected", "expanded", "collapsed",
+        "disabled", "readonly", "required", "invalid",
+    ]
+    for i in 0..observation.nodes.len() {
+        if observation.nodes[i].priority is .Some(priority) {
+            if !priorities.contains(priority) {
+                fail Fault { code: "invalid_json", message: "node at index $i has an unknown priority" }
+            }
+        }
+        for state in observation.nodes[i].states {
+            if !known_states.contains(state) {
+                fail Fault { code: "invalid_json", message: "node at index $i has an unknown state" }
+            }
+        }
+    }
+    validate(observation)?
+    observation
 }
 
 /// Infer the numeric priority of a node: 0 dialog, 1 control, 2 heading, 3 text.
@@ -70,40 +244,129 @@ pub fn priority_of(node: Node) -> u64 {
     }
 }
 
-/// True when a node matches the optional goal string or any goal word longer than two characters.
-pub fn goal_matches(node: Node, goal: Option<str>) -> bool {
-    let .Some(raw) = goal else { return false }
-    let lowered = std.text.lower(raw.trim())
-    if lowered.len() == 0 {
-        return false
+/// The words of a text, for matching a goal.
+fn words_of(text: str) -> Vec<str> {
+    let spaced = text.clone()
+    for mark in ["\t", "\n", "\r", ",", ".", ";", ":", "!", "?", "(", ")", "\"", "'", "፣", "።", "፤", "፡"] {
+        spaced = spaced.replace(mark, " ")
     }
-
-    let name = std.text.lower(node.name)
-    if name.contains(lowered) {
-        return true
-    }
-    for term in lowered.split(" ") {
-        if term.len() > 2 && name.contains(term) {
-            return true
+    let words: Vec<str> = []
+    for word in spaced.split(" ") {
+        if word.len() > 0 {
+            words.push(word.clone())
         }
     }
-    false
+    words
+}
+
+/// Very short words are part of many others. Amharic words need fewer letters than English ones.
+fn is_distinctive(word: str) -> bool {
+    let characters = char_count(word)
+    let is_ascii = word.len() == characters
+    characters >= (if is_ascii { 3 } else { 2 })
+}
+
+/// How well a node fits the goal: 3 for the whole phrase, and for each word of the goal 2 when the
+/// node has the same word, or 1 when it is a part of the text.
+pub fn goal_score(node: Node, goal: Option<str>) -> u64 {
+    let .Some(raw) = goal else { return 0 }
+    let phrase = std.text.lower(raw.trim()).replace("\t", " ").replace("\n", " ").replace("\r", " ")
+    if phrase.len() == 0 {
+        return 0
+    }
+
+    // A line break keeps a goal from matching across the two texts.
+    let context = node.context ?? ""
+    let text = std.text.lower("${node.name}\n$context")
+    let score: u64 = if text.contains(phrase) { 3 } else { 0 }
+    let words = words_of(text)
+    for term in words_of(phrase) {
+        let same = false
+        for word in words {
+            if word == term {
+                same = true
+                break
+            }
+        }
+        if same {
+            score += 2
+        } else if is_distinctive(term) && text.contains(term) {
+            score += 1
+        }
+    }
+    score
+}
+
+/// States such as ` [checked, required]`, outside the quotes so page text cannot imitate them.
+fn render_states(node: Node) -> str {
+    if node.states.len() == 0 {
+        return ""
+    }
+    let out = " ["
+    for i in 0..node.states.len() {
+        if i > 0 {
+            out.push(", ")
+        }
+        out.push(node.states[i])
+    }
+    out.push("]")
+    out
 }
 
 /// Render one node as a compact line.
 pub fn render_line(node: Node) -> str {
     let safe_name = escape_text(node.name)
-    if node.value is .Some(value) {
-        if node.sensitive {
-            return "${node.id} ${node.role} \"$safe_name\" value=\"[redacted]\""
-        }
+    let line = "${node.id} ${node.role} \"$safe_name\""
+    if visible_value(node) is .Some(value) {
         let safe_value = escape_text(value)
-        return "${node.id} ${node.role} \"$safe_name\" value=\"$safe_value\""
+        line.push(" value=\"$safe_value\"")
     }
-    "${node.id} ${node.role} \"$safe_name\""
+    if node.context is .Some(context) {
+        let safe_context = escape_text(context)
+        line.push(" in \"$safe_context\"")
+    }
+    line.push(render_states(node))
+    line
 }
 
-/// Rank node indices by priority, then goal match, then original document order.
+/// Characters of name, visible value and context that a shortened line can keep.
+fn text_chars(node: Node) -> u64 {
+    let value = visible_value(node) ?? ""
+    let context = node.context ?? ""
+    char_count(node.name) + char_count(value) + char_count(context)
+}
+
+/// Render a node with only the first `keep` characters of its name, value and context. The identifier and
+/// role are always kept, and the cut marker is outside the quotes so page text cannot imitate it.
+pub fn render_shortened(node: Node, keep: u64) -> str {
+    let total = text_chars(node)
+    if keep >= total {
+        return render_line(node)
+    }
+    let name_chars = char_count(node.name)
+    let safe_name = escape_text(first_chars(node.name, keep))
+    let line = "${node.id} ${node.role} \"$safe_name\""
+    if keep > name_chars {
+        let value = visible_value(node) ?? ""
+        let safe_value = escape_text(first_chars(value, keep - name_chars))
+        if safe_value.len() > 0 {
+            line.push(" value=\"$safe_value\"")
+        }
+        let used = name_chars + char_count(value)
+        if keep > used {
+            let context = node.context ?? ""
+            let safe_context = escape_text(first_chars(context, keep - used))
+            line.push(" in \"$safe_context\"")
+        }
+    }
+    line.push(render_states(node))
+    let hidden = total - keep
+    line.push(" [cut: $hidden characters hidden]")
+    line
+}
+
+/// Rank node indices: messages and dialogs first, then the best goal matches, then by priority and
+/// original document order.
 pub fn rank_nodes(observation: Observation, goal: Option<str>) -> Vec<Ranked> {
     let ranked: Vec<Ranked> = Vec.with_capacity(observation.nodes.len())
     for i in 0..observation.nodes.len() {
@@ -111,17 +374,21 @@ pub fn rank_nodes(observation: Observation, goal: Option<str>) -> Vec<Ranked> {
         ranked.push(Ranked {
             index: i,
             priority: priority_of(node),
-            goal_match: goal_matches(node, goal),
+            goal_score: goal_score(node, goal),
         })
     }
 
     ranked.sort_by { a, b =>
-        if a.priority < b.priority {
+        if (a.priority == 0) != (b.priority == 0) {
+            if a.priority == 0 { .Less } else { .Greater }
+        } else if a.goal_score > b.goal_score {
+            .Less
+        } else if a.goal_score < b.goal_score {
+            .Greater
+        } else if a.priority < b.priority {
             .Less
         } else if a.priority > b.priority {
             .Greater
-        } else if a.goal_match != b.goal_match {
-            if a.goal_match { .Less } else { .Greater }
         } else if a.index < b.index {
             .Less
         } else if a.index > b.index {
@@ -180,7 +447,7 @@ pub fn delta(
 
     let baseline_index = index_nodes(baseline)
     let current_index = index_nodes(current)
-    let history_index = if earlier is .Some(previous) {
+    let history_index = if earlier is .Some(previous) && previous.document == current.document {
         index_nodes(previous)
     } else {
         Map.new<str, u64>()
@@ -230,203 +497,573 @@ pub fn delta(
     }
 }
 
-/// Deterministic approximate token count: ceil(Unicode scalar values / 4).
-pub fn approx_tokens(text: str) -> u64 {
-    let characters: u64 = 0
-    for _ in text.chars() {
-        characters += 1
+/// A 32-bit FNV-1a hash of a text, continued from `hash`. It finds mistakes, not attacks.
+@overflow(wrap)
+fn fnv1a(hash: u32, text: str) -> u32 {
+    let bytes: [u8] = text
+    let result = hash
+    for i in 0..bytes.len() {
+        result = (result ^ bytes[i].to_u32()) * 16777619u32
     }
-    if characters == 0 {
-        0
-    } else {
-        (characters + 3) / 4
+    result
+}
+
+/// Identifies one ranked view: its document, goal and lines.
+fn fingerprint(observation: Observation, ranked: Vec<Ranked>, goal: Option<str>) -> str {
+    let hash = fnv1a(2166136261u32, observation.document)
+    hash = fnv1a(hash, "\n")
+    hash = fnv1a(hash, goal ?? "")
+    hash = fnv1a(hash, "\n")
+    for i in 0..ranked.len() {
+        hash = fnv1a(hash, render_line(observation.nodes[ranked[i].index]))
+        hash = fnv1a(hash, "\n")
     }
+    let digits = "0123456789abcdef"
+    let out = ""
+    for i in 0..8u32 {
+        let digit = ((hash >> (28u32 - i * 4u32)) & 15u32).to_u64()
+        out.push(digits[digit..digit + 1])
+    }
+    out
+}
+
+/// Position of a cursor such as `v1.5.1a2b3c4d`, which must belong to this ranked view.
+fn cursor_position(cursor: str, print: str, total: u64) -> u64 fails { Fault } {
+    let parts = cursor.split(".")
+    let good = parts.len() == 3 && parts[0] == "v1" && parts[2].len() == 8
+        && only_bytes(parts[2], "0123456789abcdef") && parts[1].len() > 0
+        && only_bytes(parts[1], "0123456789")
+    if !good {
+        fail Fault { code: "invalid_cursor", message: "the cursor cannot be read; start again without one" }
+    }
+    if parts[2] != print {
+        fail Fault {
+            code: "stale_cursor",
+            message: "the page or goal has changed since this cursor was made; take a new view",
+        }
+    }
+    let position = std.num.parse_u64(parts[1]) ?? std.u64.MAX
+    if position > total {
+        fail Fault { code: "invalid_cursor", message: "the cursor is past the end of $total items" }
+    }
+    position
+}
+
+fn only_bytes(text: str, allowed: str) -> bool {
+    for i in 0..text.len() {
+        let found = false
+        for j in 0..allowed.len() {
+            found = found || allowed.byte(j) == text.byte(i)
+        }
+        if !found {
+            return false
+        }
+    }
+    true
+}
+
+fn omission_marker(omitted: u64) -> str {
+    let suffix = if omitted == 1 { "" } else { "s" }
+    "... $omitted more item$suffix hidden by the token budget"
 }
 
 /// Render selected node indices in document order with an explicit omission marker.
 pub fn render_content(observation: Observation, selected: [u64], omitted: u64) -> str {
     let ordered = selected.to_vec()
     ordered.sort()
-    let lines: Vec<str> = Vec.with_capacity(ordered.len())
+    let lines: Vec<str> = Vec.with_capacity(ordered.len() + 1)
     for i in 0..ordered.len() {
         lines.push(render_line(observation.nodes[ordered[i]]))
     }
-
-    let content = std.text.join(lines, "\n")
     if omitted > 0 {
-        if content.len() > 0 {
-            content.push("\n")
+        lines.push(omission_marker(omitted))
+    }
+    std.text.join(lines, "\n")
+}
+
+/// How many of the ranked `remaining` nodes fit in one page. Everything is tried first, because a
+/// complete page needs no marker. The search must match the Rust version step for step.
+fn count_that_fits(observation: Observation, remaining: Vec<u64>, max_tokens: u64, counter: Counter) -> u64 {
+    let total = remaining.len()
+    if counter.fits(render_content(observation, remaining, 0), max_tokens) {
+        return total
+    }
+    let low: u64 = 0
+    let high: u64 = total - 1
+    while low < high {
+        let middle = low + (high - low + 1) / 2
+        let content = render_content(observation, remaining.slice(0, middle), total - middle)
+        if counter.fits(content, max_tokens) {
+            low = middle
+        } else {
+            high = middle - 1
         }
-        let suffix = if omitted == 1 { "" } else { "s" }
-        content.push("... $omitted more item$suffix hidden by the token budget")
+    }
+    low
+}
+
+fn shortened_content(node: Node, keep: u64, omitted: u64) -> str {
+    let content = render_shortened(node, keep)
+    if omitted > 0 {
+        content.push("\n")
+        content.push(omission_marker(omitted))
     }
     content
 }
 
-/// Apply a hard token budget to an observation.
-pub fn budget(observation: Observation, max_tokens: u64, goal: Option<str>, cursor: u64) -> BudgetResult {
+/// How many characters of one oversized node can be kept, or the smallest limit that works.
+fn chars_that_fit(node: Node, omitted: u64, max_tokens: u64, counter: Counter) -> Result<u64, u64> {
+    let total = text_chars(node)
+    let smallest = counter.count(shortened_content(node, 0, omitted))
+    if smallest > max_tokens {
+        return .Err(std.num.min(smallest, counter.count(shortened_content(node, total, omitted))))
+    }
+    let best: u64 = 0
+    let low: u64 = 1
+    let high: u64 = if total > 0 { total - 1 } else { 0 }
+    while low <= high {
+        let keep = low + (high - low) / 2
+        if counter.fits(shortened_content(node, keep, omitted), max_tokens) {
+            best = keep
+            low = keep + 1
+        } else {
+            high = keep - 1
+        }
+    }
+    .Ok(best)
+}
+
+fn count_interactive(observation: Observation, indices: Vec<u64>) -> u64 {
+    let count: u64 = 0
+    for i in 0..indices.len() {
+        if observation.nodes[indices[i]].interactive {
+            count += 1
+        }
+    }
+    count
+}
+
+/// Apply a hard token budget to an observation. Every page with items left includes at least one,
+/// so following `next_cursor` always reaches the end. `from` is the `next_cursor` of an earlier page.
+pub fn budget(
+    observation: Observation,
+    max_tokens: u64,
+    goal: Option<str>,
+    from: Option<str>,
+    counter: Counter,
+) -> BudgetResult fails { Fault } {
+    let (answer, minimum) = try_budget(observation, max_tokens, goal, from, counter)?
+    let .Some(result) = answer else {
+        fail Fault { code: "budget_too_small", message: "$max_tokens tokens cannot fit the next item; use at least $minimum" }
+    }
+    result
+}
+
+/// Like `budget`, but a limit that is too small gives no result and the smallest limit that works.
+fn try_budget(
+    observation: Observation,
+    max_tokens: u64,
+    goal: Option<str>,
+    from: Option<str>,
+    counter: Counter,
+) -> (Option<BudgetResult>, u64) fails { Fault } {
+    validate(observation)?
+    if max_tokens == 0 {
+        fail Fault { code: "invalid_budget", message: "max_tokens must be greater than zero" }
+    }
     let ranked = rank_nodes(observation, goal)
     let total = ranked.len()
-    if max_tokens == 0 || cursor > total {
-        return BudgetResult {
-            content: "",
-            estimated_tokens: 0,
-            nodes_included: 0,
-            nodes_omitted: total,
-            complete: total == 0,
-            next_cursor: cursor,
-        }
+    // Every item is part of the fingerprint, so make it only when it is needed.
+    let cursor: u64 = 0
+    let print = ""
+    if from is .Some(text) {
+        print = fingerprint(observation, ranked, goal)
+        cursor = cursor_position(text, print, total)?
     }
 
-    let selected: Vec<u64> = Vec.new<u64>()
+    let remaining: Vec<u64> = Vec.with_capacity(total - cursor)
     for position in cursor..total {
-        selected.push(ranked[position].index)
-        let omitted = total - (cursor + selected.len())
-        let content = render_content(observation, selected, omitted)
-        if approx_tokens(content) > max_tokens {
-            let _ = selected.pop() ?? 0
-            break
+        remaining.push(ranked[position].index)
+    }
+    let included = count_that_fits(observation, remaining, max_tokens, counter)
+    let truncated: Vec<TruncatedNode> = []
+    let content = ""
+    if included == 0 && remaining.len() > 0 {
+        let node = observation.nodes[remaining[0]]
+        let left = remaining.len() - 1
+        let keep: u64 = 0
+        match chars_that_fit(node, left, max_tokens, counter) {
+            .Ok(fitting) => { keep = fitting },
+            .Err(minimum) => { return (.None, minimum) },
         }
+        content = shortened_content(node, keep, left)
+        truncated.push(TruncatedNode { id: node.id.clone(), hidden_chars: text_chars(node) - keep })
+        included = 1
+    } else {
+        content = render_content(observation, remaining.slice(0, included), remaining.len() - included)
     }
 
-    let omitted = total - (cursor + selected.len())
-    let content = render_content(observation, selected, omitted)
-    if approx_tokens(content) > max_tokens {
-        return BudgetResult {
-            content: "",
-            estimated_tokens: 0,
-            nodes_included: selected.len(),
+    let omitted = remaining.len() - included
+    let interactive_included = count_interactive(observation, remaining.slice(0, included))
+    let interactive_omitted = count_interactive(observation, remaining.slice(included, remaining.len()))
+    let interactive_total: u64 = 0
+    for i in 0..total {
+        if observation.nodes[i].interactive {
+            interactive_total += 1
+        }
+    }
+    let estimated_tokens = counter.count(content)
+    let next_cursor: Option<str> = .None
+    if omitted > 0 {
+        if print.len() == 0 {
+            print = fingerprint(observation, ranked, goal)
+        }
+        let position = cursor + included
+        next_cursor = .Some("v1.$position.$print")
+    }
+    let result = BudgetResult {
+        protocol: protocol_version(),
+        document: observation.document.clone(),
+        url: observation.url.clone(),
+        title: observation.title.clone(),
+        mode: observation.mode.clone(),
+        goal: goal.clone(),
+        complete: omitted == 0 && truncated.len() == 0,
+        budget: BudgetStats { max_tokens, estimated_tokens, token_estimator: counter.name() },
+        stats: ObservationStats {
+            nodes_total: total,
+            nodes_included: included,
             nodes_omitted: omitted,
-            complete: omitted == 0,
-            next_cursor: cursor + selected.len(),
-        }
-    }
-
-    BudgetResult {
+            interactive_total,
+            interactive_included,
+            interactive_omitted,
+        },
         content,
-        estimated_tokens: approx_tokens(content),
-        nodes_included: selected.len(),
-        nodes_omitted: omitted,
-        complete: omitted == 0,
-        next_cursor: if omitted == 0 { total } else { cursor + selected.len() },
+        truncated,
+        next_cursor,
+    }
+    (.Some(result), max_tokens)
+}
+
+/// The only form in which a node is written as JSON. Sensitive values are already replaced.
+@derive(std.Json, Eq, Show)
+struct SafeNode {
+    id: str
+    role: str
+    @std.Json(omit_empty)
+    name: str
+    @std.Json(omit_empty)
+    value: Option<str>
+    @std.Json(omit_empty)
+    interactive: Option<bool>
+    @std.Json(omit_empty)
+    priority: Option<str>
+    @std.Json(omit_empty)
+    sensitive: Option<bool>
+    @std.Json(omit_empty)
+    states: Vec<str>
+    @std.Json(omit_empty)
+    context: Option<str>
+}
+
+@derive(std.Json, Eq, Show)
+struct SafeChange {
+    id: str
+    before: SafeNode
+    after: SafeNode
+}
+
+@derive(std.Json, Eq, Show)
+struct SafeDelta {
+    baseline_document: str
+    current_document: str
+    added: Vec<SafeNode>
+    changed: Vec<SafeChange>
+    removed: Vec<SafeNode>
+    restored: Vec<SafeNode>
+    unchanged: u64
+}
+
+fn safe_node(node: Node) -> SafeNode {
+    SafeNode {
+        id: node.id.clone(),
+        role: node.role.clone(),
+        name: node.name.clone(),
+        value: visible_value(node),
+        interactive: if node.interactive { .Some(true) } else { .None },
+        priority: node.priority.clone(),
+        sensitive: if node.sensitive { .Some(true) } else { .None },
+        states: node.states.clone(),
+        context: node.context.clone(),
     }
 }
 
-/// Decode an observation JSON document and apply a token budget.
-pub fn budget_from_json(
-    text: str,
-    max_tokens: u64,
-    goal: Option<str>,
-    cursor: u64,
-) -> BudgetResult fails { std.json.Bad } {
-    let observation = std.json.decode<Observation>(text)?
-    budget(observation, max_tokens, goal, cursor)
+fn safe_nodes(nodes: Vec<Node>) -> Vec<SafeNode> {
+    let out: Vec<SafeNode> = []
+    for i in 0..nodes.len() {
+        out.push(safe_node(nodes[i]))
+    }
+    out
+}
+
+/// Write a delta as JSON without sensitive values.
+pub fn delta_json(result: DeltaResult) -> str {
+    let changed: Vec<SafeChange> = []
+    for i in 0..result.changed.len() {
+        let change = result.changed[i]
+        changed.push(SafeChange { id: change.id.clone(), before: safe_node(change.before), after: safe_node(change.after) })
+    }
+    std.json.encode(SafeDelta {
+        baseline_document: result.baseline_document.clone(),
+        current_document: result.current_document.clone(),
+        added: safe_nodes(result.added),
+        changed,
+        removed: safe_nodes(result.removed),
+        restored: safe_nodes(result.restored),
+        unchanged: result.unchanged,
+    })
+}
+
+/// Write a delta with the markers + added, ~ changed, - removed and ^ restored.
+pub fn delta_text(result: DeltaResult) -> str {
+    let lines: Vec<str> = []
+    for i in 0..result.added.len() {
+        lines.push("+ ${render_line(result.added[i])}")
+    }
+    for i in 0..result.changed.len() {
+        lines.push("~ ${render_line(result.changed[i].before)} -> ${render_line(result.changed[i].after)}")
+    }
+    for i in 0..result.removed.len() {
+        lines.push("- ${render_line(result.removed[i])}")
+    }
+    for i in 0..result.restored.len() {
+        lines.push("^ ${render_line(result.restored[i])}")
+    }
+    if lines.len() == 0 {
+        return "ok: no changes (${result.unchanged} nodes unchanged)"
+    }
+    std.text.join(lines, "\n")
 }
 
 fn usage() -> str {
-    "usage:\n  saccade-blood budget <observation.json> <max-tokens> [goal] [cursor]\n  saccade-blood bench <observation.json> <iterations> <max-tokens> [goal]\n"
+    "usage:\n  saccade-blood budget --input FILE --max-tokens N [--tokenizer o200k_base|approx] [--goal TEXT] [--cursor TEXT] [--format json|text]\n  saccade-blood bench --input FILE --iterations N --max-tokens N [--tokenizer o200k_base|approx] [--goal TEXT]\n  saccade-blood view [--input FILE] [--max-tokens N | --full] [--goal TEXT] [--at ID] [--cursor TEXT] [--tokenizer o200k_base|approx] [--format text|json]\n  saccade-blood look URL [--browser PATH] [--timeout SECONDS] [--save-sample NEW_FILE] [options of view]\n  saccade-blood diff --before FILE --after FILE [--earlier FILE] [--format text|json]\n  saccade-blood version"
+}
+
+fn option_of(args: Vec<str>, name: str) -> Option<str> {
+    let i: u64 = 1
+    while i + 1 < args.len() {
+        if args[i] == name {
+            return .Some(args[i + 1].clone())
+        }
+        // The only option without a value.
+        i += if args[i] == "--full" { 1 } else { 2 }
+    }
+    .None
+}
+
+fn required(args: Vec<str>, name: str) -> str fails { Fault } {
+    let .Some(value) = option_of(args, name) else {
+        fail Fault { code: "invalid_arguments", message: "missing $name" }
+    }
+    value
+}
+
+fn number(args: Vec<str>, name: str, fallback: str) -> u64 fails { Fault } {
+    let text = option_of(args, name) ?? fallback
+    try {
+        std.num.parse_u64(text)?
+    } catch {
+        std.Malformed { .. } => { fail Fault { code: "invalid_arguments", message: "$name needs a whole number" } },
+        std.Overflow { .. } => { fail Fault { code: "invalid_arguments", message: "$name is too large" } },
+    }
+}
+
+fn read_input(path: str) -> str needs { std.sys.Fs, std.sys.Stdio } fails { Fault } {
+    try {
+        if path == "-" { std.sys.Stdio.read_all_bytes(std.u64.MAX)?.to_str()? } else { std.sys.Fs.read_text(path)? }
+    } catch {
+        std.sys.IoError { .. } => { fail Fault { code: "unreadable_input", message: "could not read the input file" } },
+        std.Malformed { .. } => { fail Fault { code: "unreadable_input", message: "the input file is not valid UTF-8" } },
+    }
+}
+
+/// Print a page as `view` and `look` do.
+fn show_page(args: Vec<str>, page: RawPage, notes: Vec<str>) -> str needs { EmbeddedVocabulary } fails { Fault } {
+    let full = args.contains("--full")
+    for name in ["--max-tokens", "--goal", "--cursor"] {
+        if full && args.contains(name) {
+            fail Fault { code: "invalid_arguments", message: "--full cannot be used with $name" }
+        }
+    }
+    let json = is_json(args, "text")?
+    let limit = if full { 4294967295 } else { number(args, "--max-tokens", "800")? }
+    let (observation, depths) = view_of_page(page)
+    if option_of(args, "--at") is .Some(id) {
+        observation = part_of(observation, depths, id)?
+    }
+    let counter = counter_of(args)?
+    let goal = option_of(args, "--goal")
+    let from = option_of(args, "--cursor")
+    if json {
+        return std.json.encode(budget(observation, limit, goal, from, counter)?)
+    }
+    render_view(observation, limit, goal, from, notes, counter)?
+}
+
+fn check_options(args: Vec<str>, allowed: Vec<str>) fails { Fault } {
+    let i: u64 = 1
+    while i < args.len() {
+        if args[i] == "--full" && allowed.contains("--full") {
+            i += 1
+            continue
+        }
+        if !allowed.contains(args[i]) || i + 1 >= args.len() {
+            fail Fault { code: "invalid_arguments", message: "unknown option or missing value: ${args[i]}" }
+        }
+        i += 2
+    }
+}
+
+/// The chosen way to count. The vocabulary is only read when it is needed.
+fn counter_of(args: Vec<str>) -> Counter needs { EmbeddedVocabulary } fails { Fault } {
+    match option_of(args, "--tokenizer") ?? "o200k_base" {
+        "approx" => .Approx,
+        "o200k_base" => .O200k { vocabulary: embedded_vocabulary()? },
+        _ => { fail Fault { code: "invalid_arguments", message: "--tokenizer must be o200k_base or approx" } },
+    }
+}
+
+fn is_json(args: Vec<str>, fallback: str) -> bool fails { Fault } {
+    match option_of(args, "--format") ?? fallback {
+        "json" => true,
+        "text" => false,
+        _ => { fail Fault { code: "invalid_arguments", message: "--format must be json or text" } },
+    }
+}
+
+fn read_observation(path: str) -> Observation needs { std.sys.Fs, std.sys.Stdio } fails { Fault } {
+    decode_observation(read_input(path)?)?
+}
+
+/// Write a new file that only the current user can read.
+fn save_private(path: str, text: str) needs { std.sys.Fs } fails { Fault } {
+    try {
+        let file = std.sys.Fs.open_mode_os(std.path.OsPath.from_str(path), .CreateNew, 384u32)?
+        defer std.sys.Fs.close_quiet(move file)
+        std.sys.Fs.write_all(file, text)?
+    } catch {
+        std.sys.IoError { .. } => { fail Fault { code: "unreadable_input", message: "could not write the new file $path" } },
+    }
+}
+
+fn execute(args: Vec<str>) -> str
+    needs {
+        std.sys.Fs, std.sys.Stdio, std.sys.Env, std.sys.Random, std.sys.Process, std.sys.Signals, std.sys.Clock,
+        EmbeddedVocabulary,
+    }
+    fails { Fault }
+{
+    let command = if args.len() > 0 { args[0].clone() } else { "" }
+    if command == "budget" {
+        check_options(args, ["--input", "--max-tokens", "--goal", "--cursor", "--tokenizer", "--format"])?
+        let counter = counter_of(args)?
+        let json = is_json(args, "json")?
+        let limit = number(args, "--max-tokens", "")?
+        let observation = read_observation(required(args, "--input")?)?
+        let result = budget(observation, limit, option_of(args, "--goal"), option_of(args, "--cursor"), counter)?
+        return if json { std.json.encode(result) } else { result.content.clone() }
+    }
+    if command == "bench" {
+        check_options(args, ["--input", "--iterations", "--max-tokens", "--goal", "--tokenizer"])?
+        let counter = counter_of(args)?
+        let limit = number(args, "--max-tokens", "")?
+        let iterations = number(args, "--iterations", "1000")?
+        let goal = option_of(args, "--goal")
+        let observation = read_observation(required(args, "--input")?)?
+        let checksum: u64 = 0
+        for _ in 0..iterations {
+            let result = budget(observation, limit, goal, .None, counter)?
+            checksum += result.budget.estimated_tokens + result.stats.nodes_included
+        }
+        return "ok tokens=$checksum"
+    }
+    if command == "diff" {
+        check_options(args, ["--before", "--after", "--earlier", "--format"])?
+        let json = is_json(args, "text")?
+        let before = read_observation(required(args, "--before")?)?
+        let after = read_observation(required(args, "--after")?)?
+        let earlier: Option<Observation> = .None
+        if option_of(args, "--earlier") is .Some(path) {
+            earlier = .Some(read_observation(path)?)
+        }
+        let result = delta(before, after, earlier)
+        return if json { delta_json(result) } else { delta_text(result) }
+    }
+    if command == "view" {
+        check_options(args, ["--input", "--max-tokens", "--goal", "--full", "--at", "--cursor", "--tokenizer", "--format"])?
+        return show_page(args, decode_page(read_input(option_of(args, "--input") ?? "-")?)?, [])?
+    }
+    if command == "look" {
+        let rest = args.slice(1, args.len())
+        if rest.len() == 0 || rest[0].starts_with("--") {
+            fail Fault { code: "invalid_arguments", message: usage() }
+        }
+        check_options(rest, ["--browser", "--timeout", "--save-sample", "--max-tokens", "--goal", "--full", "--at", "--cursor", "--tokenizer", "--format"])?
+        let seconds = std.num.min(number(rest, "--timeout", "30")?, 3600)
+        let (page, notes) = read_page(rest[0], option_of(rest, "--browser"), seconds * SECOND)?
+        for note in notes {
+            std.sys.Stdio.eprintln("note: $note")
+        }
+        if option_of(rest, "--save-sample") is .Some(path) {
+            save_private(path, std.json.encode(page))?
+        }
+        return show_page(rest, page, notes)?
+    }
+    if command == "count" {
+        check_options(args, ["--tokenizer"])?
+        let input = read_input("-")?
+        let texts = try {
+            std.json.decode<Vec<str>>(input)?
+        } catch {
+            std.json.Bad { .. } => { fail Fault { code: "invalid_json", message: "expected a list of texts" } },
+        }
+        let counter = counter_of(args)?
+        let counts: Vec<u64> = []
+        for text in texts {
+            counts.push(counter.count(text))
+        }
+        return std.json.encode(counts)
+    }
+    if command == "version" {
+        return "saccade-blood 0.1.0 protocol ${protocol_version()}"
+    }
+    fail Fault { code: "invalid_arguments", message: usage() }
 }
 
 /// Command-line entry point.
-pub fn main() -> u8 needs { std.sys.Env, std.sys.Stdio, std.sys.Fs } {
-    let args = std.os.args()
-    if args.len() < 1 {
-        run_stderr(usage())
-        return 2
-    }
-    let command = args[0]
-    if command == "budget" {
-        if args.len() < 3 {
-            run_stderr(usage())
-            return 2
+pub fn main() -> u8
+    needs { std.sys.Env, std.sys.Stdio, std.sys.Fs, std.sys.Random, std.sys.Process, std.sys.Signals, std.sys.Clock }
+{
+    let output = try {
+        provide { EmbeddedVocabulary } {
+            execute(std.os.args())?
         }
-        let path = args[1]
-        let max_tokens = std.num.parse_u64(args[2]) ?? 0
-        let goal: Option<str> = if args.len() > 3 { Option.Some(args[3].clone()) } else { Option.None }
-        let cursor = if args.len() > 4 { std.num.parse_u64(args[4]) ?? 0 } else { 0 }
-        let text = read_text_or_report(path)
-        if text.len() == 0 {
-            return 1
-        }
-        let result = try {
-            budget_from_json(text, max_tokens, goal, cursor)?
-        } catch {
-            std.json.Bad { .. } => {
-                run_stderr("error: invalid observation JSON\n")
-                return 3
-            },
-        }
-        let wrote = try {
-            std.sys.Stdio.write_out(result.content)?
-            std.sys.Stdio.write_out("\n")?
-            true
-        } catch {
-            std.sys.IoError { .. } => false,
-        }
-        if wrote { 0 } else { 1 }
-    } else if command == "bench" {
-        if args.len() < 4 {
-            run_stderr(usage())
-            return 2
-        }
-        let path = args[1]
-        let iterations = std.num.parse_u64(args[2]) ?? 0
-        let max_tokens = std.num.parse_u64(args[3]) ?? 0
-        let goal: Option<str> = if args.len() > 4 { Option.Some(args[4].clone()) } else { Option.None }
-        let text = read_text_or_report(path)
-        if text.len() == 0 {
-            return 1
-        }
-        let observation = try {
-            std.json.decode<Observation>(text)?
-        } catch {
-            std.json.Bad { .. } => {
-                run_stderr("error: invalid observation JSON\n")
-                return 3
-            },
-        }
-        let checksum = 0
-        for _ in 0..iterations {
-            let result = budget(observation, max_tokens, goal, 0)
-            checksum += result.estimated_tokens + result.nodes_included
-        }
-        let line = "ok tokens=$checksum\n"
-        let wrote = try {
-            std.sys.Stdio.write_out(line)?
-            true
-        } catch {
-            std.sys.IoError { .. } => false,
-        }
-        if wrote { 0 } else { 1 }
-    } else if command == "version" {
-        let wrote = try {
-            std.sys.Stdio.write_out("saccade-blood 0.1.0 protocol 0.1\n")?
-            true
-        } catch {
-            std.sys.IoError { .. } => false,
-        }
-        if wrote { 0 } else { 1 }
-    } else {
-        run_stderr(usage())
-        2
-    }
-}
-
-fn read_text_or_report(path: str) -> str needs { std.sys.Fs, std.sys.Stdio } {
-    try {
-        std.sys.Fs.read_text(path)?
     } catch {
-        std.sys.IoError { .. } => {
-            run_stderr("error: could not read input file\n")
-            ""
-        },
-        std.Malformed { .. } => {
-            run_stderr("error: input file is not valid UTF-8\n")
-            ""
+        Fault { code, message } => {
+            std.sys.Stdio.eprintln("error: $code: $message")
+            return match code {
+                "invalid_arguments" => 2,
+                "interrupted" => 130,
+                _ => 1,
+            }
         },
     }
-}
-
-fn run_stderr(message: str) needs { std.sys.Stdio } {
-    std.sys.Stdio.eprintln(message)
+    let wrote = try {
+        std.sys.Stdio.write_out(output)?
+        std.sys.Stdio.write_out("\n")?
+        true
+    } catch {
+        std.sys.IoError { .. } => false,
+    }
+    if wrote { 0 } else { 1 }
 }

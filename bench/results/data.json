@@ -1,0 +1,1604 @@
+[
+ {
+  "address": "en.wikipedia.org/wiki/Addis_Ababa",
+  "mode": "full",
+  "receipt": {
+   "protocol": "0.2",
+   "task": "data-0",
+   "success": true,
+   "steps": 0,
+   "steps_passed": 0,
+   "tokens": {
+    "output_estimated": 793,
+    "counter": "o200k_base"
+   },
+   "network": {
+    "bytes_used": 854432,
+    "requests_started": 66,
+    "requests_finished": 63,
+    "requests_failed": 0,
+    "requests_blocked": 0,
+    "requests_cached": 3,
+    "requests_open": 0
+   },
+   "duration_ms": 4308,
+   "data_mode": "full",
+   "largest": [
+    {
+     "site": "en.wikipedia.org",
+     "kind": "script",
+     "bytes": 320023
+    },
+    {
+     "site": "thumb.wikimedia.org",
+     "kind": "image",
+     "bytes": 235781
+    },
+    {
+     "site": "en.wikipedia.org",
+     "kind": "document",
+     "bytes": 165318
+    },
+    {
+     "site": "en.wikipedia.org",
+     "kind": "image",
+     "bytes": 79678
+    },
+    {
+     "site": "en.wikipedia.org",
+     "kind": "stylesheet",
+     "bytes": 33765
+    }
+   ]
+  },
+  "items": 2973,
+  "error": null
+ },
+ {
+  "address": "en.wikipedia.org/wiki/Addis_Ababa",
+  "mode": "full",
+  "receipt": {
+   "protocol": "0.2",
+   "task": "data-1",
+   "success": true,
+   "steps": 0,
+   "steps_passed": 0,
+   "tokens": {
+    "output_estimated": 793,
+    "counter": "o200k_base"
+   },
+   "network": {
+    "bytes_used": 853848,
+    "requests_started": 66,
+    "requests_finished": 62,
+    "requests_failed": 0,
+    "requests_blocked": 0,
+    "requests_cached": 4,
+    "requests_open": 0
+   },
+   "duration_ms": 2953,
+   "data_mode": "full",
+   "largest": [
+    {
+     "site": "en.wikipedia.org",
+     "kind": "script",
+     "bytes": 319477
+    },
+    {
+     "site": "thumb.wikimedia.org",
+     "kind": "image",
+     "bytes": 236136
+    },
+    {
+     "site": "en.wikipedia.org",
+     "kind": "document",
+     "bytes": 165284
+    },
+    {
+     "site": "en.wikipedia.org",
+     "kind": "image",
+     "bytes": 79120
+    },
+    {
+     "site": "en.wikipedia.org",
+     "kind": "stylesheet",
+     "bytes": 33689
+    }
+   ]
+  },
+  "items": 2973,
+  "error": null
+ },
+ {
+  "address": "am.wikipedia.org",
+  "mode": "full",
+  "receipt": {
+   "protocol": "0.2",
+   "task": "data-2",
+   "success": true,
+   "steps": 0,
+   "steps_passed": 0,
+   "tokens": {
+    "output_estimated": 787,
+    "counter": "o200k_base"
+   },
+   "network": {
+    "bytes_used": 602049,
+    "requests_started": 60,
+    "requests_finished": 60,
+    "requests_failed": 0,
+    "requests_blocked": 0,
+    "requests_cached": 0,
+    "requests_open": 0
+   },
+   "duration_ms": 2620,
+   "data_mode": "full",
+   "largest": [
+    {
+     "site": "am.wikipedia.org",
+     "kind": "script",
+     "bytes": 265612
+    },
+    {
+     "site": "thumb.wikimedia.org",
+     "kind": "image",
+     "bytes": 172729
+    },
+    {
+     "site": "am.wikipedia.org",
+     "kind": "document",
+     "bytes": 56400
+    },
+    {
+     "site": "am.wikipedia.org",
+     "kind": "image",
+     "bytes": 33132
+    },
+    {
+     "site": "upload.wikimedia.org",
+     "kind": "image",
+     "bytes": 29061
+    }
+   ]
+  },
+  "items": 271,
+  "error": null
+ },
+ {
+  "address": "am.wikipedia.org",
+  "mode": "full",
+  "receipt": {
+   "protocol": "0.2",
+   "task": "data-3",
+   "success": true,
+   "steps": 0,
+   "steps_passed": 0,
+   "tokens": {
+    "output_estimated": 787,
+    "counter": "o200k_base"
+   },
+   "network": {
+    "bytes_used": 602062,
+    "requests_started": 60,
+    "requests_finished": 60,
+    "requests_failed": 0,
+    "requests_blocked": 0,
+    "requests_cached": 0,
+    "requests_open": 0
+   },
+   "duration_ms": 2653,
+   "data_mode": "full",
+   "largest": [
+    {
+     "site": "am.wikipedia.org",
+     "kind": "script",
+     "bytes": 265612
+    },
+    {
+     "site": "thumb.wikimedia.org",
+     "kind": "image",
+     "bytes": 172738
+    },
+    {
+     "site": "am.wikipedia.org",
+     "kind": "document",
+     "bytes": 56400
+    },
+    {
+     "site": "am.wikipedia.org",
+     "kind": "image",
+     "bytes": 33135
+    },
+    {
+     "site": "upload.wikimedia.org",
+     "kind": "image",
+     "bytes": 29061
+    }
+   ]
+  },
+  "items": 271,
+  "error": null
+ },
+ {
+  "address": "www.bbc.com/amharic",
+  "mode": "full",
+  "receipt": {
+   "protocol": "0.2",
+   "task": "data-4",
+   "success": true,
+   "steps": 0,
+   "steps_passed": 0,
+   "tokens": {
+    "output_estimated": 715,
+    "counter": "o200k_base"
+   },
+   "network": {
+    "bytes_used": 1318431,
+    "requests_started": 177,
+    "requests_finished": 123,
+    "requests_failed": 29,
+    "requests_blocked": 0,
+    "requests_cached": 25,
+    "requests_open": 0
+   },
+   "duration_ms": 7363,
+   "data_mode": "full",
+   "largest": [
+    {
+     "site": "static.files.bbci.co.uk",
+     "kind": "script",
+     "bytes": 467212
+    },
+    {
+     "site": "ichef.bbci.co.uk",
+     "kind": "image",
+     "bytes": 312099
+    },
+    {
+     "site": "static.files.bbci.co.uk",
+     "kind": "font",
+     "bytes": 195545
+    },
+    {
+     "site": "static.files.bbci.co.uk",
+     "kind": "fetch",
+     "bytes": 126073
+    },
+    {
+     "site": "www.bbc.com",
+     "kind": "document",
+     "bytes": 103546
+    }
+   ]
+  },
+  "items": 433,
+  "error": null
+ },
+ {
+  "address": "www.bbc.com/amharic",
+  "mode": "full",
+  "receipt": {
+   "protocol": "0.2",
+   "task": "data-5",
+   "success": true,
+   "steps": 0,
+   "steps_passed": 0,
+   "tokens": {
+    "output_estimated": 715,
+    "counter": "o200k_base"
+   },
+   "network": {
+    "bytes_used": 1318313,
+    "requests_started": 180,
+    "requests_finished": 125,
+    "requests_failed": 26,
+    "requests_blocked": 0,
+    "requests_cached": 29,
+    "requests_open": 0
+   },
+   "duration_ms": 4141,
+   "data_mode": "full",
+   "largest": [
+    {
+     "site": "static.files.bbci.co.uk",
+     "kind": "script",
+     "bytes": 467212
+    },
+    {
+     "site": "ichef.bbci.co.uk",
+     "kind": "image",
+     "bytes": 312099
+    },
+    {
+     "site": "static.files.bbci.co.uk",
+     "kind": "font",
+     "bytes": 195545
+    },
+    {
+     "site": "static.files.bbci.co.uk",
+     "kind": "fetch",
+     "bytes": 126073
+    },
+    {
+     "site": "www.bbc.com",
+     "kind": "document",
+     "bytes": 103522
+    }
+   ]
+  },
+  "items": 433,
+  "error": null
+ },
+ {
+  "address": "github.com/rust-lang/rust",
+  "mode": "full",
+  "receipt": {
+   "protocol": "0.2",
+   "task": "data-6",
+   "success": true,
+   "steps": 0,
+   "steps_passed": 0,
+   "tokens": {
+    "output_estimated": 794,
+    "counter": "o200k_base"
+   },
+   "network": {
+    "bytes_used": 1930203,
+    "requests_started": 207,
+    "requests_finished": 190,
+    "requests_failed": 15,
+    "requests_blocked": 0,
+    "requests_cached": 2,
+    "requests_open": 0
+   },
+   "duration_ms": 30158,
+   "data_mode": "full",
+   "largest": [
+    {
+     "site": "github.githubassets.com",
+     "kind": "script",
+     "bytes": 1395506
+    },
+    {
+     "site": "github.githubassets.com",
+     "kind": "stylesheet",
+     "bytes": 304240
+    },
+    {
+     "site": "avatars.githubusercontent.com",
+     "kind": "image",
+     "bytes": 63207
+    },
+    {
+     "site": "github.com",
+     "kind": "fetch",
+     "bytes": 57574
+    },
+    {
+     "site": "github.com",
+     "kind": "document",
+     "bytes": 53193
+    }
+   ]
+  },
+  "items": 392,
+  "error": null
+ },
+ {
+  "address": "github.com/rust-lang/rust",
+  "mode": "full",
+  "receipt": {
+   "protocol": "0.2",
+   "task": "data-7",
+   "success": true,
+   "steps": 0,
+   "steps_passed": 0,
+   "tokens": {
+    "output_estimated": 809,
+    "counter": "o200k_base"
+   },
+   "network": {
+    "bytes_used": 1406868,
+    "requests_started": 164,
+    "requests_finished": 121,
+    "requests_failed": 0,
+    "requests_blocked": 0,
+    "requests_cached": 2,
+    "requests_open": 41
+   },
+   "duration_ms": 90405,
+   "data_mode": "full",
+   "largest": [
+    {
+     "site": "github.githubassets.com",
+     "kind": "script",
+     "bytes": 967826
+    },
+    {
+     "site": "github.githubassets.com",
+     "kind": "stylesheet",
+     "bytes": 303542
+    },
+    {
+     "site": "github.com",
+     "kind": "document",
+     "bytes": 53179
+    },
+    {
+     "site": "github.com",
+     "kind": "fetch",
+     "bytes": 26987
+    },
+    {
+     "site": "github.githubassets.com",
+     "kind": "image",
+     "bytes": 25086
+    }
+   ]
+  },
+  "items": 216,
+  "error": null
+ },
+ {
+  "address": "www.python.org",
+  "mode": "full",
+  "receipt": {
+   "protocol": "0.2",
+   "task": "data-8",
+   "success": true,
+   "steps": 0,
+   "steps_passed": 0,
+   "tokens": {
+    "output_estimated": 796,
+    "counter": "o200k_base"
+   },
+   "network": {
+    "bytes_used": 515521,
+    "requests_started": 31,
+    "requests_finished": 31,
+    "requests_failed": 0,
+    "requests_blocked": 0,
+    "requests_cached": 0,
+    "requests_open": 0
+   },
+   "duration_ms": 19433,
+   "data_mode": "full",
+   "largest": [
+    {
+     "site": "www.python.org",
+     "kind": "stylesheet",
+     "bytes": 151193
+    },
+    {
+     "site": "www.python.org",
+     "kind": "font",
+     "bytes": 141130
+    },
+    {
+     "site": "ajax.googleapis.com",
+     "kind": "script",
+     "bytes": 101840
+    },
+    {
+     "site": "www.python.org",
+     "kind": "image",
+     "bytes": 29312
+    },
+    {
+     "site": "www.python.org",
+     "kind": "script",
+     "bytes": 24102
+    }
+   ]
+  },
+  "items": 214,
+  "error": null
+ },
+ {
+  "address": "www.python.org",
+  "mode": "full",
+  "receipt": {
+   "protocol": "0.2",
+   "task": "data-9",
+   "success": true,
+   "steps": 0,
+   "steps_passed": 0,
+   "tokens": {
+    "output_estimated": 795,
+    "counter": "o200k_base"
+   },
+   "network": {
+    "bytes_used": 514984,
+    "requests_started": 31,
+    "requests_finished": 31,
+    "requests_failed": 0,
+    "requests_blocked": 0,
+    "requests_cached": 0,
+    "requests_open": 0
+   },
+   "duration_ms": 15202,
+   "data_mode": "full",
+   "largest": [
+    {
+     "site": "www.python.org",
+     "kind": "stylesheet",
+     "bytes": 151111
+    },
+    {
+     "site": "www.python.org",
+     "kind": "font",
+     "bytes": 141198
+    },
+    {
+     "site": "ajax.googleapis.com",
+     "kind": "script",
+     "bytes": 101840
+    },
+    {
+     "site": "www.python.org",
+     "kind": "image",
+     "bytes": 29291
+    },
+    {
+     "site": "www.python.org",
+     "kind": "script",
+     "bytes": 24082
+    }
+   ]
+  },
+  "items": 214,
+  "error": null
+ },
+ {
+  "address": "en.wikipedia.org/wiki/Addis_Ababa",
+  "mode": "lite",
+  "receipt": {
+   "protocol": "0.2",
+   "task": "data-10",
+   "success": true,
+   "steps": 0,
+   "steps_passed": 0,
+   "tokens": {
+    "output_estimated": 793,
+    "counter": "o200k_base"
+   },
+   "network": {
+    "bytes_used": 524126,
+    "requests_started": 66,
+    "requests_finished": 13,
+    "requests_failed": 0,
+    "requests_blocked": 53,
+    "requests_cached": 0,
+    "requests_open": 0
+   },
+   "duration_ms": 3493,
+   "data_mode": "lite",
+   "largest": [
+    {
+     "site": "en.wikipedia.org",
+     "kind": "script",
+     "bytes": 319796
+    },
+    {
+     "site": "en.wikipedia.org",
+     "kind": "document",
+     "bytes": 165283
+    },
+    {
+     "site": "en.wikipedia.org",
+     "kind": "stylesheet",
+     "bytes": 33703
+    },
+    {
+     "site": "auth.wikimedia.org",
+     "kind": "script",
+     "bytes": 2547
+    },
+    {
+     "site": "en.wikipedia.org",
+     "kind": "other",
+     "bytes": 1876
+    }
+   ]
+  },
+  "items": 2973,
+  "error": null
+ },
+ {
+  "address": "en.wikipedia.org/wiki/Addis_Ababa",
+  "mode": "lite",
+  "receipt": {
+   "protocol": "0.2",
+   "task": "data-11",
+   "success": true,
+   "steps": 0,
+   "steps_passed": 0,
+   "tokens": {
+    "output_estimated": 793,
+    "counter": "o200k_base"
+   },
+   "network": {
+    "bytes_used": 524144,
+    "requests_started": 64,
+    "requests_finished": 13,
+    "requests_failed": 0,
+    "requests_blocked": 51,
+    "requests_cached": 0,
+    "requests_open": 0
+   },
+   "duration_ms": 3541,
+   "data_mode": "lite",
+   "largest": [
+    {
+     "site": "en.wikipedia.org",
+     "kind": "script",
+     "bytes": 319805
+    },
+    {
+     "site": "en.wikipedia.org",
+     "kind": "document",
+     "bytes": 165283
+    },
+    {
+     "site": "en.wikipedia.org",
+     "kind": "stylesheet",
+     "bytes": 33712
+    },
+    {
+     "site": "auth.wikimedia.org",
+     "kind": "script",
+     "bytes": 2547
+    },
+    {
+     "site": "en.wikipedia.org",
+     "kind": "other",
+     "bytes": 1876
+    }
+   ]
+  },
+  "items": 2973,
+  "error": null
+ },
+ {
+  "address": "am.wikipedia.org",
+  "mode": "lite",
+  "receipt": {
+   "protocol": "0.2",
+   "task": "data-12",
+   "success": true,
+   "steps": 0,
+   "steps_passed": 0,
+   "tokens": {
+    "output_estimated": 787,
+    "counter": "o200k_base"
+   },
+   "network": {
+    "bytes_used": 367129,
+    "requests_started": 60,
+    "requests_finished": 13,
+    "requests_failed": 0,
+    "requests_blocked": 47,
+    "requests_cached": 0,
+    "requests_open": 0
+   },
+   "duration_ms": 2185,
+   "data_mode": "lite",
+   "largest": [
+    {
+     "site": "am.wikipedia.org",
+     "kind": "script",
+     "bytes": 265612
+    },
+    {
+     "site": "am.wikipedia.org",
+     "kind": "document",
+     "bytes": 56400
+    },
+    {
+     "site": "am.wikipedia.org",
+     "kind": "stylesheet",
+     "bytes": 28353
+    },
+    {
+     "site": "meta.wikimedia.org",
+     "kind": "script",
+     "bytes": 12306
+    },
+    {
+     "site": "auth.wikimedia.org",
+     "kind": "script",
+     "bytes": 2583
+    }
+   ]
+  },
+  "items": 271,
+  "error": null
+ },
+ {
+  "address": "am.wikipedia.org",
+  "mode": "lite",
+  "receipt": {
+   "protocol": "0.2",
+   "task": "data-13",
+   "success": true,
+   "steps": 0,
+   "steps_passed": 0,
+   "tokens": {
+    "output_estimated": 787,
+    "counter": "o200k_base"
+   },
+   "network": {
+    "bytes_used": 367129,
+    "requests_started": 60,
+    "requests_finished": 13,
+    "requests_failed": 0,
+    "requests_blocked": 47,
+    "requests_cached": 0,
+    "requests_open": 0
+   },
+   "duration_ms": 4146,
+   "data_mode": "lite",
+   "largest": [
+    {
+     "site": "am.wikipedia.org",
+     "kind": "script",
+     "bytes": 265612
+    },
+    {
+     "site": "am.wikipedia.org",
+     "kind": "document",
+     "bytes": 56400
+    },
+    {
+     "site": "am.wikipedia.org",
+     "kind": "stylesheet",
+     "bytes": 28353
+    },
+    {
+     "site": "meta.wikimedia.org",
+     "kind": "script",
+     "bytes": 12306
+    },
+    {
+     "site": "auth.wikimedia.org",
+     "kind": "script",
+     "bytes": 2583
+    }
+   ]
+  },
+  "items": 271,
+  "error": null
+ },
+ {
+  "address": "www.bbc.com/amharic",
+  "mode": "lite",
+  "receipt": {
+   "protocol": "0.2",
+   "task": "data-14",
+   "success": true,
+   "steps": 0,
+   "steps_passed": 0,
+   "tokens": {
+    "output_estimated": 715,
+    "counter": "o200k_base"
+   },
+   "network": {
+    "bytes_used": 792694,
+    "requests_started": 167,
+    "requests_finished": 51,
+    "requests_failed": 0,
+    "requests_blocked": 115,
+    "requests_cached": 1,
+    "requests_open": 0
+   },
+   "duration_ms": 3672,
+   "data_mode": "lite",
+   "largest": [
+    {
+     "site": "static.files.bbci.co.uk",
+     "kind": "script",
+     "bytes": 467212
+    },
+    {
+     "site": "static.files.bbci.co.uk",
+     "kind": "fetch",
+     "bytes": 126073
+    },
+    {
+     "site": "www.bbc.com",
+     "kind": "document",
+     "bytes": 103596
+    },
+    {
+     "site": "mybbc-analytics.files.bbci.co.uk",
+     "kind": "script",
+     "bytes": 36663
+    },
+    {
+     "site": "static.files.bbci.co.uk",
+     "kind": "stylesheet",
+     "bytes": 23451
+    }
+   ]
+  },
+  "items": 433,
+  "error": null
+ },
+ {
+  "address": "www.bbc.com/amharic",
+  "mode": "lite",
+  "receipt": {
+   "protocol": "0.2",
+   "task": "data-15",
+   "success": true,
+   "steps": 0,
+   "steps_passed": 0,
+   "tokens": {
+    "output_estimated": 715,
+    "counter": "o200k_base"
+   },
+   "network": {
+    "bytes_used": 791847,
+    "requests_started": 169,
+    "requests_finished": 49,
+    "requests_failed": 0,
+    "requests_blocked": 115,
+    "requests_cached": 1,
+    "requests_open": 4
+   },
+   "duration_ms": 3617,
+   "data_mode": "lite",
+   "largest": [
+    {
+     "site": "static.files.bbci.co.uk",
+     "kind": "script",
+     "bytes": 467212
+    },
+    {
+     "site": "static.files.bbci.co.uk",
+     "kind": "fetch",
+     "bytes": 126073
+    },
+    {
+     "site": "www.bbc.com",
+     "kind": "document",
+     "bytes": 103596
+    },
+    {
+     "site": "mybbc-analytics.files.bbci.co.uk",
+     "kind": "script",
+     "bytes": 36664
+    },
+    {
+     "site": "static.files.bbci.co.uk",
+     "kind": "stylesheet",
+     "bytes": 23451
+    }
+   ]
+  },
+  "items": 433,
+  "error": null
+ },
+ {
+  "address": "github.com/rust-lang/rust",
+  "mode": "lite",
+  "receipt": {
+   "protocol": "0.2",
+   "task": "data-16",
+   "success": true,
+   "steps": 0,
+   "steps_passed": 0,
+   "tokens": {
+    "output_estimated": 809,
+    "counter": "o200k_base"
+   },
+   "network": {
+    "bytes_used": 1440861,
+    "requests_started": 163,
+    "requests_finished": 121,
+    "requests_failed": 0,
+    "requests_blocked": 11,
+    "requests_cached": 0,
+    "requests_open": 31
+   },
+   "duration_ms": 104019,
+   "data_mode": "lite",
+   "largest": [
+    {
+     "site": "github.githubassets.com",
+     "kind": "script",
+     "bytes": 1048923
+    },
+    {
+     "site": "github.githubassets.com",
+     "kind": "stylesheet",
+     "bytes": 303797
+    },
+    {
+     "site": "github.com",
+     "kind": "document",
+     "bytes": 53154
+    },
+    {
+     "site": "github.com",
+     "kind": "fetch",
+     "bytes": 26961
+    },
+    {
+     "site": "github.com",
+     "kind": "manifest",
+     "bytes": 5306
+    }
+   ]
+  },
+  "items": 216,
+  "error": null
+ },
+ {
+  "address": "github.com/rust-lang/rust",
+  "mode": "lite",
+  "receipt": {
+   "protocol": "0.2",
+   "task": "data-17",
+   "success": true,
+   "steps": 0,
+   "steps_passed": 0,
+   "tokens": {
+    "output_estimated": 809,
+    "counter": "o200k_base"
+   },
+   "network": {
+    "bytes_used": 1391290,
+    "requests_started": 163,
+    "requests_finished": 119,
+    "requests_failed": 0,
+    "requests_blocked": 11,
+    "requests_cached": 0,
+    "requests_open": 33
+   },
+   "duration_ms": 97576,
+   "data_mode": "lite",
+   "largest": [
+    {
+     "site": "github.githubassets.com",
+     "kind": "script",
+     "bytes": 999121
+    },
+    {
+     "site": "github.githubassets.com",
+     "kind": "stylesheet",
+     "bytes": 304016
+    },
+    {
+     "site": "github.com",
+     "kind": "document",
+     "bytes": 53163
+    },
+    {
+     "site": "github.com",
+     "kind": "fetch",
+     "bytes": 26961
+    },
+    {
+     "site": "github.com",
+     "kind": "manifest",
+     "bytes": 5307
+    }
+   ]
+  },
+  "items": 216,
+  "error": null
+ },
+ {
+  "address": "www.python.org",
+  "mode": "lite",
+  "receipt": {
+   "protocol": "0.2",
+   "task": "data-18",
+   "success": true,
+   "steps": 0,
+   "steps_passed": 0,
+   "tokens": {
+    "output_estimated": 796,
+    "counter": "o200k_base"
+   },
+   "network": {
+    "bytes_used": 344139,
+    "requests_started": 34,
+    "requests_finished": 24,
+    "requests_failed": 0,
+    "requests_blocked": 10,
+    "requests_cached": 0,
+    "requests_open": 0
+   },
+   "duration_ms": 4272,
+   "data_mode": "lite",
+   "largest": [
+    {
+     "site": "www.python.org",
+     "kind": "stylesheet",
+     "bytes": 150912
+    },
+    {
+     "site": "ajax.googleapis.com",
+     "kind": "script",
+     "bytes": 101840
+    },
+    {
+     "site": "www.python.org",
+     "kind": "script",
+     "bytes": 23972
+    },
+    {
+     "site": "donate.python.org",
+     "kind": "script",
+     "bytes": 20437
+    },
+    {
+     "site": "www.python.org",
+     "kind": "other",
+     "bytes": 15353
+    }
+   ]
+  },
+  "items": 214,
+  "error": null
+ },
+ {
+  "address": "www.python.org",
+  "mode": "lite",
+  "receipt": {
+   "protocol": "0.2",
+   "task": "data-19",
+   "success": true,
+   "steps": 0,
+   "steps_passed": 0,
+   "tokens": {
+    "output_estimated": 796,
+    "counter": "o200k_base"
+   },
+   "network": {
+    "bytes_used": 344122,
+    "requests_started": 34,
+    "requests_finished": 24,
+    "requests_failed": 0,
+    "requests_blocked": 10,
+    "requests_cached": 0,
+    "requests_open": 0
+   },
+   "duration_ms": 7013,
+   "data_mode": "lite",
+   "largest": [
+    {
+     "site": "www.python.org",
+     "kind": "stylesheet",
+     "bytes": 151296
+    },
+    {
+     "site": "ajax.googleapis.com",
+     "kind": "script",
+     "bytes": 101840
+    },
+    {
+     "site": "www.python.org",
+     "kind": "script",
+     "bytes": 23966
+    },
+    {
+     "site": "donate.python.org",
+     "kind": "script",
+     "bytes": 20436
+    },
+    {
+     "site": "www.python.org",
+     "kind": "other",
+     "bytes": 15402
+    }
+   ]
+  },
+  "items": 214,
+  "error": null
+ },
+ {
+  "address": "en.wikipedia.org/wiki/Addis_Ababa",
+  "mode": "text",
+  "receipt": {
+   "protocol": "0.2",
+   "task": "data-20",
+   "success": true,
+   "steps": 0,
+   "steps_passed": 0,
+   "tokens": {
+    "output_estimated": 793,
+    "counter": "o200k_base"
+   },
+   "network": {
+    "bytes_used": 528311,
+    "requests_started": 67,
+    "requests_finished": 14,
+    "requests_failed": 0,
+    "requests_blocked": 53,
+    "requests_cached": 0,
+    "requests_open": 0
+   },
+   "duration_ms": 4868,
+   "data_mode": "text",
+   "largest": [
+    {
+     "site": "en.wikipedia.org",
+     "kind": "script",
+     "bytes": 322898
+    },
+    {
+     "site": "en.wikipedia.org",
+     "kind": "document",
+     "bytes": 165400
+    },
+    {
+     "site": "en.wikipedia.org",
+     "kind": "stylesheet",
+     "bytes": 33728
+    },
+    {
+     "site": "auth.wikimedia.org",
+     "kind": "script",
+     "bytes": 2553
+    },
+    {
+     "site": "en.wikipedia.org",
+     "kind": "other",
+     "bytes": 1879
+    }
+   ]
+  },
+  "items": 2973,
+  "error": null
+ },
+ {
+  "address": "en.wikipedia.org/wiki/Addis_Ababa",
+  "mode": "text",
+  "receipt": {
+   "protocol": "0.2",
+   "task": "data-21",
+   "success": true,
+   "steps": 0,
+   "steps_passed": 0,
+   "tokens": {
+    "output_estimated": 793,
+    "counter": "o200k_base"
+   },
+   "network": {
+    "bytes_used": 524136,
+    "requests_started": 66,
+    "requests_finished": 13,
+    "requests_failed": 0,
+    "requests_blocked": 53,
+    "requests_cached": 0,
+    "requests_open": 0
+   },
+   "duration_ms": 4370,
+   "data_mode": "text",
+   "largest": [
+    {
+     "site": "en.wikipedia.org",
+     "kind": "script",
+     "bytes": 319805
+    },
+    {
+     "site": "en.wikipedia.org",
+     "kind": "document",
+     "bytes": 165283
+    },
+    {
+     "site": "en.wikipedia.org",
+     "kind": "stylesheet",
+     "bytes": 33703
+    },
+    {
+     "site": "auth.wikimedia.org",
+     "kind": "script",
+     "bytes": 2548
+    },
+    {
+     "site": "en.wikipedia.org",
+     "kind": "other",
+     "bytes": 1876
+    }
+   ]
+  },
+  "items": 2973,
+  "error": null
+ },
+ {
+  "address": "am.wikipedia.org",
+  "mode": "text",
+  "receipt": {
+   "protocol": "0.2",
+   "task": "data-22",
+   "success": true,
+   "steps": 0,
+   "steps_passed": 0,
+   "tokens": {
+    "output_estimated": 787,
+    "counter": "o200k_base"
+   },
+   "network": {
+    "bytes_used": 367095,
+    "requests_started": 60,
+    "requests_finished": 13,
+    "requests_failed": 0,
+    "requests_blocked": 47,
+    "requests_cached": 0,
+    "requests_open": 0
+   },
+   "duration_ms": 2138,
+   "data_mode": "text",
+   "largest": [
+    {
+     "site": "am.wikipedia.org",
+     "kind": "script",
+     "bytes": 265615
+    },
+    {
+     "site": "am.wikipedia.org",
+     "kind": "document",
+     "bytes": 56400
+    },
+    {
+     "site": "am.wikipedia.org",
+     "kind": "stylesheet",
+     "bytes": 28354
+    },
+    {
+     "site": "meta.wikimedia.org",
+     "kind": "script",
+     "bytes": 12306
+    },
+    {
+     "site": "auth.wikimedia.org",
+     "kind": "script",
+     "bytes": 2545
+    }
+   ]
+  },
+  "items": 271,
+  "error": null
+ },
+ {
+  "address": "am.wikipedia.org",
+  "mode": "text",
+  "receipt": {
+   "protocol": "0.2",
+   "task": "data-23",
+   "success": true,
+   "steps": 0,
+   "steps_passed": 0,
+   "tokens": {
+    "output_estimated": 787,
+    "counter": "o200k_base"
+   },
+   "network": {
+    "bytes_used": 367070,
+    "requests_started": 60,
+    "requests_finished": 13,
+    "requests_failed": 0,
+    "requests_blocked": 47,
+    "requests_cached": 0,
+    "requests_open": 0
+   },
+   "duration_ms": 1955,
+   "data_mode": "text",
+   "largest": [
+    {
+     "site": "am.wikipedia.org",
+     "kind": "script",
+     "bytes": 265614
+    },
+    {
+     "site": "am.wikipedia.org",
+     "kind": "document",
+     "bytes": 56401
+    },
+    {
+     "site": "am.wikipedia.org",
+     "kind": "stylesheet",
+     "bytes": 28329
+    },
+    {
+     "site": "meta.wikimedia.org",
+     "kind": "script",
+     "bytes": 12306
+    },
+    {
+     "site": "auth.wikimedia.org",
+     "kind": "script",
+     "bytes": 2545
+    }
+   ]
+  },
+  "items": 271,
+  "error": null
+ },
+ {
+  "address": "www.bbc.com/amharic",
+  "mode": "text",
+  "receipt": {
+   "protocol": "0.2",
+   "task": "data-24",
+   "success": true,
+   "steps": 0,
+   "steps_passed": 0,
+   "tokens": {
+    "output_estimated": 715,
+    "counter": "o200k_base"
+   },
+   "network": {
+    "bytes_used": 792645,
+    "requests_started": 165,
+    "requests_finished": 51,
+    "requests_failed": 0,
+    "requests_blocked": 113,
+    "requests_cached": 1,
+    "requests_open": 0
+   },
+   "duration_ms": 3842,
+   "data_mode": "text",
+   "largest": [
+    {
+     "site": "static.files.bbci.co.uk",
+     "kind": "script",
+     "bytes": 467212
+    },
+    {
+     "site": "static.files.bbci.co.uk",
+     "kind": "fetch",
+     "bytes": 126073
+    },
+    {
+     "site": "www.bbc.com",
+     "kind": "document",
+     "bytes": 103595
+    },
+    {
+     "site": "mybbc-analytics.files.bbci.co.uk",
+     "kind": "script",
+     "bytes": 36666
+    },
+    {
+     "site": "static.files.bbci.co.uk",
+     "kind": "stylesheet",
+     "bytes": 23451
+    }
+   ]
+  },
+  "items": 433,
+  "error": null
+ },
+ {
+  "address": "www.bbc.com/amharic",
+  "mode": "text",
+  "receipt": {
+   "protocol": "0.2",
+   "task": "data-25",
+   "success": true,
+   "steps": 0,
+   "steps_passed": 0,
+   "tokens": {
+    "output_estimated": 715,
+    "counter": "o200k_base"
+   },
+   "network": {
+    "bytes_used": 792617,
+    "requests_started": 157,
+    "requests_finished": 51,
+    "requests_failed": 0,
+    "requests_blocked": 105,
+    "requests_cached": 1,
+    "requests_open": 0
+   },
+   "duration_ms": 3588,
+   "data_mode": "text",
+   "largest": [
+    {
+     "site": "static.files.bbci.co.uk",
+     "kind": "script",
+     "bytes": 467212
+    },
+    {
+     "site": "static.files.bbci.co.uk",
+     "kind": "fetch",
+     "bytes": 126073
+    },
+    {
+     "site": "www.bbc.com",
+     "kind": "document",
+     "bytes": 103569
+    },
+    {
+     "site": "mybbc-analytics.files.bbci.co.uk",
+     "kind": "script",
+     "bytes": 36664
+    },
+    {
+     "site": "static.files.bbci.co.uk",
+     "kind": "stylesheet",
+     "bytes": 23451
+    }
+   ]
+  },
+  "items": 433,
+  "error": null
+ },
+ {
+  "address": "github.com/rust-lang/rust",
+  "mode": "text",
+  "receipt": {
+   "protocol": "0.2",
+   "task": "data-26",
+   "success": true,
+   "steps": 0,
+   "steps_passed": 0,
+   "tokens": {
+    "output_estimated": 797,
+    "counter": "o200k_base"
+   },
+   "network": {
+    "bytes_used": 595930,
+    "requests_started": 147,
+    "requests_finished": 55,
+    "requests_failed": 81,
+    "requests_blocked": 11,
+    "requests_cached": 0,
+    "requests_open": 0
+   },
+   "duration_ms": 26891,
+   "data_mode": "text",
+   "largest": [
+    {
+     "site": "github.githubassets.com",
+     "kind": "stylesheet",
+     "bytes": 303376
+    },
+    {
+     "site": "github.githubassets.com",
+     "kind": "script",
+     "bytes": 231359
+    },
+    {
+     "site": "github.com",
+     "kind": "document",
+     "bytes": 53170
+    },
+    {
+     "site": "github.com",
+     "kind": "manifest",
+     "bytes": 5306
+    },
+    {
+     "site": "github.githubassets.com",
+     "kind": "other",
+     "bytes": 2719
+    }
+   ]
+  },
+  "items": 216,
+  "error": null
+ },
+ {
+  "address": "github.com/rust-lang/rust",
+  "mode": "text",
+  "receipt": {
+   "protocol": "0.2",
+   "task": "data-27",
+   "success": true,
+   "steps": 0,
+   "steps_passed": 0,
+   "tokens": {
+    "output_estimated": 797,
+    "counter": "o200k_base"
+   },
+   "network": {
+    "bytes_used": 482920,
+    "requests_started": 147,
+    "requests_finished": 58,
+    "requests_failed": 78,
+    "requests_blocked": 11,
+    "requests_cached": 0,
+    "requests_open": 0
+   },
+   "duration_ms": 26851,
+   "data_mode": "text",
+   "largest": [
+    {
+     "site": "github.githubassets.com",
+     "kind": "stylesheet",
+     "bytes": 303982
+    },
+    {
+     "site": "github.githubassets.com",
+     "kind": "script",
+     "bytes": 117757
+    },
+    {
+     "site": "github.com",
+     "kind": "document",
+     "bytes": 53155
+    },
+    {
+     "site": "github.com",
+     "kind": "manifest",
+     "bytes": 5307
+    },
+    {
+     "site": "github.githubassets.com",
+     "kind": "other",
+     "bytes": 2719
+    }
+   ]
+  },
+  "items": 216,
+  "error": null
+ },
+ {
+  "address": "www.python.org",
+  "mode": "text",
+  "receipt": {
+   "protocol": "0.2",
+   "task": "data-28",
+   "success": true,
+   "steps": 0,
+   "steps_passed": 0,
+   "tokens": {
+    "output_estimated": 781,
+    "counter": "o200k_base"
+   },
+   "network": {
+    "bytes_used": 180521,
+    "requests_started": 16,
+    "requests_finished": 11,
+    "requests_failed": 4,
+    "requests_blocked": 1,
+    "requests_cached": 0,
+    "requests_open": 0
+   },
+   "duration_ms": 4653,
+   "data_mode": "text",
+   "largest": [
+    {
+     "site": "ajax.googleapis.com",
+     "kind": "script",
+     "bytes": 101840
+    },
+    {
+     "site": "donate.python.org",
+     "kind": "script",
+     "bytes": 20436
+    },
+    {
+     "site": "www.python.org",
+     "kind": "script",
+     "bytes": 18685
+    },
+    {
+     "site": "www.python.org",
+     "kind": "other",
+     "bytes": 15360
+    },
+    {
+     "site": "www.python.org",
+     "kind": "document",
+     "bytes": 12237
+    }
+   ]
+  },
+  "items": 338,
+  "error": null
+ },
+ {
+  "address": "www.python.org",
+  "mode": "text",
+  "receipt": null,
+  "items": 0,
+  "error": "error: navigation_failed: the page could not be loaded (net::ERR_NETWORK_CHANGED)\n"
+ }
+]

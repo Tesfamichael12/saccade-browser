@@ -1,0 +1,38 @@
+{
+  "protects": "A page that fits is complete and has no cursor or marker.",
+  "args": [
+    "budget",
+    "--input",
+    "input.json",
+    "--max-tokens",
+    "1000",
+    "--tokenizer",
+    "approx",
+    "--format",
+    "json"
+  ],
+  "expect": {
+    "json": {
+      "protocol": "0.2",
+      "document": "d1",
+      "url": "https://shop.example.test/cart",
+      "title": "Test shop",
+      "mode": "ax-interactive",
+      "complete": true,
+      "budget": {
+        "max_tokens": 1000,
+        "estimated_tokens": 182,
+        "token_estimator": "approx-chars-per-token"
+      },
+      "stats": {
+        "nodes_total": 5,
+        "nodes_included": 5,
+        "nodes_omitted": 0,
+        "interactive_total": 2,
+        "interactive_included": 2,
+        "interactive_omitted": 0
+      },
+      "content": "e1 heading \"Test shop\"\ne2 button \"Cart (0)\"\ne3 text \"long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text\"\ne4 dialog \"Cookie consent\"\ne5 textbox \"Email\" value=\"user@example.test\""
+    }
+  }
+}

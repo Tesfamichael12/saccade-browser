@@ -1,4 +1,86 @@
-# Blood comparison — measured result
+# Blood comparison — measured results
+
+## Final test: one complete job
+
+Date: 2027-01-01. Intel Core i7-1360P, plugged in, load about 2 on 16 threads. Rust 1.100.1, Blood 0.0.27, Clang
+19, Chrome 159.
+
+The job is `look`: start Chrome, load a page from this computer, read it and print the view. 20 runs each, taking
+turns. The outputs were identical.
+
+| | Rust | Blood |
+|---|---:|---:|
+| `look`, shop | 915 ms (892–927) | 897 ms (874–912) |
+| `look`, Amharic article | 922 ms (903–939) | 898 ms (874–919) |
+| `view`, shop: the same work on a saved page, without Chrome | 81 ms | 6 ms |
+| `view`, Amharic article | 80 ms | 5 ms |
+| Start and stop | 1.8 ms | 1.2 ms |
+| Highest memory of `view` | 55 MB | 21 MB |
+| Program size | 9.1 MB | 5.6 MB |
+
+Median, with the middle half of the runs in brackets. Raw data: [task-results.json](task-results.json).
+
+**In a complete job the two are equal.** The difference is 2 to 3%, and the runs of one program differ by more.
+
+**Before this, Blood was 10% faster** (885 against 986 ms, [raw data](task-results-before.json)). Rust needs about
+75 ms to build its token table, and Blood has a finished one in the program. Rust now builds it while Chrome
+starts. `view` has no such waiting time, so there the difference is still visible.
+
+```bash
+python3 blood/compare_task.py target/release/saccade /tmp/saccade-blood
+```
+
+## Third test: the core, after safe cursors were added
+
+Date: 2027-01-01. The same computer; 21 runs; `--tokenizer approx`; goal `checkout`. Median per call:
+
+| Page | Budget | Rust (µs) | Blood (µs) | Blood ÷ Rust |
+|---|---|---|---|---|
+| 6 items | 120 tokens | 8.8 | 12.2 | 1.39 |
+| 100 items | 800 tokens | 141.1 | 177.0 | 1.25 |
+| 100 items | all fits | 66.7 | 102.8 | 1.54 |
+| 1,000 items | 800 tokens | 743.2 | 1,202.4 | 1.62 |
+| 1,000 items | all fits | 672.2 | 1,045.7 | 1.56 |
+| 3,000 items | 800 tokens | 2,059.4 | 3,493.4 | 1.70 |
+| 3,000 items | all fits | 2,019.7 | 3,144.9 | 1.56 |
+
+Two separate runs gave the same picture ([full output](core-results.txt)). Rust is clearly faster here, while the
+second test showed them almost level. Power mode, load and both programs changed in between, so the cause is not
+known. Cursors do not explain it: when everything fits, Blood does not even calculate one.
+
+## Second test: equal work, several page sizes
+
+Date: 2027-01-01
+
+Both programs do the same validation, build the same complete result and use the same search. The test
+compares complete results before timing, alternates the order and removes start-up time.
+
+**Treat this as a first look.** The laptop was on battery in power-saving mode, and another program
+was keeping it busy. Repeat it on a quiet, plugged-in computer.
+
+- Rust `1.100.1`, Blood `0.0.27`, Clang 19; 11 runs; `--tokenizer approx`; goal `checkout`
+- Command: `python3 blood/compare.py --runs 11`
+
+| Page | Budget | Rust (µs per call) | Blood (µs per call) | Blood ÷ Rust |
+|---|---|---|---|---|
+| 6 items | 120 tokens | 21.2 | 21.5 | 1.01 |
+| 100 items | 800 tokens | 425.6 | 455.5 | 1.07 |
+| 100 items | all fits | 146.5 | 157.7 | 1.08 |
+| 1,000 items | 800 tokens | 1,730.7 | 1,800.6 | 1.04 |
+| 1,000 items | all fits | 1,577.3 | 1,621.5 | 1.03 |
+| 3,000 items | 800 tokens | 4,720.0 | 4,971.1 | 1.05 |
+| 3,000 items | all fits | 4,685.2 | 5,003.7 | 1.07 |
+
+**What it suggests:** the two are almost equal. Blood's lead in the first test did not appear here, but
+the computer, compiler versions and code all changed, so this does not show which change removed it.
+
+**What mattered more:** before the search was improved, Rust needed about 817,000 µs for 3,000 items when
+everything fits. The new method is over 100 times faster in the same language.
+
+## First test: one small page
+
+The code and command below are from before both versions were changed. `compare.py` no longer accepts
+these options.
 
 Date: 2026-12-31
 Machine: Intel Core i7-8565U (Linux x86_64)

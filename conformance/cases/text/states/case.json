@@ -1,0 +1,17 @@
+{
+  "protects": "States are shown after the value and outside the quotes.",
+  "args": [
+    "budget",
+    "--input",
+    "input.json",
+    "--tokenizer",
+    "approx",
+    "--max-tokens",
+    "1000",
+    "--format",
+    "text"
+  ],
+  "expect": {
+    "text": "e1 checkbox \"Terms [checked]\" [required, invalid]\ne2 textbox \"Name\" value=\"Abebe\" [readonly]"
+  }
+}

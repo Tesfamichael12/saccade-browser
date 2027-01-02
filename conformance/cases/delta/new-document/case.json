@@ -1,0 +1,15 @@
+{
+  "protects": "The same ID in a new document is a different item.",
+  "args": [
+    "diff",
+    "--before",
+    "before.json",
+    "--after",
+    "after.json",
+    "--format",
+    "text"
+  ],
+  "expect": {
+    "text": "+ e1 text \"New page\"\n- e1 text \"Old page\""
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "protects": "A cursor continues exactly after the previous page.",
+  "args": [
+    "budget",
+    "--input",
+    "input.json",
+    "--max-tokens",
+    "1000",
+    "--tokenizer",
+    "approx",
+    "--format",
+    "json",
+    "--cursor",
+    "v1.3.d1bd0739"
+  ],
+  "expect": {
+    "json": {
+      "protocol": "0.2",
+      "document": "d1",
+      "url": "https://shop.example.test/cart",
+      "title": "Test shop",
+      "mode": "ax-interactive",
+      "complete": true,
+      "budget": {
+        "max_tokens": 1000,
+        "estimated_tokens": 158,
+        "token_estimator": "approx-chars-per-token"
+      },
+      "stats": {
+        "nodes_total": 5,
+        "nodes_included": 2,
+        "nodes_omitted": 0,
+        "interactive_total": 2,
+        "interactive_included": 0,
+        "interactive_omitted": 0
+      },
+      "content": "e1 heading \"Test shop\"\ne3 text \"long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text long page text\""
+    }
+  }
+}

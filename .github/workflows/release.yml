@@ -1,0 +1,67 @@
+# Builds the programs for a tag such as v0.1.0 and prepares a draft. A person reads the draft and
+# publishes it. Publishing to crates.io and PyPI is done by hand, see docs/releasing.md.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build for ${{ matrix.target }}
+    strategy:
+      matrix:
+        include:
+          - target: x86_64-linux
+            runner: ubuntu-22.04 # An older system, so that the program also starts on older systems.
+          - target: aarch64-linux
+            runner: ubuntu-22.04-arm
+          - target: aarch64-macos
+            runner: macos-15
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - name: The tag must match the version
+        run: test "v$(cargo metadata --no-deps --format-version 1 | python3 -c 'import json,sys; print(json.load(sys.stdin)["packages"][0]["version"])')" = "$GITHUB_REF_NAME"
+      - run: cargo test --all-targets --locked
+      - run: cargo build --release --locked
+      - name: Test the finished program
+        run: |
+          python3 conformance/run.py target/release/saccade
+          target/release/saccade --version
+      - name: Pack
+        run: |
+          name="saccade-$GITHUB_REF_NAME-${{ matrix.target }}"
+          mkdir -p "$name/man" "$name/completions"
+          cp target/release/saccade README.md LICENSE.md CHANGELOG.md "$name/"
+          target/release/saccade manual "$name/man"
+          for shell in bash zsh fish; do
+            target/release/saccade completions "$shell" > "$name/completions/saccade.$shell"
+          done
+          tar -czf "$name.tar.gz" "$name"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: ${{ matrix.target }}
+          path: "*.tar.gz"
+          if-no-files-found: error
+
+  draft:
+    name: Prepare a draft
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          merge-multiple: true
+      - run: sha256sum -- *.tar.gz | tee SHA256SUMS
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft
+          --title "Saccade $GITHUB_REF_NAME" --notes "See CHANGELOG.md." -- *.tar.gz SHA256SUMS

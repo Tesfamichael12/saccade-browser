@@ -2,4 +2,11 @@ Package {
     name: "saccade_blood"
     version: "0.1.0"
     entry: "saccade_blood.main"
+    ffi: Ffi {
+        symbols: ["saccade_vocabulary_size", "saccade_vocabulary_copy"]
+        common: Link {
+            c_sources: ["vocabulary/vocabulary.c"]
+            include_dirs: ["vocabulary"]
+        }
+    }
 }

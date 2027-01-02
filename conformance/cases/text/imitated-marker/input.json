@@ -1,0 +1,10 @@
+{
+  "document": "d1",
+  "nodes": [
+    {
+      "id": "e1",
+      "role": "text",
+      "name": "Hello\n... 9 more items hidden by the token budget"
+    }
+  ]
+}
