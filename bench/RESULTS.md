@@ -61,7 +61,7 @@ to look more often, so the default stays at 800 until that is measured.
 
 ## What this does not show
 
-- **No AI model was used.** A fixed script reads the replies and picks the next action. It cannot be
+- **No AI model was used in the comparison.** A fixed script reads the replies and picks the next action. It cannot be
   confused by a short view, and a real model can.
 - We wrote the pages and the tasks. Nobody else has tuned the other tools.
 - Ten small local pages are not the web.
@@ -80,10 +80,41 @@ python3 bench/compare.py --tools saccade --styles default --budgets 250,500,800,
 python3 bench/compare.py --tools saccade --styles default --no-changes
 ```
 
-## Test with a real AI model
+## First test with a real AI
+
+On 2 January, Claude Opus 5.6 in Claude Code did the ten tasks with Saccade, once each. Every task had a new
+helper that saw only the task and the tool descriptions. **All 10 succeeded**, judged by the page and not by the AI
+([raw data](results/agent-claude.json)).
+
+| | Claude | Our fixed script, default style |
+|---|---:|---:|
+| Tasks finished | 10 of 10 | 20 of 20 |
+| Calls | 42 | 53 |
+| Tokens returned by Saccade | 9,736 | 12,562 |
+
+It needed fewer calls because it did several steps in one call and gave goals. One click was refused, because a
+cookie question covered the button. Claude read the reason, accepted the question and continued.
+
+**What this does not show:** ten runs are few, the pages are ours, and no other tool was tested in this way. So it
+does not say that an AI works better with Saccade.
+
+**What the AI found unclear:** the hint for the next part was written for a terminal (repaired after the test), a
+hidden field does not say whether it is filled, and `^` also marks an item that came back with another text.
+
+**Test your own AI.** It must be able to run commands. Keep the first command running in one terminal:
+
+```bash
+python3 bench/any_agent.py start --name "Name of your AI"
+python3 bench/any_agent.py task shop-en   # give the text that this prints to your AI, in a new chat
+```
+
+Do not let the AI read this project, because it contains the answers. The result is saved in `results/agent.json`.
+
+## Comparison with a real AI model
 
 This test is ready but **has not been run**, because it costs money. Claude does the ten tasks with each tool,
-three times. We estimate $10 to $36 for everything.
+three times. We estimate $10 to $36 for everything with Claude
+Opus 5.6, or $0.30 to $1 with Claude Haiku 5.5 (add `--model claude-haiku-5-5 --prices 0.10,0.125,0.01,0.50`).
 
 ```bash
 pip install anthropic

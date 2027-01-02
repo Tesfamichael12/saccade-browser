@@ -77,7 +77,8 @@ git commit -s
 
 ## Code standards
 
-- Safety: `unsafe` is forbidden in the library crate.
+- Safety: `unsafe` is forbidden. The only exception is the Windows part of `src/os.rs`, and each use explains why
+  it is safe.
 - Public APIs require documentation comments.
 - Keep modules focused on one responsibility.
 - Use typed errors; do not panic on user input.

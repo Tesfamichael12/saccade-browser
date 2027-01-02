@@ -20,7 +20,10 @@ What we can show today:
   were not noticed at all.
 - **100 of 100** recorded runs gave the same result without a network.
 
-What we cannot show: **no real AI model has used it yet.** A fixed script did the tasks. Saccade was also not
+- A real AI, Claude Opus 5.6, finished **10 of 10** tasks with Saccade, once each.
+
+What we cannot show: **whether an AI does better with Saccade than with other tools.** A fixed script did the
+comparison, and the test with the AI was small and used only Saccade. Saccade was also not
 the fastest tool: agent-browser needed about half the time on our laptop and about a third on a second computer.
 
 ## 1. Goals and results
@@ -134,8 +137,9 @@ The full answers, with what was expected and what could be wrong, are in
 
 ## 6. Limits
 
-- No test with a real AI model. This is the largest gap.
-- Times come from one Linux laptop and one rented virtual machine. On macOS only the automatic tests have run.
+- Only ten runs with one real AI model, without a comparison. This is the largest gap.
+- Times come from one Linux laptop and one rented virtual machine. On macOS and
+  Windows only the automatic tests have run.
 - We wrote the test pages and the planted failures ourselves.
 - A fluent speaker has not checked the Amharic pages.
 - Hidden text on a page can still influence an AI agent.
@@ -152,7 +156,7 @@ before you use someone's name. If a goal was missed, say what you tried.
 
 ## 8. What comes next
 
-1. Test with a real AI model, at several token limits. The [program](../../bench/model.py) for it is ready.
+1. Compare the three tools with a real AI model, at several token limits. The [program](../../bench/model.py) for it is ready.
 2. Find out how much of the waiting time is needed, because waiting is why Saccade is not the fastest.
 3. Publish version 0.1.0 and let five people install it.
 4. A higher default limit for scripts such as Amharic.

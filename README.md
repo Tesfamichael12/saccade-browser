@@ -33,11 +33,12 @@ browser contract, budgets and evidence.
 ## Project status
 
 **Early development — `0.1.0`, not released.** Reading, acting, checking, receipts, the MCP server and
-offline replay work on Linux with Chrome. The [feature list](docs/phases/features.md) shows the status of
+offline replay work with Chrome on Linux, macOS and Windows. The [feature list](docs/phases/features.md) shows the status of
 every part, and the [known limits](docs/guide.md#known-limits) say when not to use it.
 
 In our [comparison](bench/RESULTS.md), Saccade returned the fewest tokens in total, but it was not the
-fastest. A fixed script did the tasks. It has **not** been tested with a real AI model.
+fastest. A fixed script did those tasks. In a [first small test with a real AI](bench/RESULTS.md#first-test-with-a-real-ai),
+Claude finished all ten, once each. Other AI models have not been tested.
 
 ## Quick start
 
@@ -50,7 +51,7 @@ cargo build --release
 cargo test
 ```
 
-Use a real page (needs Chrome or Chromium):
+Use a real page (needs Chrome or Chromium; on Windows, Edge works too and the program is `target\release\saccade.exe`):
 
 ```bash
 saccade=target/release/saccade

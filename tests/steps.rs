@@ -3,7 +3,6 @@
 mod common;
 
 use std::path::Path;
-use std::process::Command as Program;
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -12,7 +11,7 @@ use saccade_browser::config::Settings;
 use saccade_browser::session::{Command, Reply, Run, Session, Show};
 use serde_json::{Value, json};
 
-use common::{no_browser, serve_pages};
+use common::{kill, no_browser, serve_pages};
 
 fn cases(kind: &str) -> Vec<Value> {
     let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("bench/steps.json");
@@ -49,10 +48,7 @@ fn crash_later(case: &Value, session: &Session) {
         let pid = session.browser_process();
         thread::spawn(move || {
             thread::sleep(Duration::from_millis(wait));
-            Program::new("kill")
-                .args(["-9", &pid.to_string()])
-                .status()
-                .unwrap();
+            assert!(kill(&pid.to_string()));
         });
     }
 }

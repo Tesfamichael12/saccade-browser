@@ -98,7 +98,8 @@ One early sign: a short Amharic phrase, repeated to 210 characters, used 370 tok
 
 ## Results
 
-Measured on 1 January 2027. None of these experiments used an AI model.
+Measured on 1 January 2027. None of these experiments used an AI model. A
+[small test](../bench/RESULTS.md#first-test-with-a-real-ai) with one followed on 2 January.
 
 | Question | Short answer | What we expected | Evidence |
 |---|---|---|---|
@@ -113,7 +114,8 @@ Measured on 1 January 2027. None of these experiments used an AI model.
 
 All ten tasks succeeded at 250, 500, 800, 1,000 and 2,000 tokens and without a limit. This does not show
 that 250 is enough. Our script always knows which words to search for. A model has to work them out from
-what it sees. We keep 800 as the default until a test with a real model.
+what it sees. A real model finished all ten tasks with the default of 800. Smaller limits have not been tried with
+one, so we keep 800.
 
 ### Q2: Which technique helps most?
 

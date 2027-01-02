@@ -242,11 +242,11 @@ differently.
 
 ## Done when
 
-- [ ] An agent finishes the shop task through MCP. *(A test program does; no AI agent has tried.)*
+- [x] An agent finishes the shop task through MCP. *(Claude did, and the other nine tasks too.)*
 - [x] The four tool descriptions have a measured token count.
 - [ ] All 10 pages and tasks are in the repository, and the Amharic text has been checked. *(Not checked yet.)*
 - [x] One command reproduces the model-free results.
-- [ ] The model benchmark is complete, with every run saved. *(Ready, but not run: it costs money.)*
+- [ ] The model benchmark is complete, with every run saved. *(The comparison is ready, but not run: it costs money.)*
 - [x] Each tool has default and tuned results.
 - [x] README numbers link to their raw results, including any that do not favour Saccade.
 

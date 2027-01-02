@@ -83,7 +83,7 @@ Done on 1 January 2027 by the authors, with Chrome 159 on Linux. Someone else sh
 | Check | Result |
 |---|---|
 | Planted secrets in text, JSON, errors, receipts and traces | None found (automatic tests) |
-| Session socket and folder | Only their owner can open them (automatic test; not tried as a second user) |
+| Session socket and folder | Only their owner can open them (automatic test, and tried as a second user on Linux). On Windows, this depends on the protection of the user's own folder, and a folder chosen with `SACCADE_RUNTIME_DIR` is not checked |
 | Leave the allowed site by link, new tab, script, delay, redirect, refresh and form | All 13 ways blocked, and the other server received no request |
 | Use an approval again or after a change | Refused (automatic test) |
 | Damaged and harmful trace, step and settings files | Refused with a clear name (automatic tests) |

@@ -49,5 +49,5 @@ It uses only pages on your computer, so **switch Wi-Fi off before you start** an
 | What if a page lies to the agent? | Limits and approvals reduce the damage. Nobody can prevent it completely | [Threat model](../threat-model.md) |
 | Why two languages? | To decide with measurements instead of opinions | [Case study](rust-and-blood.md) |
 | Does it work in Amharic? | Yes, but the same page costs 1.9 to 4.3 times as many tokens | [Research](../research.md#results) |
-| What is the biggest weakness? | No test with a real AI model | [Limits](../guide.md#known-limits) |
+| What is the biggest weakness? | Only ten tasks with one real AI, once each, and no comparison of tools with an AI | [Limits](../guide.md#known-limits) |
 | Did AI write this? | **[TEAM]** Answer honestly, and show what you checked and decided | |

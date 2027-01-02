@@ -18,7 +18,8 @@ does actions, checks each result and reports what it cost.
 
 ## Install
 
-You need Linux or macOS, Rust 1.96 or later, and Chrome or Chromium.
+You need Linux, macOS or Windows, Rust 1.96 or later, and Chrome or Chromium. On Windows, Edge works too, and
+Rust also asks for the "Visual Studio C++ Build Tools".
 
 ```bash
 git clone https://github.com/Tesfamichael12/saccade-browser.git
@@ -28,7 +29,7 @@ saccade doctor
 ```
 
 `doctor` should end with `status: ok`. If Chrome is in an unusual place, set `SACCADE_BROWSER` to its
-path. Our automatic tests also run on macOS. Windows is not supported.
+path. We work on Linux. On macOS and Windows our automatic tests pass, but few people have used it there.
 
 ## Your first task
 
@@ -246,4 +247,5 @@ The [protocol](protocol.md#errors) has all names.
 - Uploading files and dragging are not supported.
 - Chrome's check against dangerous websites is off, because it would use data in the background.
 - Tokens are counted for one tokenizer. Your model may count a little differently.
-- We have not tested it with a real AI model yet.
+- Only one AI model has used it so far: Claude finished our ten test tasks, once each. Please
+  [test yours](../bench/RESULTS.md#first-test-with-a-real-ai) and tell us.

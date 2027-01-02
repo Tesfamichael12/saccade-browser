@@ -14,6 +14,7 @@ feature.** A feature is Done only when it works, has a test and is documented.
 | Ranking, token limit, paging | `src/budget.rs`, `src/tokens.rs` | unit tests, `conformance/` |
 | Change reports | `src/delta.rs`, `src/changes.rs` | unit tests, `conformance/` |
 | Chrome: starting, connecting, reading a page | `src/browser.rs`, `src/cdp.rs`, `src/observe.rs`, `src/look.rs` | `tests/browser.rs` |
+| Differences between Linux, macOS and Windows | `src/os.rs` | all tests run on the three systems |
 | Lasting identifiers | `src/identity.rs` | unit tests, `tests/browser.rs` |
 | Sessions, actions, checked steps | `src/session.rs`, `src/act.rs`, `src/workflow.rs`, `src/ipc.rs` | `tests/session.rs`, `tests/steps.rs` |
 | Allowed sites, approval, secrets | `src/policy.rs`, `src/secrets.rs` | `tests/session.rs`, `tests/steps.rs` |
@@ -29,7 +30,7 @@ feature.** A feature is Done only when it works, has a test and is documented.
 
 | What | Why it is open |
 |---|---|
-| A test with a real AI model | [The program](../bench/model.py) is ready. It has not run, because it costs money. Until then we do not know how small a view an agent can work with |
+| A comparison with a real AI model | [The program](../bench/model.py) is ready. It has not run, because it costs money. Claude finished [ten tasks](../bench/results/agent-claude.json) with Saccade, but we do not know how the other tools would do, or how small a view an agent can work with |
 | The GitHub workflow for releases | It runs when the first version tag is pushed. The workflow for tests has run |
 | Installation by someone outside the team | Needs people |
 | The Amharic pages and introduction | A fluent speaker must check them |

@@ -197,7 +197,7 @@ fn answer(mut stream: TcpStream) {
             "200 OK",
             b"<ul id=l></ul><button onclick='draw()'>Draw</button><script>function draw(){\
               l.innerHTML=['Pen','Bag'].map(n=>`<li>${n} <button>Add</button></li>`).join('')}\
-              draw();setTimeout(draw,1500)</script>"
+              draw();setInterval(draw,1500)</script>"
                 .to_vec(),
         ),
         name => {

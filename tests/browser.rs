@@ -212,7 +212,8 @@ fn a_frozen_or_killed_browser_leaves_nothing_behind() {
         let child = saccade(temp.path())
             .arg("look")
             .arg(format!("localhost:{port}/silent"))
-            .args(["--timeout", "4"])
+            // A frozen browser is noticed after this time. Listing the processes is slow on Windows.
+            .args(["--timeout", if cfg!(windows) { "25" } else { "4" }])
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .spawn()

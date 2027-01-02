@@ -13,6 +13,7 @@ the evidence changes, change the claim everywhere.
 | A view never exceeds its token limit | Unit tests in `src/budget.rs` and `src/look.rs`, `tests/session.rs`, [conformance/](../../conformance/README.md) | Counted with `o200k_base`; other models count differently | |
 | Paging shows every item once and always ends | The same tests, with random pages | The page must not change in between; then the cursor is refused | |
 | Stops at the right step in 20 of 20 planted failures | `tests/steps.rs`, [bench/steps.json](../../bench/steps.json) | We planted them | |
+| Claude Opus 5.6 finished 10 of 10 tasks | [agent-claude.json](../../bench/results/agent-claude.json) | Once each, on our own local pages; the page judged success | |
 | No false alarm in 11 correct runs | `tests/steps.rs` | Local pages | |
 | Without expected results, 5 of the 20 are not noticed | [unchecked-steps.md](../../bench/results/unchecked-steps.md) | One more could not be compared | |
 | Counted bytes are within 5% of what was sent | `tests/data.rs` | Local server, with frames, a worker, redirects and compressed files | |
@@ -28,7 +29,8 @@ the evidence changes, change the claim everywhere.
 
 | Statement | Why not |
 |---|---|
-| "AI agents succeed just as often with Saccade" | No AI model has been tested |
+| "AI agents succeed just as often with Saccade" | One AI did ten tasks once, and only with Saccade |
+| "Works with every AI" | It uses the common MCP standard, but only Claude has been tested |
 | "The fastest tool" | It is not |
 | "Saves 85% of your costs" | Only Saccade's own output was counted, not the complete bill of a model |
 | "Nothing is ever hidden" | Items are left out. We say how many |

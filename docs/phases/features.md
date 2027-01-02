@@ -129,7 +129,7 @@ Details: [phase-4-agents.md](phase-4-agents.md)
 | F4.6 | English/Amharic pairs | Must | Done; a fluent speaker must check the Amharic | Not started |
 | F4.7 | Automatic success checks | Must | Done | Not started |
 | F4.8 | Model-free benchmark | Must | Done | Not started |
-| F4.9 | Model benchmark | Must | Partial: ready, but not run because it costs money | Not started |
+| F4.9 | Model benchmark | Must | Partial: one AI finished 10 of 10 tasks with Saccade; the comparison of tools has not run, because it costs money | Not started |
 | F4.10 | Feature comparison | Must | Done | Not started |
 | F4.11 | Budget curve | Must | Done | Not started |
 | F4.12 | One-command report | Must | Done | Not started |
@@ -175,6 +175,7 @@ Details: [phase-6-release.md](phase-6-release.md)
 | F6.11 | Compatibility promise | Must | Done: [releasing](../releasing.md) |
 | F6.12 | Amharic quick start | Should | Written; a fluent speaker must check it |
 | F6.13 | Shell completion and manual pages | Should | Done: `saccade completions` and `saccade manual` |
+| F6.14 | macOS and Windows | Should | Done in Rust: all tests run there; few people have used it |
 
 ## Phase 7: Report and submit
 
@@ -185,7 +186,7 @@ Details: [phase-7-submit.md](phase-7-submit.md)
 | F7.1 | Corrected project document | Must | Not started: needs the editable file |
 | F7.2 | Claims record | Must | Done: [claims](../report/claims.md); a second person should check it |
 | F7.3 | Final report | Must | Draft: [report](../report/final-report.md); parts marked [TEAM] are open |
-| F7.4 | Research answers | Must | Done: [results](../research.md#results); the first question needs an AI model |
+| F7.4 | Research answers | Must | Done: [results](../research.md#results); the first question needs more runs with an AI model |
 | F7.5 | Rust and Blood case study | Must | Done: [case study](../report/rust-and-blood.md) |
 | F7.6 | Presentation and live demo | Must | Draft: [slides](../report/slides.pptx), [guide](../report/presentation.md) and an offline demo; [recorded](../../brand/demo.mp4), but not practised |
 | F7.7 | Brand pack | Must | Done: [brand](../../brand/README.md) |
